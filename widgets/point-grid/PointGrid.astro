@@ -2,14 +2,24 @@
 /**
  * Outcomes, features, or reasons, in one of three compositions so pages that share this widget do
  * not repeat each other: `cards` (sticky title beside numbered tiles), `columns` (title above, large
- * numerals in open columns), `list` (sticky title beside one ruled list).
+ * numerals in open columns), `list` (sticky title beside one ruled list). In `cards`, a point may
+ * carry a pit-lane pictogram.
  */
-import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
+import {
+  Container,
+  SectionTitle,
+  Carousel,
+  carouselItem,
+  RaceIcon,
+  type RaceIconName,
+} from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 
 export interface Point {
   title?: string
   body: string
+  /** A pit-lane pictogram beside the number, for pages that carry the GT motif. */
+  icon?: RaceIconName
 }
 
 export type PointGridVariant = 'cards' | 'columns' | 'list'
@@ -51,7 +61,7 @@ const columnClass: Record<number, string> = {
         >
           {normalized.map((point, index) => (
             <li class={cn(carouselItem, 'flex flex-col gap-5')}>
-              <span class="text-accent text-[clamp(2.75rem,5vw,4rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+              <span class="text-accent text-[clamp(2.75rem,5vw,4rem)] leading-none font-semibold tracking-[-0.05em] tabular-nums">
                 {number(index)}
               </span>
               <div class="border-line flex flex-col gap-2 border-t pt-5">
@@ -115,7 +125,12 @@ const columnClass: Record<number, string> = {
                   'bg-stone-soft rounded-card flex flex-col gap-4 p-6 md:p-7',
                 )}
               >
-                <span class="text-accent text-sm font-semibold tabular-nums">{number(index)}</span>
+                <div class="flex items-center justify-between gap-4">
+                  <span class="text-accent text-sm font-semibold tabular-nums">
+                    {number(index)}
+                  </span>
+                  {point.icon && <RaceIcon name={point.icon} class="text-ink size-7" />}
+                </div>
                 <div class="flex flex-col gap-2">
                   {point.title && (
                     <h3 class="text-ink text-lg leading-snug font-semibold">{point.title}</h3>

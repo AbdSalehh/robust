@@ -6,35 +6,41 @@ import { DEMO_PATH } from '@/shared/config/site'
 import { Carousel, carouselItem, Container } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 import { PageIntro } from '@/widgets/page-intro'
-import { PointGrid } from '@/widgets/point-grid'
+import { PointGrid, type Point } from '@/widgets/point-grid'
 import { ClosingCta } from '@/widgets/closing-cta'
 
 const whatsappMessage =
   'Halo tim robustapp, saya ingin konsultasi tentang kebutuhan sistem perusahaan saya.'
 
-const reasons = [
+const reasons: Point[] = [
   {
     title: 'Disetel untuk proses Anda',
+    icon: 'steering',
     body: 'Alur persetujuan, struktur entitas, dan cara kerja divisi disesuaikan dengan perusahaan Anda. Tim bekerja di dalam sistem, bukan di sekitarnya.',
   },
   {
     title: 'Tanpa biaya tersembunyi',
+    icon: 'fuel',
     body: 'Lisensi, implementasi, dan dukungan dijelaskan sejak awal. Tidak ada tagihan kejutan di tengah jalan.',
   },
   {
     title: 'Paham regulasi Indonesia',
+    icon: 'marshal-flag',
     body: 'PSAK, PPN, PPh21, BPJS, dan e-Faktur sudah jadi bagian dari sistem, dan ikut diperbarui saat aturannya berubah.',
   },
   {
     title: 'Tim lokal yang mendampingi',
+    icon: 'pit-wrench',
     body: 'Tim implementasi dan support di Jakarta yang mengerti cara kerja perusahaan Indonesia, termasuk jenjang persetujuan dan dinamika antardivisi.',
   },
   {
     title: 'Satu catatan terintegrasi',
+    icon: 'gauge',
     body: 'Semua divisi bekerja dari data yang sama. Rapat tidak lagi habis untuk mencocokkan angka.',
   },
   {
     title: '25 tahun pengalaman',
+    icon: 'timer',
     body: 'Bagian dari Penta Sinergi Grup, dipercaya lebih dari 1.000 pelanggan.',
   },
 ]
@@ -135,7 +141,7 @@ const coreFeatures = [
         {
           coreFeatures.map((feature, index) => (
             <li class="border-line text-ink flex items-baseline gap-2.5 border-t py-3.5 text-sm font-semibold sm:gap-4 sm:text-base">
-              <span class="text-accent text-[0.8125rem] tabular-nums">
+              <span class="text-accent text-[0.8125rem] font-semibold tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </span>
               {feature}

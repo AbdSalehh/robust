@@ -21,8 +21,7 @@ export const testimonials: Testimonial[] = [
     logo: '/images/hrk/testimonials/bwc.webp',
   },
   {
-    quote:
-      'Approval cukup satu kali klik, bahkan lewat mobile. Tidak perlu lagi ke sekretariat.',
+    quote: 'Approval cukup satu kali klik, bahkan lewat mobile. Tidak perlu lagi ke sekretariat.',
     author: 'Tim Sekretariat',
     organization: 'Institut Sains dan Teknologi Nasional (ISTN)',
     topic: 'Alur yang tertata rapi',

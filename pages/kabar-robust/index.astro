@@ -1,0 +1,104 @@
+---
+export const prerender = true
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { ARTICLE_TOPICS, ArticleService } from '@/entities/article'
+import { ArticleCard } from '@/widgets/article-card'
+import { ClosingCta } from '@/widgets/closing-cta'
+import { Container } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+
+const articles = await ArticleService.list()
+const [latest, ...rest] = articles
+const topicCounts = ARTICLE_TOPICS.map((topic) => ({
+  topic,
+  count: articles.filter((article) => article.topic === topic).length,
+})).filter(({ count }) => count > 0)
+
+const filterClass =
+  'text-ink-soft hover:text-ink aria-pressed:text-ink aria-pressed:after:bg-primary relative flex min-h-11 items-center gap-2 text-sm font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-transparent'
+---
+
+<AppLayout
+  title="Kabar Robust: catatan tentang margin proyek, AI organisasi, dan robustapp GT League"
+  description="Artikel dari tim robustapp: cara membaca margin proyek selagi berjalan, AI yang bekerja di atas data perusahaan, regulasi ketenagakerjaan, dan cerita robustapp GT League."
+  keywords={[
+    'Kabar Robust',
+    'artikel ERP',
+    'margin proyek',
+    'AI organisasi',
+    'robustapp GT League',
+  ]}
+>
+  <section aria-labelledby="kabar-heading" class="pt-10 pb-6 md:pt-16 md:pb-10">
+    <Container class="flex flex-col gap-8">
+      <div class="grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16" data-reveal>
+        <h1 id="kabar-heading" class="heading-page text-ink">Kabar Robust</h1>
+        <p class="text-ink-soft text-base leading-relaxed md:text-lg">
+          Catatan tim robustapp dari lapangan: margin proyek yang bocor, AI yang bekerja di atas
+          data perusahaan sendiri, regulasi baru, dan perjalanan robustapp GT League.
+        </p>
+      </div>
+      <div
+        class="border-line scrollbar-hidden -mx-5 flex gap-6 overflow-x-auto border-b px-5 sm:mx-0 sm:px-0"
+        role="group"
+        aria-label="Saring berdasarkan topik"
+      >
+        <button type="button" class={filterClass} data-topic-filter="" aria-pressed="true">
+          Semua <span class="text-ink-muted text-xs tabular-nums">{articles.length}</span>
+        </button>
+        {
+          topicCounts.map(({ topic, count }) => (
+            <button
+              type="button"
+              class={cn(filterClass, 'shrink-0')}
+              data-topic-filter={topic}
+              aria-pressed="false"
+            >
+              {topic} <span class="text-ink-muted text-xs tabular-nums">{count}</span>
+            </button>
+          ))
+        }
+      </div>
+    </Container>
+  </section>
+
+  <section aria-label="Daftar artikel" class="pb-16 md:pb-24">
+    <Container class="flex flex-col gap-14">
+      {latest && <ArticleCard article={latest} variant="feature" headingLevel="h2" />}
+      <div class="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3" data-article-grid>
+        {rest.map((article) => <ArticleCard article={article} headingLevel="h2" />)}
+      </div>
+      <p class="text-ink-soft sr-only" aria-live="polite" data-filter-status></p>
+    </Container>
+  </section>
+
+  <ClosingCta
+    title="Punya cerita yang mirip di perusahaan Anda?"
+    lead="Ceritakan alur kerja Anda. Tim robustapp akan menunjukkan di mana sistem bisa membantu."
+  />
+</AppLayout>
+
+<script>
+  const initTopicFilter = () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-topic-filter]')
+    const cards = document.querySelectorAll<HTMLElement>('article[data-topic]')
+    const status = document.querySelector<HTMLElement>('[data-filter-status]')
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const topic = button.dataset.topicFilter ?? ''
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+        let shown = 0
+        cards.forEach((card) => {
+          const visible = !topic || card.dataset.topic === topic
+          card.hidden = !visible
+          if (visible) shown += 1
+        })
+        if (status) status.textContent = `${shown} artikel ditampilkan`
+      })
+    })
+  }
+
+  document.addEventListener('astro:page-load', initTopicFilter)
+</script>

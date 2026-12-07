@@ -1,0 +1,125 @@
+---
+/**
+ * The company timeline drawn as a race track, in the GT livery. Desktop: one straight from the
+ * start line to the chequered flag, with checkpoints alternating above and below it; the latest one
+ * is red. Phones: the track runs down the left edge.
+ */
+import { RaceIcon } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+
+export interface Milestone {
+  year: string
+  title: string
+  body: string
+  href?: string
+  linkLabel?: string
+}
+
+interface Props {
+  milestones: Milestone[]
+  label: string
+}
+
+const { milestones, label } = Astro.props
+const lastIndex = milestones.length - 1
+/** Each checkpoint spans two columns, so neighbours above and below the road overlap by one. */
+const columnStart = [
+  'col-start-1',
+  'col-start-2',
+  'col-start-3',
+  'col-start-4',
+  'col-start-5',
+  'col-start-6',
+]
+const trackColumns: Record<number, string> = {
+  4: 'lg:grid-cols-5',
+  5: 'lg:grid-cols-6',
+  6: 'lg:grid-cols-7',
+}
+const cardClass = (index: number) =>
+  cn(
+    'rounded-card flex flex-col gap-2 p-5',
+    index === lastIndex ? 'bg-primary text-white' : 'bg-surface text-ink',
+  )
+const bodyClass = (index: number) =>
+  cn('text-sm leading-relaxed', index === lastIndex ? 'text-white/85' : 'text-ink-soft')
+const yearClass = (index: number) =>
+  cn(
+    'gt-figure text-3xl leading-none font-medium tabular-nums lg:text-[2.125rem]',
+    index === lastIndex ? 'text-white' : 'text-accent',
+  )
+---
+
+<ol aria-label={label} class="relative flex flex-col gap-5 pl-10 lg:hidden" data-stagger>
+  <li aria-hidden="true" class="race-road-vertical absolute top-0 bottom-0 left-0 w-5 rounded-full">
+  </li>
+  {
+    milestones.map((milestone, index) => (
+      <li class={cn(cardClass(index), 'relative')}>
+        <span aria-hidden="true" class="absolute top-6 -left-[2.1875rem] size-2.5 bg-white" />
+        <span class={yearClass(index)}>{milestone.year}</span>
+        <h3 class="text-lg leading-snug font-semibold">{milestone.title}</h3>
+        <p class={bodyClass(index)}>{milestone.body}</p>
+        {milestone.href && (
+          <a
+            href={milestone.href}
+            class="mt-1 text-sm font-semibold underline decoration-1 underline-offset-4"
+          >
+            {milestone.linkLabel}
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<ol
+  aria-label={label}
+  class={cn('hidden lg:grid', trackColumns[milestones.length] ?? 'lg:grid-cols-7')}
+>
+  {
+    milestones.map((milestone, index) => {
+      const isTop = index % 2 === 0
+      return (
+        <li
+          class={cn(
+            'col-span-2 flex flex-col px-2',
+            columnStart[index],
+            isTop ? 'row-start-1 justify-end' : 'row-start-3',
+          )}
+          data-reveal
+        >
+          {!isTop && <span aria-hidden="true" class="bg-ink-muted/40 mx-auto h-7 w-px" />}
+          <div class={cardClass(index)}>
+            <span class={yearClass(index)}>{milestone.year}</span>
+            <h3 class="text-lg leading-snug font-semibold">{milestone.title}</h3>
+            <p class={bodyClass(index)}>{milestone.body}</p>
+            {milestone.href && (
+              <a
+                href={milestone.href}
+                class="mt-1 text-sm font-semibold underline decoration-1 underline-offset-4"
+              >
+                {milestone.linkLabel}
+              </a>
+            )}
+          </div>
+          {isTop && <span aria-hidden="true" class="bg-ink-muted/40 mx-auto h-7 w-px" />}
+        </li>
+      )
+    })
+  }
+  <li aria-hidden="true" class="col-span-full row-start-2 flex h-14 items-stretch">
+    <span class="bg-night flex items-center gap-2 rounded-l-full pr-3 pl-6 text-white/70">
+      <span class="text-xs font-semibold tracking-[0.12em]">START</span>
+      <span class="flex flex-col gap-1">
+        <span class="block h-1.5 w-3 border border-white/60"></span>
+        <span class="block h-1.5 w-3 border border-white/60"></span>
+      </span>
+    </span>
+    <span class="race-road flex-1"></span>
+    <span class="checkered bg-surface text-night w-12"></span>
+    <span class="bg-night flex items-center rounded-r-full pr-5 pl-3 text-white/70">
+      <RaceIcon name="checkered-flag" class="size-6" />
+    </span>
+  </li>
+</ol>

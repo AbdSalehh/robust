@@ -19,3 +19,6 @@ export { default as WhatsAppButton } from './whatsapp-button/WhatsAppButton.astr
 export * from './dialog/form-styles'
 export { default as Carousel } from './carousel/Carousel.astro'
 export { carouselItem } from './carousel/carousel-styles'
+export type { BrandIcon } from './social-icon/brand-icon'
+export { default as RaceIcon } from './race-icon/RaceIcon.astro'
+export { RACE_ICONS, type RaceIconName } from './race-icon/race-icon'

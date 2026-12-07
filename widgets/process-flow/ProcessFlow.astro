@@ -1,9 +1,9 @@
 ---
 /**
  * The business process diagram. Steps with descriptions become numbered cards in one row from
- * 1024px; steps without descriptions become a chain of equal-width numbered steps across the row.
+ * 1024px, each on a stretch of track that ends at the chequered flag; steps without descriptions become a chain of equal-width numbered steps across the row.
  */
-import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
+import { Container, SectionTitle, Carousel, carouselItem, RaceIcon } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 
 export interface ProcessStep {
@@ -20,6 +20,7 @@ interface Props {
 
 const { title, lead, steps, id = 'process-heading' } = Astro.props
 const isDetailed = steps.some((step) => step.description)
+const lastIndex = steps.length - 1
 const columnClass: Record<number, string> = {
   3: 'lg:grid-cols-3',
   4: 'lg:grid-cols-4',
@@ -45,9 +46,21 @@ const columnClass: Record<number, string> = {
           )}
         >
           {steps.map((step, index) => (
-            <li class={cn(carouselItem, 'border-line flex flex-col gap-4 border-t pt-5')}>
-              <span class="text-accent text-sm font-semibold tabular-nums">
-                {String(index + 1).padStart(2, '0')}
+            <li class={cn(carouselItem, 'flex flex-col gap-4')}>
+              <span
+                aria-hidden="true"
+                class={cn(
+                  'block h-3 rounded-full',
+                  index === lastIndex
+                    ? 'checkered text-ink ring-ink ring-1 ring-inset'
+                    : 'race-road',
+                )}
+              />
+              <span class="flex items-center justify-between gap-3">
+                <span class="text-accent text-sm font-semibold tabular-nums">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {index === lastIndex && <RaceIcon name="checkered-flag" class="text-ink size-5" />}
               </span>
               <div class="flex flex-col gap-2">
                 <h3 class="text-ink text-lg leading-snug font-semibold">{step.title}</h3>

@@ -1,0 +1,78 @@
+---
+/**
+ * Pit-lane pictograms for the robustapp GT motif. Lucide glyphs where Lucide has the object; the
+ * racing helmet and the chequered flag are drawn here on the same 24px grid and 2px stroke.
+ */
+import { Flag, Fuel, Gauge, SteeringWheel, Timer, TrafficCone, Trophy, Wrench } from '@lucide/astro'
+import { cn } from '@/shared/lib/cn'
+import type { RaceIconName } from './race-icon'
+
+interface Props {
+  name: RaceIconName
+  class?: string
+}
+
+const { name, class: className } = Astro.props
+const classes = cn('size-6 shrink-0', className)
+const lucide = {
+  steering: SteeringWheel,
+  timer: Timer,
+  fuel: Fuel,
+  gauge: Gauge,
+  'marshal-flag': Flag,
+  'pit-wrench': Wrench,
+  cone: TrafficCone,
+  trophy: Trophy,
+} as const
+const Glyph = name in lucide ? lucide[name as keyof typeof lucide] : null
+const checkerCells = [
+  [4, 4],
+  [10, 4],
+  [16, 4],
+  [7, 7],
+  [13, 7],
+  [4, 10],
+  [10, 10],
+  [16, 10],
+]
+---
+
+{Glyph && <Glyph class={classes} aria-hidden="true" stroke-width={1.75} />}
+{
+  name === 'helmet' && (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class={classes}
+      aria-hidden="true"
+    >
+      <path d="M3 19v-4.5a9.5 9.5 0 0 1 18-4V17a2 2 0 0 1-2 2Z" />
+      <path d="M21 11h-6.5a1.5 1.5 0 0 0-1.5 1.5V15h8" />
+      <path d="m7.5 6.5-3 12.5" />
+    </svg>
+  )
+}
+{
+  name === 'checkered-flag' && (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class={classes}
+      aria-hidden="true"
+    >
+      <path d="M4 22V3" />
+      <path d="M4 4h15v9H4" />
+      {checkerCells.map(([x, y]) => (
+        <rect x={x} y={y} width="3" height="3" fill="currentColor" stroke="none" />
+      ))}
+    </svg>
+  )
+}

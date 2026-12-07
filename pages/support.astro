@@ -5,7 +5,7 @@ import AppLayout from '@/app/layouts/AppLayout.astro'
 import { DEMO_PATH, contact } from '@/shared/config/site'
 import { PageIntro } from '@/widgets/page-intro'
 import { ProcessFlow } from '@/widgets/process-flow'
-import { PointGrid } from '@/widgets/point-grid'
+import { PointGrid, type Point } from '@/widgets/point-grid'
 import { InfoRows } from '@/widgets/info-rows'
 import { ClosingCta } from '@/widgets/closing-cta'
 
@@ -48,11 +48,23 @@ const implementationSteps = [
   },
 ]
 
-const supportPoints = [
-  'Support portal untuk tiket, laporan kendala, dan permintaan fitur.',
-  'Sistem ikut diperbarui saat aturan PPh21, BPJS, dan perpajakan berubah.',
-  `Tim support berbahasa Indonesia di jam kerja: ${contact.businessHours}.`,
-  'Penyesuaian laporan dan fitur mengikuti perkembangan bisnis Anda.',
+const supportPoints: Point[] = [
+  {
+    icon: 'pit-wrench',
+    body: 'Support portal untuk tiket, laporan kendala, dan permintaan fitur.',
+  },
+  {
+    icon: 'marshal-flag',
+    body: 'Sistem ikut diperbarui saat aturan PPh21, BPJS, dan perpajakan berubah.',
+  },
+  {
+    icon: 'helmet',
+    body: `Tim support berbahasa Indonesia di jam kerja: ${contact.businessHours}.`,
+  },
+  {
+    icon: 'steering',
+    body: 'Penyesuaian laporan dan fitur mengikuti perkembangan bisnis Anda.',
+  },
 ]
 
 const portalRows = [

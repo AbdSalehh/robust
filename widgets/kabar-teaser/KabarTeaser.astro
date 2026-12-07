@@ -1,0 +1,86 @@
+---
+/**
+ * Home block for Kabar Robust: the robustapp GT League story first (the real source of the race
+ * livery), then the three newest articles.
+ */
+import { ARTICLE_BASE_PATH, ArticleService, articlePath } from '@/entities/article'
+import { ArticleCard } from '@/widgets/article-card'
+import { Carousel, carouselItem, Container } from '@/shared/ui'
+
+const GT_ARTICLES = [
+  'robustapp-gt-league-start-yang-terkalkulasi-di-fuji-international-speedway',
+  'lebih-dari-siap-dari-robustapp-gt-league-menuju-panggung-final-tgri-e-sports-gt-championship-2026',
+]
+
+const articles = await ArticleService.list()
+const gtStories = GT_ARTICLES.map((slug) =>
+  articles.find((article) => article.slug === slug),
+).filter((article) => article !== undefined)
+const latest = articles.filter((article) => !GT_ARTICLES.includes(article.slug)).slice(0, 3)
+---
+
+<section aria-labelledby="gt-heading" class="bg-stone-soft py-12 md:py-20">
+  <Container class="flex flex-col gap-14 md:gap-20">
+    <div
+      class="gt-livery grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16"
+      data-reveal
+    >
+      <div class="flex flex-col gap-6">
+        <span aria-hidden="true" class="checkered text-ink block h-3 w-24"></span>
+        <h2 id="gt-heading" class="heading-section text-ink">
+          Start yang terkalkulasi, di lintasan dan di bisnis.
+        </h2>
+        <p class="text-ink-soft text-base leading-relaxed md:text-lg">
+          robustapp mensponsori robustapp GT League, seri utama Republic of Speed Championship 2026.
+          Pembalap yang menang bukan yang paling cepat di trek lurus, tetapi yang membaca telemetri
+          dan tahu kapan harus mengerem. Cara kerja yang sama kami bawa ke sistem bisnis Anda.
+        </p>
+        <ul class="border-line flex flex-col border-t">
+          {
+            gtStories.map((story) => (
+              <li class="border-line border-b">
+                <a
+                  href={articlePath(story.slug)}
+                  class="group flex min-h-14 items-center justify-between gap-4 py-4"
+                >
+                  <span class="font-display text-ink text-lg leading-snug italic group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+                    {story.title}
+                  </span>
+                  <span class="text-ink-muted shrink-0 text-xs font-medium tabular-nums">
+                    {story.readingMinutes} menit
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="bg-night rounded-mark overflow-hidden">
+        <img
+          data-blur
+          src="/images/kabar/robustapp-gt-league-start-yang-terkalkulasi-di-fuji-international-speedway/sampul.webp"
+          alt="Poster robustapp GT League 2026 ronde pertama: mobil balap di lintasan saat senja"
+          width="1600"
+          height="917"
+          loading="lazy"
+          class="h-auto w-full"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="heading-section text-ink">Kabar Robust</h2>
+        <a
+          href={ARTICLE_BASE_PATH}
+          class="text-ink text-sm font-semibold underline decoration-1 underline-offset-4"
+        >
+          Semua artikel
+        </a>
+      </div>
+      <Carousel as="div" label="Kabar Robust terbaru" class="md:grid md:grid-cols-3 md:gap-8">
+        {latest.map((article) => <ArticleCard article={article} class={carouselItem} />)}
+      </Carousel>
+    </div>
+  </Container>
+</section>

@@ -2,7 +2,7 @@
 export const prerender = false
 
 import BaseLayout from '@/app/layouts/BaseLayout.astro'
-import { Button, Container, Logo, PageScrollbar } from '@/shared/ui'
+import { Button, Container, Logo, PageScrollbar, RaceIcon } from '@/shared/ui'
 import { brand, contact } from '@/shared/config/site'
 
 Astro.response.status = 404
@@ -28,6 +28,11 @@ const destinations = [
     href: '/pelanggan',
     line: 'Perusahaan yang sudah menjalankan robustapp.',
   },
+  {
+    label: 'Kabar Robust',
+    href: '/kabar-robust',
+    line: 'Catatan tim robustapp tentang proyek, AI, dan regulasi.',
+  },
   { label: 'Kontak', href: '/kontak', line: 'Jadwalkan demo atau tanyakan kebutuhan Anda.' },
 ]
 ---
@@ -43,18 +48,19 @@ const destinations = [
       <div class="flex flex-col items-start gap-8">
         <Logo />
         <p
-          class="text-ink text-[clamp(6rem,16vw,11rem)] leading-[0.85] font-semibold tracking-[-0.06em]"
+          class="text-ink flex items-end gap-4 text-[clamp(6rem,16vw,11rem)] leading-[0.85] font-semibold tracking-[-0.06em]"
           aria-hidden="true"
         >
           404
+          <RaceIcon name="cone" class="text-accent mb-[0.08em] size-[0.42em]" />
         </p>
         <div class="flex flex-col gap-4">
           <h1 id="not-found-heading" class="heading-page text-ink max-w-xl">
-            Halaman ini tidak ditemukan.
+            Anda keluar lintasan.
           </h1>
           <p class="text-ink-soft max-w-md text-base leading-relaxed">
-            Alamatnya mungkin sudah pindah atau salah ketik. Mulai dari salah satu halaman di sini,
-            atau kirim email tentang apa yang Anda cari.
+            Halaman yang Anda cari tidak ditemukan. Alamatnya mungkin sudah pindah atau salah ketik.
+            Mulai dari salah satu halaman di sini, atau kirim email tentang apa yang Anda cari.
           </p>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -70,7 +76,7 @@ const destinations = [
               <li>
                 <a
                   href={destination.href}
-                  class="group bg-stone-soft rounded-card hover:bg-stone flex items-baseline justify-between gap-6 px-6 py-5 transition-colors"
+                  class="group bg-stone-soft rounded-card hover:bg-stone flex px-6 py-5 transition-colors"
                 >
                   <span class="flex flex-col gap-1">
                     <span class="text-ink text-lg font-semibold group-hover:underline group-hover:underline-offset-4">
@@ -79,12 +85,6 @@ const destinations = [
                     <span class="text-ink-soft text-[0.9375rem] leading-relaxed">
                       {destination.line}
                     </span>
-                  </span>
-                  <span
-                    class="text-ink-muted group-hover:text-accent hidden shrink-0 text-sm whitespace-nowrap sm:inline"
-                    aria-hidden="true"
-                  >
-                    {destination.href}
                   </span>
                 </a>
               </li>

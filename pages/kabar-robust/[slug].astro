@@ -1,0 +1,303 @@
+---
+export const prerender = true
+
+import { getCollection, render } from 'astro:content'
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import {
+  ARTICLE_BASE_PATH,
+  ArticleService,
+  articlePath,
+  formatArticleDate,
+} from '@/entities/article'
+import { ArticleShare } from '@/features/article-share'
+import { ArticleCard } from '@/widgets/article-card'
+import { Button, Container, RaceIcon, WhatsAppButton } from '@/shared/ui'
+import { brand, company, DEMO_PATH } from '@/shared/config/site'
+
+export async function getStaticPaths() {
+  const entries = await getCollection('kabar')
+  return entries.map((entry) => ({ params: { slug: entry.id } }))
+}
+
+const entry = await ArticleService.find(Astro.params.slug ?? '')
+
+if (!entry) {
+  throw new Error(`Unknown article: ${Astro.params.slug}`)
+}
+
+const article = ArticleService.summarize(entry)
+const { Content, headings } = await render(entry)
+const outline = headings
+  .filter((heading) => heading.depth === 2)
+  .map((heading, index) => {
+    const numbered = /^(\d{2}) · (.+)$/.exec(heading.text)
+    return {
+      slug: heading.slug,
+      number: numbered?.[1] ?? String(index + 1).padStart(2, '0'),
+      text: numbered?.[2] ?? heading.text,
+    }
+  })
+const isGt = article.topic === 'GT League'
+const related = await ArticleService.related(article)
+
+const site = Astro.site ?? new URL('https://robustapp.co.id')
+const pageUrl = new URL(articlePath(article.slug), site).toString()
+const shareImage = `/images/kabar/${article.slug}/og.jpg`
+const publishedIso = article.publishedAt.toISOString()
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: article.title,
+    description: article.description,
+    image: [new URL(shareImage, site).toString(), new URL(article.cover.src, site).toString()],
+    datePublished: publishedIso,
+    dateModified: (entry.data.updatedAt ?? article.publishedAt).toISOString(),
+    inLanguage: 'id',
+    articleSection: article.topic,
+    wordCount: (entry.body ?? '').split(/\s+/).filter(Boolean).length,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+    author: { '@type': 'Organization', name: `Tim ${brand.name}`, url: site.toString() },
+    publisher: {
+      '@type': 'Organization',
+      name: company.legalName,
+      logo: {
+        '@type': 'ImageObject',
+        url: new URL('/icon/android/launchericon-512x512.png', site).toString(),
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: site.toString() },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Kabar Robust',
+        item: new URL(ARTICLE_BASE_PATH, site).toString(),
+      },
+      { '@type': 'ListItem', position: 3, name: article.title, item: pageUrl },
+    ],
+  },
+]
+
+const whatsappMessage = `Halo tim robustapp, saya baru membaca "${article.title}" dan ingin berdiskusi.`
+---
+
+<AppLayout
+  title={article.title}
+  description={article.description}
+  image={shareImage}
+  imageAlt={article.title}
+  imageSize={{ width: 1200, height: 630 }}
+  keywords={[article.topic, 'Kabar Robust']}
+  article={{
+    publishedAt: article.publishedAt,
+    updatedAt: entry.data.updatedAt,
+    section: article.topic,
+    tags: [article.topic],
+  }}
+  jsonLd={jsonLd}
+>
+  <article aria-labelledby="article-heading" class:list={[isGt && 'gt-livery']}>
+    <header class="pt-8 pb-10 md:pt-12 md:pb-14">
+      <Container
+        class="grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-14"
+      >
+        <div class="flex flex-col items-start gap-5">
+          <nav aria-label="Breadcrumb">
+            <ol class="text-ink-muted flex flex-wrap items-center gap-2 text-sm">
+              <li><a href="/" class="hover:text-ink">Beranda</a></li>
+              <li aria-hidden="true">/</li>
+              <li><a href={ARTICLE_BASE_PATH} class="hover:text-ink">Kabar Robust</a></li>
+            </ol>
+          </nav>
+          <p class="text-accent flex items-center gap-2 text-sm font-semibold">
+            {isGt && <RaceIcon name="checkered-flag" class="size-5" />}
+            {article.topic}
+          </p>
+          <h1
+            id="article-heading"
+            class:list={[isGt ? 'heading-section' : 'heading-page', 'text-ink']}
+          >
+            {article.title}
+          </h1>
+          <p class="text-ink-soft text-base leading-relaxed md:text-lg">{article.description}</p>
+          <p class="text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <span class="text-ink font-semibold">Tim {brand.name}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={publishedIso}>{formatArticleDate(article.publishedAt)}</time>
+            <span aria-hidden="true">·</span>
+            <span>{article.readingMinutes} menit baca</span>
+          </p>
+        </div>
+        <div class="bg-stone-soft rounded-mark overflow-hidden">
+          <img
+            data-blur
+            src={article.cover.src}
+            alt=""
+            width={article.cover.width}
+            height={article.cover.height}
+            fetchpriority="high"
+            class="aspect-[4/3] h-auto w-full object-cover"
+          />
+        </div>
+      </Container>
+    </header>
+
+    <Container
+      class="border-line grid max-w-6xl gap-10 border-t pt-10 pb-16 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16"
+    >
+      <div class="flex min-w-0 flex-col gap-12">
+        <div class="article-body max-w-[44rem]" data-article-body>
+          <Content />
+        </div>
+
+        <ArticleShare url={pageUrl} title={article.title} slug={article.slug} class="lg:hidden" />
+
+        <section
+          aria-labelledby="article-cta-heading"
+          class="bg-night rounded-mark relative flex max-w-[44rem] flex-col gap-5 overflow-hidden py-8 pr-14 pl-6 text-white sm:pr-20 sm:pl-8"
+        >
+          <span
+            aria-hidden="true"
+            class="checkered absolute inset-y-0 right-0 w-6 text-white/15 sm:w-9"></span>
+          <h2
+            id="article-cta-heading"
+            class="text-2xl leading-tight font-semibold tracking-[-0.02em]"
+          >
+            Bahas bersama tim robustapp
+          </h2>
+          {entry.data.cta && <p class="leading-relaxed text-white/75">{entry.data.cta}</p>}
+          <div class="flex flex-wrap gap-3">
+            <Button href={DEMO_PATH}>Jadwalkan Demo</Button>
+            <WhatsAppButton variant="outline-light" message={whatsappMessage} label="WhatsApp" />
+          </div>
+        </section>
+      </div>
+
+      <aside class="hidden lg:block" aria-label="Navigasi artikel">
+        <div class="sticky top-28 flex flex-col gap-10">
+          {
+            outline.length > 2 && (
+              <nav aria-labelledby="outline-heading" class="flex flex-col gap-4">
+                <div class="flex flex-col gap-3">
+                  <p id="outline-heading" class="text-ink text-sm font-semibold">
+                    Di artikel ini
+                  </p>
+                  <span class="bg-line block h-0.5 overflow-hidden rounded-full">
+                    <span
+                      class="bg-primary block h-full origin-left scale-x-0"
+                      data-reading-progress
+                    />
+                  </span>
+                </div>
+                <ol class="flex flex-col gap-0.5">
+                  {outline.map((heading) => (
+                    <li>
+                      <a
+                        href={articlePath(article.slug)}
+                        data-scroll-to={heading.slug}
+                        data-outline-link={heading.slug}
+                        class="text-ink-muted hover:text-ink hover:bg-stone-soft aria-[current=true]:bg-stone-soft aria-[current=true]:text-ink rounded-control grid grid-cols-[1.75rem_minmax(0,1fr)] px-2 py-2 text-sm leading-snug transition-colors aria-[current=true]:font-semibold"
+                      >
+                        <span class="text-accent text-[0.8125rem] font-semibold tabular-nums">
+                          {heading.number}
+                        </span>
+                        <span>{heading.text}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )
+          }
+          <ArticleShare url={pageUrl} title={article.title} slug={article.slug} layout="stack" />
+        </div>
+      </aside>
+    </Container>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section aria-labelledby="related-heading" class="bg-stone-soft py-14 md:py-20">
+        <Container class="flex flex-col gap-10">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="related-heading" class="heading-section text-ink">
+              Baca berikutnya
+            </h2>
+            <a
+              href={ARTICLE_BASE_PATH}
+              class="text-ink text-sm font-semibold underline decoration-1 underline-offset-4"
+            >
+              Semua Kabar Robust
+            </a>
+          </div>
+          <div class="grid gap-x-8 gap-y-12 md:grid-cols-3">
+            {related.map((item) => (
+              <ArticleCard article={item} />
+            ))}
+          </div>
+        </Container>
+      </section>
+    )
+  }
+</AppLayout>
+
+<script>
+  /**
+   * Marks the outline entry for the section being read and fills the progress line. A section counts
+   * as current once its heading passes the sticky header.
+   */
+  const HEADER_OFFSET = 140
+
+  const initOutline = () => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-outline-link]')]
+    const body = document.querySelector<HTMLElement>('[data-article-body]')
+    const progress = document.querySelector<HTMLElement>('[data-reading-progress]')
+    if (links.length === 0 || !body) return
+
+    const headings = links
+      .map((link) => document.getElementById(link.dataset.outlineLink ?? ''))
+      .filter((heading): heading is HTMLElement => heading !== null)
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      let current = -1
+      headings.forEach((heading, index) => {
+        if (heading.getBoundingClientRect().top <= HEADER_OFFSET) current = index
+      })
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'true')
+        else link.removeAttribute('aria-current')
+      })
+      if (progress) {
+        const rect = body.getBoundingClientRect()
+        const read = (HEADER_OFFSET - rect.top) / Math.max(rect.height - window.innerHeight / 2, 1)
+        progress.style.transform = `scaleX(${Math.min(Math.max(read, 0), 1)})`
+      }
+    }
+
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('scroll', schedule)
+        window.removeEventListener('resize', schedule)
+      },
+      { once: true },
+    )
+  }
+
+  document.addEventListener('astro:page-load', initOutline)
+</script>

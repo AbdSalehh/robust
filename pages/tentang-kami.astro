@@ -2,6 +2,7 @@
 export const prerender = false
 
 import AppLayout from '@/app/layouts/AppLayout.astro'
+import { RaceTrack, type Milestone } from '@/widgets/race-track'
 import { PageIntro } from '@/widgets/page-intro'
 import { PointGrid } from '@/widgets/point-grid'
 import { LeadershipBoard } from '@/widgets/leadership-board'
@@ -33,7 +34,7 @@ const figures = [
   { value: '1.000+', label: 'pelanggan dari berbagai industri di Indonesia' },
 ]
 
-const milestones = [
+const milestones: Milestone[] = [
   {
     year: '2019',
     title: 'robustapp mulai dipakai lintas industri',
@@ -41,8 +42,8 @@ const milestones = [
   },
   {
     year: '2024',
-    title: 'Implementasi di distribusi dan manufaktur',
-    body: 'PT Tatarasa Primatama dan PT Nusa Mandiri Utama menjalankan robustapp. robustapp juga menjadi sponsor utama Republic of Speed 2024 Race Championship.',
+    title: 'Melaju ke dunia esports',
+    body: 'Sponsor utama Republic of Speed 2024 Race Championship. Di saat yang sama, PT Tatarasa Primatama dan PT Nusa Mandiri Utama menjalankan robustapp.',
   },
   {
     year: '2024',
@@ -58,6 +59,13 @@ const milestones = [
     year: '2026',
     title: 'robustapp generasi baru',
     body: 'HRK meluncurkan robustapp dengan tampilan dan arsitektur baru.',
+  },
+  {
+    year: '2026',
+    title: 'robustapp GT League',
+    body: 'Seri utama Republic of Speed Championship 2026 dibuka di Fuji International Speedway. Para finalisnya melaju ke TGRI E-Sports GT Championship 2026.',
+    href: '/kabar-robust/robustapp-gt-league-start-yang-terkalkulasi-di-fuji-international-speedway',
+    linkLabel: 'Baca ceritanya',
   },
 ]
 
@@ -167,28 +175,12 @@ const values = [
     </Container>
   </section>
 
-  <section aria-labelledby="journey-heading" class="bg-stone-soft py-12 md:py-16">
-    <Container class="flex flex-col gap-8 md:gap-10">
+  <section aria-labelledby="journey-heading" class="gt-livery bg-stone-soft py-12 md:py-20">
+    <Container class="flex flex-col gap-8 md:gap-12">
       <h2 id="journey-heading" class="heading-section text-ink max-w-2xl" data-reveal>
-        Perjalanan robustapp
+        Dari kick-off pertama hingga garis start berikutnya.
       </h2>
-      <Carousel
-        as="ol"
-        label="Perjalanan robustapp"
-        class="md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-8 lg:grid-cols-5"
-      >
-        {
-          milestones.map((milestone) => (
-            <li class={cn(carouselItem, 'border-line flex flex-col gap-3 border-t pt-5')}>
-              <span class="text-accent text-2xl font-semibold tracking-[-0.02em] tabular-nums">
-                {milestone.year}
-              </span>
-              <h3 class="text-ink text-base leading-snug font-semibold">{milestone.title}</h3>
-              <p class="text-ink-soft text-sm leading-relaxed">{milestone.body}</p>
-            </li>
-          ))
-        }
-      </Carousel>
+      <RaceTrack milestones={milestones} label="Perjalanan robustapp" />
     </Container>
   </section>
 

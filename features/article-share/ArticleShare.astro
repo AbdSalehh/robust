@@ -1,0 +1,121 @@
+---
+/**
+ * Share links for one article. Every outgoing URL carries UTM tags per network, so visits that come
+ * back from a share are attributed to it in GA4.
+ */
+import { SocialIcon, type BrandIcon } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+import { withUtm } from '@/shared/lib/utm'
+
+interface Props {
+  url: string
+  title: string
+  slug: string
+  layout?: 'row' | 'stack'
+  class?: string
+}
+
+const { url, title, slug, layout = 'row', class: className } = Astro.props
+
+const tag = (source: string, medium = 'social') =>
+  withUtm(url, { source, medium, campaign: 'kabar-robust', content: slug })
+const encode = encodeURIComponent
+
+const networks: { icon: BrandIcon; label: string; href: string }[] = [
+  {
+    icon: 'whatsapp',
+    label: 'WhatsApp',
+    href: `https://wa.me/?text=${encode(`${title} ${tag('whatsapp')}`)}`,
+  },
+  {
+    icon: 'linkedin',
+    label: 'LinkedIn',
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encode(tag('linkedin'))}`,
+  },
+  {
+    icon: 'facebook',
+    label: 'Facebook',
+    href: `https://www.facebook.com/sharer/sharer.php?u=${encode(tag('facebook'))}`,
+  },
+  {
+    icon: 'x',
+    label: 'X',
+    href: `https://x.com/intent/post?text=${encode(title)}&url=${encode(tag('x'))}`,
+  },
+  {
+    icon: 'telegram',
+    label: 'Telegram',
+    href: `https://t.me/share/url?url=${encode(tag('telegram'))}&text=${encode(title)}`,
+  },
+]
+
+const buttonClass = cn(
+  'bg-stone-soft text-ink hover:bg-stone active:bg-stone inline-flex items-center justify-center rounded-control transition-colors',
+  layout === 'stack' ? 'size-10' : 'size-11',
+)
+---
+
+<div class={cn('flex gap-2', 'flex-wrap items-center', className)} data-article-share>
+  <p
+    class={cn(
+      'text-ink-muted text-[0.8125rem] font-semibold',
+      layout === 'stack' ? 'mb-1 basis-full' : 'mr-2',
+    )}
+  >
+    Bagikan
+  </p>
+  {
+    networks.map((network) => (
+      <a
+        href={network.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={buttonClass}
+        aria-label={`Bagikan ke ${network.label}`}
+        title={network.label}
+      >
+        <SocialIcon platform={network.icon} class="size-4.5" />
+      </a>
+    ))
+  }
+  <button
+    type="button"
+    class={buttonClass}
+    data-copy-link={tag('salin-tautan', 'share')}
+    aria-label="Salin tautan artikel"
+    title="Salin tautan"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="size-4.5"
+      aria-hidden="true"
+    >
+      <path d="M10 14a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" stroke-linecap="round"
+      ></path>
+      <path d="M14 10a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" stroke-linecap="round"
+      ></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import { toast } from '@/shared/lib/toast'
+
+  const initCopyLinks = () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copyLink ?? '')
+          toast.success('Tautan artikel disalin.')
+        } catch {
+          toast.error('Tautan belum bisa disalin. Salin dari bilah alamat browser.')
+        }
+      })
+    })
+  }
+
+  document.addEventListener('astro:page-load', initCopyLinks)
+</script>

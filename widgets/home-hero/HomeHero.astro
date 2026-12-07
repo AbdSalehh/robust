@@ -1,17 +1,29 @@
 ---
 /**
  * The first screen: headline, the problem it answers, and the product stage pairing real robustapp
- * screens with the company's figures. Tall desktop screens stack the stage below the headline;
+ * screens with the company's figures, read off a timing board with pit-lane pictograms. Tall desktop screens stack the stage below the headline;
  * short ones (`short` in main.css) move it beside the headline so the product stays in the first
  * screen. On phones the badge waits for larger screens.
  */
-import { Button, Container, WhatsAppButton } from '@/shared/ui'
+import { Button, Container, RaceIcon, WhatsAppButton, type RaceIconName } from '@/shared/ui'
 import { DEMO_PATH } from '@/shared/config/site'
 
-const figures = [
-  { value: '25 tahun', label: 'membangun perangkat lunak bisnis', compactLabel: 'pengalaman' },
-  { value: '200+', label: 'fitur siap pakai', compactLabel: 'fitur siap pakai' },
-  { value: '1.000+', label: 'pelanggan di Indonesia', compactLabel: 'pelanggan' },
+interface Figure {
+  value: string
+  label: string
+  compactLabel: string
+  icon: RaceIconName
+}
+
+const figures: Figure[] = [
+  {
+    value: '25 tahun',
+    label: 'membangun perangkat lunak bisnis',
+    compactLabel: 'pengalaman',
+    icon: 'timer',
+  },
+  { value: '200+', label: 'fitur siap pakai', compactLabel: 'fitur siap pakai', icon: 'gauge' },
+  { value: '1.000+', label: 'pelanggan di Indonesia', compactLabel: 'pelanggan', icon: 'helmet' },
 ]
 ---
 
@@ -64,7 +76,8 @@ const figures = [
           {
             figures.map((figure) => (
               <div class="flex flex-col gap-1">
-                <dd class="tall:text-4xl short:text-2xl order-1 text-xl leading-none font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-3xl">
+                <dd class="tall:text-4xl short:text-2xl tall:gap-3 order-1 flex flex-col gap-2 text-xl leading-none font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-3xl">
+                  <RaceIcon name={figure.icon} class="size-5 text-white/45 sm:size-6" />
                   {figure.value}
                 </dd>
                 <dt class="order-2 text-[0.8125rem] leading-snug text-white/65">

@@ -12,7 +12,14 @@ import {
 import { Button, Logo, ScrollArea, ThemeToggle, WhatsAppButton } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 import { stripBase } from '@/shared/lib/base-path'
-import { brand, DEMO_PATH, moduleLinks, primaryNavLinks, solutionLinks } from '@/shared/config/site'
+import {
+  brand,
+  companyLinks,
+  DEMO_PATH,
+  moduleLinks,
+  primaryNavLinks,
+  solutionLinks,
+} from '@/shared/config/site'
 
 const currentPath = stripBase(Astro.url.pathname)
 const isActive = (href: string) => href !== '/' && currentPath.startsWith(href)
@@ -22,6 +29,9 @@ const productMenus = [
   { label: 'Modul', links: moduleLinks },
 ]
 const isProductActive = productLinks.some((link) => isActive(link.href))
+const companyHrefs = new Set(companyLinks.map((link) => link.href))
+const desktopLinks = primaryNavLinks.filter((link) => !companyHrefs.has(link.href))
+const isCompanyActive = companyLinks.some((link) => isActive(link.href))
 
 const iconByHref: Record<string, typeof Wallet> = {
   '/project-based-solution': ClipboardList,
@@ -148,7 +158,7 @@ const mobileRowClass =
         </li>
 
         {
-          primaryNavLinks.map((navLink) => (
+          desktopLinks.map((navLink) => (
             <li>
               <a
                 href={navLink.href}
@@ -160,12 +170,59 @@ const mobileRowClass =
             </li>
           ))
         }
+
+        <li class="group relative" data-nav-menu>
+          <button
+            type="button"
+            data-nav-menu-trigger
+            aria-expanded="false"
+            aria-controls="company-menu"
+            aria-current={isCompanyActive ? 'page' : undefined}
+            class={cn(linkClass, 'gap-1.5')}
+          >
+            Perusahaan
+            <svg
+              viewBox="0 0 12 12"
+              class="size-3 transition-transform group-data-[state=open]:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path d="m2.5 4.5 3.5 3.5 3.5-3.5"></path>
+            </svg>
+          </button>
+          <div
+            id="company-menu"
+            data-nav-menu-panel
+            class="border-line bg-raised rounded-panel shadow-lift invisible absolute top-full right-0 mt-1 w-80 border p-2 opacity-0 transition-opacity duration-150 group-data-[state=open]:visible group-data-[state=open]:opacity-100"
+          >
+            <ul class="flex flex-col">
+              {
+                companyLinks.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      aria-current={isActive(link.href) ? 'page' : undefined}
+                      class="group/row rounded-control hover:bg-stone-soft aria-[current=page]:bg-stone-soft flex flex-col gap-0.5 px-3 py-2.5 transition-colors"
+                    >
+                      <span class="text-ink text-sm font-semibold group-hover/row:underline group-hover/row:underline-offset-4">
+                        {link.label}
+                      </span>
+                      <span class="text-ink-muted text-[0.8125rem] leading-snug">{link.line}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </li>
       </ul>
     </nav>
 
     <div class="flex items-center gap-2">
       <ThemeToggle />
-      <WhatsAppButton variant="icon" class="hidden sm:inline-flex" />
+      <WhatsAppButton variant="icon" class="hidden sm:inline-flex lg:hidden" />
       <Button href={DEMO_PATH} class="hidden sm:inline-flex">Jadwalkan Demo</Button>
       <button
         type="button"

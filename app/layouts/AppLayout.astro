@@ -13,6 +13,9 @@ interface Props {
   canonicalPath?: string
   keywords?: string | string[]
   noindex?: boolean
+  imageSize?: { width: number; height: number }
+  article?: { publishedAt: Date; updatedAt?: Date; section: string; tags?: string[] }
+  jsonLd?: Record<string, unknown>[]
 }
 
 const props = Astro.props

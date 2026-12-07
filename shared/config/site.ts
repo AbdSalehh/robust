@@ -135,7 +135,18 @@ export const primaryNavLinks: NavLink[] = [
   { label: 'Mengapa robustapp', href: '/mengapa-robustapp' },
   { label: 'Pelanggan', href: '/pelanggan' },
   { label: 'Support', href: '/support' },
+  { label: 'Kabar Robust', href: '/kabar-robust' },
   { label: 'Tentang Kami', href: '/tentang-kami' },
+]
+
+/** Grouped under "Perusahaan" in the desktop header so the top bar stays short. */
+export const companyLinks: NavLink[] = [
+  {
+    label: 'Tentang Kami',
+    href: '/tentang-kami',
+    line: 'robustapp dan PT Haluan Rekadaya Konsultindo.',
+  },
+  { label: 'Support', href: '/support', line: 'Bantuan setelah go-live dan kanal kontak.' },
 ]
 
 export const legalLinks: NavLink[] = [{ label: 'Kebijakan Privasi', href: '/kebijakan-privasi' }]

@@ -1,5 +1,8 @@
 ---
-/** The last block of every page: a night band, never red, with the demo booking and WhatsApp. */
+/**
+ * The last block of every page: a night band, never red, with the demo booking and WhatsApp. Its
+ * right edge is the chequered flag, the finish line of the page.
+ */
 import { Button, Container, WhatsAppButton } from '@/shared/ui'
 import { DEMO_PATH } from '@/shared/config/site'
 
@@ -25,14 +28,22 @@ const {
 <section aria-labelledby="closing-heading" class="py-12 md:py-16">
   <Container>
     <div
-      class="bg-night rounded-panel grid gap-10 px-6 py-12 text-white sm:px-10 md:grid-cols-[1.4fr_1fr] md:items-end md:px-14 md:py-16"
+      class="bg-night rounded-mark relative grid gap-8 overflow-hidden py-10 pr-14 pl-6 text-white sm:pr-20 sm:pl-10 md:py-12 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16 lg:pr-28 lg:pl-14"
       data-reveal
     >
-      <div class="flex flex-col gap-5">
-        <h2 id="closing-heading" class="heading-section max-w-2xl">{title}</h2>
-        {lead && <p class="max-w-xl text-base leading-relaxed text-white/75">{lead}</p>}
+      <span
+        aria-hidden="true"
+        class="checkered absolute inset-y-0 right-0 w-6 text-white/15 sm:w-9 lg:w-12"></span>
+      <div class="flex max-w-2xl flex-col gap-4">
+        <h2
+          id="closing-heading"
+          class="text-[clamp(1.75rem,2.6vw,2.375rem)] leading-[1.1] font-semibold text-balance"
+        >
+          {title}
+        </h2>
+        {lead && <p class="text-base leading-relaxed text-white/70">{lead}</p>}
       </div>
-      <div class="flex flex-wrap gap-3 md:justify-end">
+      <div class="flex flex-wrap gap-3 lg:flex-nowrap">
         <Button href={primaryHref} size="lg">{primaryLabel}</Button>
         <WhatsAppButton
           size="lg"

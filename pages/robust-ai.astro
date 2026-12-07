@@ -1,0 +1,81 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { PageIntro } from '@/widgets/page-intro'
+import { ProblemStatement } from '@/widgets/problem-statement'
+import { PointGrid } from '@/widgets/point-grid'
+import { ProcessFlow } from '@/widgets/process-flow'
+import { InfoRows } from '@/widgets/info-rows'
+import { ClosingCta } from '@/widgets/closing-cta'
+
+const whatsappMessage =
+  'Halo tim robustapp, saya ingin diskusi tentang kebutuhan Robust-AI di perusahaan saya.'
+
+const useCases = [
+  {
+    title: 'Tanya data',
+    body: '"Realisasi anggaran proyek X bulan ini berapa?" Langsung dijawab dari sistem.',
+  },
+  {
+    title: 'Pengetahuan internal',
+    body: 'SOP dan kebijakan ketemu dalam hitungan detik, tidak perlu dicari di folder.',
+  },
+  {
+    title: 'Telaah dokumen',
+    body: 'Ringkas kontrak, bandingkan penawaran vendor, tandai klausul yang perlu dicermati.',
+  },
+  { title: 'Pengadaan', body: 'Bantu evaluasi vendor dan dokumen tender.' },
+]
+
+const steps = [
+  { title: 'Hubungkan sistem dan dokumen' },
+  { title: 'Atur hak akses' },
+  { title: 'Pakai di pekerjaan sehari-hari' },
+]
+---
+
+<AppLayout
+  title="Robust-AI | AI Organisasi yang Bekerja dengan Data Perusahaan Anda"
+  description="Robust-AI terhubung ke sistem, data, dan dokumen internal perusahaan. Bukan AI personal, tapi AI untuk organisasi."
+  keywords={['Robust-AI', 'AI organisasi', 'AI perusahaan', 'AI untuk data internal']}
+>
+  <PageIntro
+    title="AI yang paham dapur perusahaan Anda."
+    lead="Robust-AI terhubung ke sistem, data, dan dokumen internal, jadi jawabannya datang dari konteks bisnis Anda sendiri, bukan dari internet."
+    primaryLabel="Diskusikan Kebutuhan AI Anda"
+    whatsappMessage={whatsappMessage}
+    logo={{
+      src: '/images/hrk/robust-ai-logo.webp',
+      darkSrc: '/images/hrk/robust-ai-logo-white.webp',
+      alt: 'Robust-AI',
+      width: 300,
+      height: 59,
+    }}
+    image={{
+      src: '/images/hrk/robust-ai-screen.webp',
+      alt: 'Layar Robust-AI: pengguna meminta analisis biaya dan Robust-AI menanyakan periode serta pengelompokannya',
+      width: 1088,
+      height: 678,
+    }}
+  />
+  <ProblemStatement
+    title="Tim sudah pakai AI. Masalahnya, AI-nya tidak kenal perusahaan Anda."
+    body="Karyawan menyalin data ke chatbot umum, jawabannya generik, dan dokumen internal ikut keluar tanpa aturan akses. Robust-AI bekerja di dalam perusahaan: menjawab dari SOP, kontrak, laporan, dan transaksi Anda sendiri, dengan hak akses yang mengikuti struktur organisasi."
+  />
+  <PointGrid title="Contoh penerapan" points={useCases} id="use-cases-heading" />
+  <ProcessFlow title="Cara kerjanya" steps={steps} id="ai-steps-heading" />
+  <InfoRows
+    rows={[
+      {
+        title: 'Data Anda tetap di dalam perusahaan Anda',
+        body: 'Hak akses berbasis peran, setiap penggunaan tercatat, dan opsi penempatan mengikuti kebijakan keamanan perusahaan.',
+      },
+    ]}
+  />
+  <ClosingCta
+    title="Mulai dari satu kasus yang paling terasa dampaknya."
+    primaryLabel="Diskusikan dengan Tim Kami"
+    whatsappMessage={whatsappMessage}
+  />
+</AppLayout>

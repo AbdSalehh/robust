@@ -1,0 +1,47 @@
+---
+/** Module copy is static data, so the four pages are built once instead of rendered per request. */
+export const prerender = true
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { businessModules, findBusinessModule } from '@/entities/business-module'
+import { PageIntro } from '@/widgets/page-intro'
+import { ProcessFlow } from '@/widgets/process-flow'
+import { PointGrid } from '@/widgets/point-grid'
+import { InfoRows } from '@/widgets/info-rows'
+import { TestimonialList } from '@/widgets/testimonial-list'
+import { ClosingCta } from '@/widgets/closing-cta'
+
+export function getStaticPaths() {
+  return businessModules.map((module) => ({ params: { slug: module.slug } }))
+}
+
+const businessModule = findBusinessModule(Astro.params.slug)
+
+if (!businessModule) {
+  throw new Error(`Unknown module: ${Astro.params.slug}`)
+}
+
+const processSteps = businessModule.processSteps.map((step) => ({ title: step }))
+---
+
+<AppLayout
+  title={businessModule.seoTitle}
+  description={businessModule.seoDescription}
+  keywords={businessModule.keywords}
+>
+  <PageIntro
+    title={businessModule.heroTitle}
+    lead={businessModule.heroLead}
+    primaryLabel={businessModule.heroCta?.label}
+    primaryHref={businessModule.heroCta?.href}
+    whatsappMessage={businessModule.whatsappMessage}
+  />
+  <ProcessFlow title={businessModule.processTitle} steps={processSteps} />
+  <PointGrid title={businessModule.featuresTitle} points={businessModule.features} />
+  {businessModule.infoRows.length > 0 && <InfoRows rows={businessModule.infoRows} />}
+  {businessModule.testimonialTitle && <TestimonialList title={businessModule.testimonialTitle} />}
+  <ClosingCta
+    title={businessModule.closingTitle}
+    whatsappMessage={businessModule.whatsappMessage}
+  />
+</AppLayout>

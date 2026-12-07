@@ -1,0 +1,232 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { PageIntro } from '@/widgets/page-intro'
+import { PointGrid } from '@/widgets/point-grid'
+import { LeadershipBoard } from '@/widgets/leadership-board'
+import { ClosingCta } from '@/widgets/closing-cta'
+import { Container, GroupLink } from '@/shared/ui'
+import { company, contact } from '@/shared/config/site'
+
+/** Story, figures, and milestones are adopted from the previous robustapp site draft (v3). */
+const products = [
+  {
+    name: 'robustapp',
+    body: 'Sistem bisnis terintegrasi dengan modul keuangan dan akuntansi, rantai pasok, manufaktur, hingga sumber daya manusia, dipakai lewat web dan aplikasi mobile.',
+    href: '/mengapa-robustapp',
+    linkLabel: 'Mengapa robustapp',
+  },
+  {
+    name: 'Robust-AI',
+    body: 'Analitik bertenaga AI yang membaca data dan dokumen perusahaan sendiri: ringkasan, rekomendasi, chat interaktif, dan visualisasi data.',
+    href: '/robust-ai',
+    linkLabel: 'Tentang Robust-AI',
+  },
+]
+
+const figures = [
+  { value: '25+', label: 'tahun di industri perangkat lunak' },
+  { value: '200+', label: 'fitur, terus bertambah mengikuti standar industri' },
+  { value: '1.000+', label: 'pelanggan dari berbagai industri di Indonesia' },
+]
+
+const milestones = [
+  {
+    year: '2019',
+    title: 'robustapp mulai dipakai lintas industri',
+    body: 'Implementasi berlanjut ke Hachi Group pada 2020 dan PT MOL Indonesia pada 2021.',
+  },
+  {
+    year: '2024',
+    title: 'Implementasi di distribusi dan manufaktur',
+    body: 'PT Tatarasa Primatama dan PT Nusa Mandiri Utama menjalankan robustapp. robustapp juga menjadi sponsor utama Republic of Speed 2024 Race Championship.',
+  },
+  {
+    year: '2024',
+    title: 'Lahirnya Robust-AI',
+    body: 'Inovasi berbasis AI diperkenalkan kepada pengguna sistem bisnis di Indonesia.',
+  },
+  {
+    year: '2025',
+    title: 'Robust-AI tampil di depan pengguna',
+    body: 'Diperagakan di ISIntegrasi Customer Gathering 2025 dan workshop pengguna.',
+  },
+  {
+    year: '2026',
+    title: 'robustapp generasi baru',
+    body: 'HRK meluncurkan robustapp dengan tampilan dan arsitektur baru.',
+  },
+]
+
+const values = [
+  'Integritas data',
+  'Kemitraan jangka panjang',
+  'Kepatuhan lokal',
+  'Inovasi berkelanjutan',
+]
+---
+
+<AppLayout
+  title="Tentang Kami – robustapp, Produk PT Haluan Rekadaya Konsultindo"
+  description="robustapp dikembangkan oleh PT Haluan Rekadaya Konsultindo (Haluancorp), perusahaan teknologi dan konsultasi dengan pengalaman 25 tahun, bagian dari Penta Sinergi Grup."
+  keywords={[
+    'tentang robustapp',
+    'PT Haluan Rekadaya Konsultindo',
+    'Haluancorp',
+    'pengembang robustapp',
+    'Penta Sinergi Grup',
+    'software bisnis buatan Indonesia',
+  ]}
+>
+  <PageIntro
+    title="25 tahun membangun teknologi untuk bisnis Indonesia."
+    lead="robustapp adalah produk PT Haluan Rekadaya Konsultindo (Haluancorp), perusahaan teknologi dan konsultasi yang melayani berbagai industri dari Jakarta."
+    primaryLabel="Hubungi Kami"
+    primaryHref="/kontak"
+    whatsappMessage="Halo tim robustapp, saya ingin mengenal HRK lebih jauh."
+  />
+
+  <section aria-labelledby="story-heading" class="py-12 md:py-16">
+    <Container class="flex flex-col gap-8 md:gap-10">
+      <div class="grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:gap-20" data-reveal>
+        <h2 id="story-heading" class="heading-section text-ink">
+          Hemat biaya, inovatif, dan lincah.
+        </h2>
+        <div class="text-ink-soft flex flex-col gap-5 text-base leading-relaxed md:text-lg">
+          <p>
+            {company.legalName} (HRK, dikenal juga sebagai Haluancorp) adalah konsultan dan pengembang
+            perangkat lunak bisnis. HRK membangun robustapp di atas teknologi open source, dengan satu
+            fokus: menemukan cara yang paling hemat biaya dan inovatif, sekaligus cukup lincah untuk mengikuti
+            perubahan bisnis Anda.
+          </p>
+          <p>
+            Tim yang sama menangani konsultasi, implementasi, pengembangan, dan support. Jadi orang
+            yang memetakan proses Anda adalah orang yang menyetel sistemnya. HRK adalah bagian dari <GroupLink
+              class="text-ink"
+            />.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-3 lg:grid-cols-[0.9fr_1fr_1fr]" data-stagger>
+        <div
+          class="bg-night rounded-mark flex flex-col justify-between gap-8 p-7 text-white md:p-8"
+        >
+          <span class="text-sm font-semibold text-white/60">Perusahaan</span>
+          <div class="flex flex-col gap-3">
+            <p class="text-2xl leading-tight font-semibold tracking-[-0.02em]">
+              {company.legalName}
+            </p>
+            <p class="text-[0.9375rem] leading-relaxed text-white/75">
+              Mengembangkan, mengimplementasikan, dan mendukung robustapp serta Robust-AI.
+            </p>
+          </div>
+        </div>
+        {
+          products.map((product) => (
+            <a
+              href={product.href}
+              class="group bg-stone-soft rounded-card hover:bg-stone flex flex-col gap-4 p-7 transition-colors md:p-8"
+            >
+              <span class="text-ink-muted text-sm font-semibold">Produk</span>
+              <span class="text-ink text-2xl font-semibold tracking-[-0.02em]">{product.name}</span>
+              <span class="text-ink-soft text-[0.9375rem] leading-relaxed">{product.body}</span>
+              <span class="text-accent mt-auto text-sm font-semibold group-hover:underline group-hover:underline-offset-4">
+                {product.linkLabel}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <dl class="grid gap-x-8 gap-y-8 sm:grid-cols-3" data-stagger>
+        {
+          figures.map((figure) => (
+            <div class="border-line flex flex-col gap-2 border-t pt-5">
+              <dd class="text-ink order-1 text-[clamp(2.5rem,5vw,3.5rem)] leading-none font-semibold tracking-[-0.04em]">
+                {figure.value}
+              </dd>
+              <dt class="text-ink-soft order-2 max-w-xs text-[0.9375rem] leading-snug">
+                {figure.label}
+              </dt>
+            </div>
+          ))
+        }
+      </dl>
+    </Container>
+  </section>
+
+  <section aria-labelledby="journey-heading" class="bg-stone-soft py-12 md:py-16">
+    <Container class="flex flex-col gap-8 md:gap-10">
+      <h2 id="journey-heading" class="heading-section text-ink max-w-2xl" data-reveal>
+        Perjalanan robustapp
+      </h2>
+      <ol class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
+        {
+          milestones.map((milestone) => (
+            <li class="border-line flex flex-col gap-3 border-t pt-5">
+              <span class="text-accent text-2xl font-semibold tracking-[-0.02em] tabular-nums">
+                {milestone.year}
+              </span>
+              <h3 class="text-ink text-base leading-snug font-semibold">{milestone.title}</h3>
+              <p class="text-ink-soft text-sm leading-relaxed">{milestone.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </Container>
+  </section>
+
+  <PointGrid id="values-heading" title="Nilai yang kami pegang" points={values} />
+
+  <LeadershipBoard />
+
+  <section aria-labelledby="office-heading" class="py-12 md:py-16">
+    <Container
+      class="border-line grid gap-8 border-t pt-8 md:grid-cols-2 md:pt-10 lg:grid-cols-[1fr_1.2fr_1.2fr] lg:gap-12"
+      data-reveal
+    >
+      <h2 id="office-heading" class="heading-section text-ink">Kantor kami</h2>
+      <div class="flex flex-col items-start gap-3">
+        <address class="text-ink text-base leading-relaxed not-italic md:text-lg">
+          {contact.addressLines.map((line) => <span class="block">{line}</span>)}
+        </address>
+        <p class="text-ink-soft text-[0.9375rem]">{contact.businessHours}</p>
+        <a
+          href={contact.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-external-link
+          class="text-accent text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          Buka di Google Maps
+        </a>
+      </div>
+      <div class="flex items-start gap-4">
+        <img
+          src="/images/hrk/bangga-buatan-indonesia.webp"
+          alt="Logo Bangga Buatan Indonesia"
+          width="200"
+          height="204"
+          loading="lazy"
+          decoding="async"
+          class="h-auto w-16 shrink-0 dark:rounded-sm dark:bg-white dark:p-1"
+        />
+        <div class="flex flex-col gap-1.5">
+          <p class="text-ink text-base font-semibold">Bangga Buatan Indonesia</p>
+          <p class="text-ink-soft text-[0.9375rem] leading-relaxed">
+            robustapp dirancang dan dikembangkan di Jakarta oleh {company.legalName}.
+          </p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <ClosingCta
+    title="Ingin tahu bagaimana robustapp bekerja untuk bisnis Anda?"
+    primaryLabel="Hubungi Kami"
+    primaryHref="/kontak"
+    whatsappMessage="Halo tim robustapp, saya ingin berdiskusi dengan tim HRK."
+  />
+</AppLayout>

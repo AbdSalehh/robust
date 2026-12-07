@@ -1,0 +1,80 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { Container, WhatsAppButton } from '@/shared/ui'
+
+const nextSteps = [
+  {
+    title: 'Unduh brosur robustapp',
+    body: 'Ringkasan modul dan cara kerja robustapp, dikirim ke email Anda.',
+    action: 'brochure',
+  },
+  {
+    title: 'Lihat pelanggan kami',
+    body: 'Perusahaan dari berbagai industri yang sudah menjalankan robustapp.',
+    href: '/pelanggan',
+  },
+]
+---
+
+<AppLayout
+  title="Terima Kasih – robustapp"
+  description="Permintaan demo Anda sudah kami terima. Tim robustapp akan menghubungi Anda dalam 1 hari kerja."
+  noindex
+>
+  <section aria-labelledby="page-heading" class="py-12 md:py-16">
+    <Container class="flex max-w-3xl flex-col gap-8">
+      <h1 id="page-heading" class="heading-page text-ink">
+        Terima kasih, permintaan Anda sudah kami terima.
+      </h1>
+      <p class="text-ink-soft text-lg leading-relaxed">
+        Tim kami akan menghubungi Anda dalam 1 hari kerja. Sambil menunggu, silakan lihat:
+      </p>
+
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {
+          nextSteps.map((step) => (
+            <li>
+              {step.href ? (
+                <a
+                  href={step.href}
+                  class="bg-stone-soft rounded-card hover:bg-stone flex h-full flex-col gap-2 p-6 transition-colors"
+                >
+                  <span class="text-ink text-lg font-semibold">{step.title}</span>
+                  <span class="text-ink-soft text-[0.9375rem] leading-relaxed">{step.body}</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  data-open-company-profile-dialog
+                  class="bg-stone-soft rounded-card hover:bg-stone flex h-full w-full flex-col gap-2 p-6 text-left transition-colors"
+                >
+                  <span class="text-ink text-lg font-semibold">{step.title}</span>
+                  <span class="text-ink-soft text-[0.9375rem] leading-relaxed">{step.body}</span>
+                </button>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="bg-tint rounded-card flex flex-col items-start gap-4 p-6">
+        <p class="text-ink text-base font-semibold">Butuh respons cepat?</p>
+        <WhatsAppButton label="Ngobrol via WhatsApp" />
+      </div>
+    </Container>
+  </section>
+
+  <script>
+    /** The conversion event for GA4 / Tag Manager, sent once per visit to this page. */
+    function trackLead(): void {
+      if (window.location.pathname !== '/terima-kasih') return
+
+      const dataLayer = ((window as unknown as { dataLayer?: unknown[] }).dataLayer ??= [])
+      dataLayer.push({ event: 'generate_lead', form: 'jadwalkan_demo' })
+    }
+
+    document.addEventListener('astro:page-load', trackLead)
+  </script>
+</AppLayout>

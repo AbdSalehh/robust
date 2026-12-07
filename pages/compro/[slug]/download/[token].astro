@@ -1,0 +1,52 @@
+---
+/**
+ * Company profile download through an emailed link; the AES-256-GCM token holds the PDF URL.
+ */
+import { buildDownloadFilename, comproDocService } from '@/entities/compro-doc/server'
+import { decryptUrlDownloadToken } from '@/shared/lib/secureDownloadToken'
+
+export const prerender = false
+
+const { slug, token } = Astro.params
+
+if (!token || token.length < 32) {
+  return new Response('Invalid download link', { status: 404 })
+}
+
+const payload = decryptUrlDownloadToken(token)
+
+if (!payload) {
+  return new Response('This download link is invalid or has expired', { status: 410 })
+}
+
+const filename = buildDownloadFilename(slug)
+const resolvedPdfUrl = comproDocService.resolvePdfUrl(payload.pdfUrl)
+
+try {
+  const pdfFile = await comproDocService.fetchPdfFile(resolvedPdfUrl)
+
+  if (!pdfFile.content) {
+    console.error('Failed to retrieve PDF file', {
+      resolvedUrl: resolvedPdfUrl,
+      status: pdfFile.status,
+    })
+
+    return new Response('The document could not be retrieved', { status: 502 })
+  }
+
+  return new Response(pdfFile.content, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': pdfFile.content.byteLength.toString(),
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  })
+} catch (error) {
+  console.error('Error serving document download:', { resolvedUrl: resolvedPdfUrl, error })
+
+  return new Response('Something went wrong while preparing the download', { status: 500 })
+}
+---

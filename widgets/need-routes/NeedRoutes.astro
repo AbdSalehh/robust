@@ -1,0 +1,84 @@
+---
+/** The four ways in by need. Robust-AI sits on a night tile because it has its own visual treatment. */
+import { Container, SectionTitle } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+
+const routes = [
+  {
+    title: 'Proyek',
+    body: 'Lacak setiap rupiah dari tender sampai penagihan.',
+    href: '/project-based-solution',
+    label: 'Project-Based Solution',
+  },
+  {
+    title: 'Produksi sesuai pesanan',
+    body: 'Dari penawaran ke pengiriman, tanpa kehilangan jejak.',
+    href: '/make-to-order',
+    label: 'Make-to-Order',
+  },
+  {
+    title: 'Distribusi',
+    body: 'Stok bergerak cepat, piutang tetap terkendali dalam satu alur.',
+    href: '/distribusi',
+    label: 'robustapp untuk Distribusi',
+  },
+  {
+    title: 'AI untuk organisasi',
+    body: 'Tanyakan data dan dokumen perusahaan Anda sendiri.',
+    href: '/robust-ai',
+    label: 'Robust-AI',
+    isAi: true,
+  },
+]
+---
+
+<section aria-labelledby="routes-heading" class="py-12 md:py-16">
+  <Container class="flex flex-col gap-8 md:gap-10">
+    <div data-reveal>
+      <SectionTitle layout="stacked" id="routes-heading" title="Apa yang sedang Anda kelola?" />
+    </div>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+      {
+        routes.map((route) => (
+          <li>
+            <a
+              href={route.href}
+              class={cn(
+                'group rounded-card hover:shadow-lift flex h-full flex-col gap-4 p-7 transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 lg:min-h-60',
+                route.isAi ? 'bg-night text-white' : 'bg-stone-soft hover:bg-surface',
+              )}
+            >
+              <span
+                class={cn(
+                  'text-[0.8125rem] font-semibold',
+                  route.isAi ? 'text-white/60' : 'text-ink-muted',
+                )}
+              >
+                {route.label}
+              </span>
+              <span class="mt-auto text-2xl leading-tight font-semibold tracking-[-0.02em]">
+                {route.title}
+              </span>
+              <span
+                class={cn(
+                  'text-[0.9375rem] leading-relaxed',
+                  route.isAi ? 'text-white/75' : 'text-ink-soft',
+                )}
+              >
+                {route.body}
+              </span>
+              <span
+                class={cn(
+                  'text-sm font-semibold group-hover:underline group-hover:underline-offset-4',
+                  route.isAi ? 'text-red-400' : 'text-accent',
+                )}
+              >
+                Lihat solusinya
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Container>
+</section>

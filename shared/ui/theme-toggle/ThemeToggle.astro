@@ -1,0 +1,158 @@
+---
+/** One trigger per header; the menu offers Light, Dark, and System, and the trigger icon follows the choice. */
+import { Check, Monitor, Moon, Sun } from '@lucide/astro'
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const options = [
+  { value: 'light', label: 'Terang', icon: Sun },
+  { value: 'dark', label: 'Gelap', icon: Moon },
+  { value: 'system', label: 'Sistem', icon: Monitor },
+] as const
+---
+
+<div class={cn('relative', className)} data-theme-toggle>
+  <button
+    type="button"
+    class="text-ink-soft hover:bg-stone-soft hover:text-ink rounded-control flex size-11 items-center justify-center transition-colors"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label="Tema warna"
+    data-theme-trigger
+  >
+    {
+      options.map((option) => (
+        <option.icon
+          class={cn('size-4.5', option.value !== 'light' && 'hidden')}
+          stroke-width={1.75}
+          aria-hidden="true"
+          data-theme-icon={option.value}
+        />
+      ))
+    }
+  </button>
+
+  <ul
+    role="menu"
+    aria-label="Tema warna"
+    class="border-line bg-raised rounded-card shadow-lift absolute top-full right-0 z-60 mt-2 hidden w-44 border p-1.5"
+    data-theme-menu
+  >
+    {
+      options.map((option) => (
+        <li role="none">
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked="false"
+            data-theme-option={option.value}
+            class="group/option text-ink-soft hover:bg-stone-soft hover:text-ink aria-checked:text-ink rounded-control flex min-h-10 w-full items-center gap-3 px-3 text-sm font-medium transition-colors"
+          >
+            <option.icon class="size-4" stroke-width={1.75} aria-hidden="true" />
+            <span class="flex-1 text-left">{option.label}</span>
+            <Check class="hidden size-4 group-aria-checked/option:block" aria-hidden="true" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import {
+    getThemePreference,
+    keepThemeInSync,
+    setThemePreference,
+    type ThemePreference,
+  } from '@/shared/lib/theme'
+
+  keepThemeInSync()
+
+  function render(root: HTMLElement): void {
+    const preference = getThemePreference()
+
+    root.querySelectorAll<SVGElement>('[data-theme-icon]').forEach((icon) => {
+      icon.classList.toggle('hidden', icon.dataset.themeIcon !== preference)
+    })
+    root.querySelectorAll<HTMLElement>('[data-theme-option]').forEach((option) => {
+      option.setAttribute('aria-checked', String(option.dataset.themeOption === preference))
+    })
+  }
+
+  function setupThemeToggle(root: HTMLElement): void {
+    const trigger = root.querySelector<HTMLButtonElement>('[data-theme-trigger]')
+    const menu = root.querySelector<HTMLElement>('[data-theme-menu]')
+
+    if (!trigger || !menu) return
+
+    const setOpen = (isOpen: boolean) => {
+      menu.classList.toggle('hidden', !isOpen)
+      trigger.setAttribute('aria-expanded', String(isOpen))
+    }
+    const options = () => [...menu.querySelectorAll<HTMLButtonElement>('[data-theme-option]')]
+
+    trigger.addEventListener('click', () => {
+      const isOpen = trigger.getAttribute('aria-expanded') !== 'true'
+
+      setOpen(isOpen)
+      if (isOpen)
+        options()
+          .find((option) => option.getAttribute('aria-checked') === 'true')
+          ?.focus({ preventScroll: true })
+    })
+
+    menu.addEventListener('click', (event) => {
+      const option = (event.target as Element).closest<HTMLElement>('[data-theme-option]')
+
+      if (!option) return
+
+      setThemePreference(option.dataset.themeOption as ThemePreference)
+      setOpen(false)
+      trigger.focus({ preventScroll: true })
+    })
+
+    menu.addEventListener('keydown', (event) => {
+      const items = options()
+      const index = items.indexOf(document.activeElement as HTMLButtonElement)
+
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        items[(index + step + items.length) % items.length]?.focus({ preventScroll: true })
+      }
+    })
+
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
+        setOpen(false)
+        trigger.focus({ preventScroll: true })
+      }
+    })
+
+    render(root)
+  }
+
+  function closeOutside(event: MouseEvent): void {
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((root) => {
+      if (root.contains(event.target as Node)) return
+
+      root.querySelector('[data-theme-menu]')?.classList.add('hidden')
+      root.querySelector('[data-theme-trigger]')?.setAttribute('aria-expanded', 'false')
+    })
+  }
+
+  document.addEventListener('click', closeOutside)
+
+  document.addEventListener('theme-change', () => {
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach(render)
+  })
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach(setupThemeToggle)
+  })
+</script>

@@ -1,0 +1,46 @@
+---
+/** The last block of every page: a night band, never red, with the demo booking and WhatsApp. */
+import { Button, Container, WhatsAppButton } from '@/shared/ui'
+import { DEMO_PATH } from '@/shared/config/site'
+
+interface Props {
+  title: string
+  lead?: string
+  primaryLabel?: string
+  primaryHref?: string
+  whatsappMessage?: string
+  whatsappLabel?: string
+}
+
+const {
+  title,
+  lead,
+  primaryLabel = 'Jadwalkan Demo',
+  primaryHref = DEMO_PATH,
+  whatsappMessage,
+  whatsappLabel,
+} = Astro.props
+---
+
+<section aria-labelledby="closing-heading" class="py-12 md:py-16">
+  <Container>
+    <div
+      class="bg-night rounded-panel grid gap-10 px-6 py-12 text-white sm:px-10 md:grid-cols-[1.4fr_1fr] md:items-end md:px-14 md:py-16"
+      data-reveal
+    >
+      <div class="flex flex-col gap-5">
+        <h2 id="closing-heading" class="heading-section max-w-2xl">{title}</h2>
+        {lead && <p class="max-w-xl text-base leading-relaxed text-white/75">{lead}</p>}
+      </div>
+      <div class="flex flex-wrap gap-3 md:justify-end">
+        <Button href={primaryHref} size="lg">{primaryLabel}</Button>
+        <WhatsAppButton
+          size="lg"
+          variant="outline-light"
+          message={whatsappMessage}
+          label={whatsappLabel}
+        />
+      </div>
+    </div>
+  </Container>
+</section>

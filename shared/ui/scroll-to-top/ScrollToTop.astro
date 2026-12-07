@@ -1,0 +1,33 @@
+<script>
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual'
+  }
+
+  /**
+   * A refresh always starts at the top. ClientRouter switches restoration back to "auto" on unload
+   * and replays the saved position from history.state, so both are reset, and the jump repeats after
+   * load in case the browser restores late. The hash is dropped so SmoothScroll does not jump to it.
+   */
+  function resetScrollOnReload(): void {
+    const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+
+    if (navigation?.type !== 'reload') return
+
+    const url = window.location.pathname + window.location.search
+    history.replaceState({ ...history.state, scrollX: 0, scrollY: 0 }, '', url)
+
+    const scrollToTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+      document.dispatchEvent(new CustomEvent('lenis-scroll-to', { detail: 0 }))
+    }
+
+    scrollToTop()
+    window.addEventListener('load', () => requestAnimationFrame(scrollToTop), { once: true })
+  }
+
+  resetScrollOnReload()
+
+  document.addEventListener('astro:after-swap', () => {
+    if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  })
+</script>

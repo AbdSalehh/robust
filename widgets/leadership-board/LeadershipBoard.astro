@@ -1,0 +1,56 @@
+---
+/** The About page's leadership photos, with the roles in Bahasa and the commissioner first. */
+import { leadership } from '@/entities/organization'
+import { Container, SectionTitle } from '@/shared/ui'
+
+const roleLabels: Record<string, { label: string; order: number }> = {
+  'President Commissioner': { label: 'Presiden Komisaris', order: 1 },
+  'President Director': { label: 'Presiden Direktur', order: 2 },
+  Director: { label: 'Direktur', order: 3 },
+}
+
+const leaders = leadership
+  .map((leader) => ({
+    ...leader,
+    roleLabel: roleLabels[leader.role]?.label ?? leader.role,
+    order: roleLabels[leader.role]?.order ?? 99,
+  }))
+  .sort((first, second) => first.order - second.order)
+---
+
+<section aria-labelledby="leadership-heading" class="py-12 md:py-16">
+  <Container class="flex flex-col gap-8 md:gap-10">
+    <div data-reveal>
+      <SectionTitle layout="stacked" id="leadership-heading" title="Pimpinan kami" />
+    </div>
+
+    <ul class="grid grid-cols-3 gap-3 sm:gap-6" aria-label="Pimpinan" data-stagger>
+      {
+        leaders.map((leader) => (
+          <li class="flex flex-col gap-2.5 sm:gap-4">
+            <div class="bg-stone-soft rounded-card aspect-4/5 overflow-hidden">
+              <img
+                src={leader.photo}
+                alt={`${leader.name}, ${leader.roleLabel}`}
+                width="800"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+                data-blur
+                class="size-full object-cover"
+              />
+            </div>
+            <div class="flex flex-col gap-0.5 sm:gap-1">
+              <span class="text-ink text-base font-semibold tracking-[-0.02em] sm:text-xl">
+                {leader.name}
+              </span>
+              <span class="text-ink-soft text-xs leading-snug sm:text-[0.9375rem]">
+                {leader.roleLabel}
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Container>
+</section>

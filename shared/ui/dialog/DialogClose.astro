@@ -1,0 +1,16 @@
+---
+import { X } from '@lucide/astro'
+import { cn } from '@/shared/lib/cn'
+import { closeButtonClass } from './form-styles'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<button type="button" data-dialog-close class={cn(closeButtonClass, className)}>
+  <X class="size-5" aria-hidden="true" />
+  <span class="sr-only">Tutup</span>
+</button>

@@ -1,0 +1,205 @@
+---
+import { DEFAULT_LEAD_CAPTURE_TITLE } from '@/entities/compro-doc'
+import { DownloadRecaptchaField } from '@/features/custom-recaptcha'
+import {
+  Dialog,
+  DialogClose,
+  dialogCardClass,
+  inputClass,
+  labelClass,
+  ScrollArea,
+  submitButtonClass,
+} from '@/shared/ui'
+import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
+---
+
+<Dialog
+  name="lead-capture"
+  labelledBy="lead-capture-title"
+  describedBy="lead-capture-description"
+  class={dialogCardClass}
+>
+  <DialogClose />
+
+  <ScrollArea viewportClass="max-h-[90vh]">
+    <div class="flex flex-col gap-6 p-6 sm:p-8">
+      <div class="flex flex-col gap-2 pr-10">
+        <h2 id="lead-capture-title" class="text-ink text-xl font-semibold tracking-[-0.02em]">
+          {DEFAULT_LEAD_CAPTURE_TITLE}
+        </h2>
+        <p id="lead-capture-description" class="text-ink-soft text-sm leading-relaxed">
+          Kami kirim tautan unduhan PDF ke email kantor Anda. Tautan hanya berlaku untuk dokumen
+          ini.
+        </p>
+      </div>
+
+      <form data-lead-capture-form data-slug={COMPANY_PROFILE_SLUG} class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label class={labelClass} for="lc-full-name">
+            Nama <span class="text-accent">*</span>
+          </label>
+          <input
+            class={inputClass}
+            id="lc-full-name"
+            name="fullName"
+            placeholder="Nama lengkap"
+            minlength="2"
+            maxlength="120"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class={labelClass} for="lc-email">
+            Email kantor <span class="text-accent">*</span>
+          </label>
+          <input
+            type="email"
+            class={inputClass}
+            id="lc-email"
+            name="email"
+            placeholder="nama@perusahaan.co.id"
+            required
+          />
+          <p class="text-ink-soft text-xs">
+            Gunakan alamat yang bisa Anda buka sekarang; tautan dikirim ke sana.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class={labelClass} for="lc-company">
+            Nama perusahaan <span class="text-accent">*</span>
+          </label>
+          <input
+            class={inputClass}
+            id="lc-company"
+            name="company"
+            placeholder="PT ..."
+            maxlength="160"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class={labelClass} for="lc-position">
+            Jabatan <span class="text-accent">*</span>
+          </label>
+          <input
+            class={inputClass}
+            id="lc-position"
+            name="position"
+            placeholder="Contoh: Manajer Keuangan"
+            maxlength="120"
+            required
+          />
+        </div>
+
+        <DownloadRecaptchaField />
+
+        <button type="submit" data-submit-button disabled class={submitButtonClass}>
+          Kirim tautan ke email saya
+        </button>
+        <p data-submit-hint class="text-ink-soft text-xs">
+          Isi kolom bertanda * dan selesaikan reCAPTCHA untuk melanjutkan.
+        </p>
+      </form>
+    </div>
+  </ScrollArea>
+</Dialog>
+
+<script>
+  import {
+    DEFAULT_LEAD_CAPTURE_TITLE,
+    comproDocStore,
+    submitDownloadRequest,
+    type LeadCaptureDialogDetail,
+  } from '@/entities/compro-doc'
+  import { recaptchaStore } from '@/entities/recaptcha'
+  import { closeDialog, findDialog, openDialog } from '@/shared/lib/dialog'
+  import { toast } from '@/shared/lib/toast'
+
+  function getLeadCaptureForm(): HTMLFormElement | null {
+    return document.querySelector<HTMLFormElement>('[data-lead-capture-form]')
+  }
+
+  function syncSubmitState(): void {
+    const form = getLeadCaptureForm()
+    const submitButton = form?.querySelector<HTMLButtonElement>('[data-submit-button]')
+    const submitHint = form?.querySelector<HTMLElement>('[data-submit-hint]')
+
+    if (!form || !submitButton || !submitHint) return
+
+    const { isSubmitting } = comproDocStore.getState()
+    const { verificationTokens } = recaptchaStore.getState()
+    const isSubmitDisabled = isSubmitting || !form.checkValidity() || !verificationTokens.download
+
+    submitButton.disabled = isSubmitDisabled
+    submitButton.textContent = isSubmitting ? 'Memproses...' : 'Kirim tautan ke email saya'
+    submitHint.hidden = isSubmitting || !isSubmitDisabled
+  }
+
+  function handleOpenRequest(event: Event): void {
+    const dialog = findDialog('lead-capture')
+    const form = getLeadCaptureForm()
+    const detail = (event as CustomEvent<Partial<LeadCaptureDialogDetail>>).detail
+
+    if (!dialog || !form) return
+
+    const titleElement = dialog.querySelector('#lead-capture-title')
+
+    if (titleElement) titleElement.textContent = detail?.title || DEFAULT_LEAD_CAPTURE_TITLE
+
+    form.dataset.slug = detail?.slug || 'hrk'
+    form.reset()
+    syncSubmitState()
+    openDialog(dialog)
+  }
+
+  function handleFormInput(event: Event): void {
+    if ((event.target as Element | null)?.closest('[data-lead-capture-form]')) syncSubmitState()
+  }
+
+  async function handleSubmit(event: SubmitEvent): Promise<void> {
+    const form = event.target as HTMLFormElement
+
+    if (!form.matches('[data-lead-capture-form]')) return
+
+    event.preventDefault()
+
+    const formData = new FormData(form)
+    const verificationToken = formData.get('verificationToken')?.toString() ?? ''
+
+    if (!form.checkValidity() || !verificationToken) {
+      toast.error('Lengkapi kolom wajib dan verifikasi reCAPTCHA.')
+
+      return
+    }
+
+    const { errorMessage } = await submitDownloadRequest({
+      fullName: formData.get('fullName')?.toString() ?? '',
+      email: formData.get('email')?.toString() ?? '',
+      company: formData.get('company')?.toString() ?? '',
+      position: formData.get('position')?.toString() ?? '',
+      whitepaperSlug: form.dataset.slug || 'hrk',
+      verificationToken,
+    })
+
+    if (errorMessage) {
+      toast.error(errorMessage)
+
+      return
+    }
+
+    toast.success('Selesai. Tautan unduhan sedang dikirim ke email Anda.')
+    closeDialog(findDialog('lead-capture'))
+  }
+
+  comproDocStore.subscribe(syncSubmitState)
+  recaptchaStore.subscribe(syncSubmitState)
+  document.addEventListener('open-lead-capture-dialog', handleOpenRequest)
+  document.addEventListener('input', handleFormInput)
+  document.addEventListener('change', handleFormInput)
+
+  /** Capture phase, so the form is handled before ClientRouter treats the submit as a navigation. */
+  document.addEventListener('submit', (event) => void handleSubmit(event), { capture: true })
+</script>

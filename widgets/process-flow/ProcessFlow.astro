@@ -1,0 +1,86 @@
+---
+/**
+ * The business process diagram. Steps with descriptions become numbered cards in one row from
+ * 1024px; steps without descriptions become a compact chain of numbered pills.
+ */
+import { Container, SectionTitle } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+
+export interface ProcessStep {
+  title: string
+  description?: string
+}
+
+interface Props {
+  title: string
+  lead?: string
+  steps: ProcessStep[]
+  id?: string
+}
+
+const { title, lead, steps, id = 'process-heading' } = Astro.props
+const isDetailed = steps.some((step) => step.description)
+const columnClass: Record<number, string> = {
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+  6: 'lg:grid-cols-3',
+}
+---
+
+<section aria-labelledby={id} class="py-12 md:py-16">
+  <Container class="flex flex-col gap-8 md:gap-10">
+    <div data-reveal>
+      <SectionTitle layout="stacked" {id} {title} lead={lead} />
+    </div>
+
+    {
+      isDetailed ? (
+        <ol
+          class={cn(
+            'grid gap-x-8 gap-y-10 sm:grid-cols-2',
+            columnClass[steps.length] ?? 'lg:grid-cols-4',
+          )}
+          data-stagger
+        >
+          {steps.map((step, index) => (
+            <li class="border-line flex flex-col gap-4 border-t pt-5">
+              <span class="text-accent text-sm font-semibold tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div class="flex flex-col gap-2">
+                <h3 class="text-ink text-lg leading-snug font-semibold">{step.title}</h3>
+                <p class="text-ink-soft text-[0.9375rem] leading-relaxed">{step.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ol class="flex flex-wrap items-center gap-x-2 gap-y-3" data-stagger>
+          {steps.map((step, index) => (
+            <li class="flex items-center gap-2">
+              <span class="bg-stone-soft text-ink rounded-control flex min-h-12 items-center gap-3 px-4 py-2 text-[0.9375rem] font-medium">
+                <span class="text-accent text-[0.8125rem] font-semibold tabular-nums">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {step.title}
+              </span>
+              {index < steps.length - 1 && (
+                <svg
+                  viewBox="0 0 16 16"
+                  class="text-ink-muted size-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M3 8h10m-4-4 4 4-4 4" />
+                </svg>
+              )}
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </Container>
+</section>

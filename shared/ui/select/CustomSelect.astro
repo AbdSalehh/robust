@@ -1,0 +1,344 @@
+---
+import { Check, ChevronDown, ChevronUp } from '@lucide/astro'
+import { cn } from '@/shared/lib/cn'
+
+export interface SelectOption {
+  value: string
+  label: string
+}
+
+interface Props {
+  id: string
+  name?: string
+  defaultValue?: string
+  options: SelectOption[]
+  placeholder?: string
+  class?: string
+}
+
+const {
+  id,
+  name,
+  defaultValue,
+  options,
+  placeholder = 'Pilih salah satu...',
+  class: className,
+} = Astro.props
+
+const selectedValue = defaultValue || options[0]?.value || ''
+const selectedLabel = options.find((option) => option.value === selectedValue)?.label || placeholder
+const listboxId = `${id}-listbox`
+---
+
+<hrk-select class="relative block w-full" data-default-value={selectedValue}>
+  {name && <input type="hidden" name={name} value={selectedValue} data-select-input />}
+
+  <button
+    type="button"
+    id={id}
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={listboxId}
+    data-select-trigger
+    class={cn(
+      'rounded-control hover:border-line text-ink focus-visible:outline-primary/40 bg-stone-soft flex min-h-12 w-full items-center justify-between border border-transparent px-4 text-[0.9375rem] transition-colors focus-visible:outline-2',
+      className,
+    )}
+  >
+    <span data-select-value>{selectedLabel}</span>
+    <ChevronDown class="text-ink size-4" aria-hidden="true" />
+  </button>
+
+  <div
+    popover="auto"
+    data-select-content
+    class="border-line bg-raised rounded-card shadow-lift inset-auto m-0 mt-1 max-h-60 flex-col overflow-hidden border p-1 open:flex"
+  >
+    <div
+      data-select-scroll-up
+      aria-hidden="true"
+      class="text-ink flex cursor-default items-center justify-center py-1"
+      hidden
+    >
+      <ChevronUp class="size-4" />
+    </div>
+
+    <ul
+      id={listboxId}
+      role="listbox"
+      tabindex="-1"
+      data-select-viewport
+      class="flex-1 [scrollbar-width:none] overflow-y-auto p-1 outline-none"
+    >
+      {
+        options.map((option) => (
+          <li
+            id={`${id}-option-${option.value}`}
+            role="option"
+            data-value={option.value}
+            aria-selected={option.value === selectedValue ? 'true' : 'false'}
+            class="data-highlighted:bg-stone-soft rounded-control text-ink relative flex min-h-11 w-full cursor-pointer items-center py-2.5 pr-3 pl-9 text-sm outline-none select-none"
+          >
+            <span class="absolute left-2 flex size-4 items-center justify-center">
+              <Check
+                class={cn('text-accent size-4', option.value !== selectedValue && 'hidden')}
+                aria-hidden="true"
+                data-select-check
+              />
+            </span>
+            <span>{option.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div
+      data-select-scroll-down
+      aria-hidden="true"
+      class="text-ink flex cursor-default items-center justify-center py-1"
+      hidden
+    >
+      <ChevronDown class="size-4" />
+    </div>
+  </div>
+</hrk-select>
+
+<script>
+  const SIDE_OFFSET = 4
+  const SCROLL_STEP = 44
+
+  class HrkSelect extends HTMLElement {
+    private trigger!: HTMLButtonElement
+    private content!: HTMLElement
+    private viewport!: HTMLElement
+    private hiddenInput: HTMLInputElement | null = null
+    private highlightedOption: HTMLElement | null = null
+    private wasOpenOnPointerDown = false
+
+    connectedCallback(): void {
+      if (this.dataset.initialized) return
+
+      this.dataset.initialized = 'true'
+      this.trigger = this.querySelector<HTMLButtonElement>('[data-select-trigger]')!
+      this.content = this.querySelector<HTMLElement>('[data-select-content]')!
+      this.viewport = this.querySelector<HTMLElement>('[data-select-viewport]')!
+      this.hiddenInput = this.querySelector<HTMLInputElement>('[data-select-input]')
+
+      this.trigger.addEventListener('pointerdown', () => {
+        this.wasOpenOnPointerDown = this.isOpen()
+      })
+      this.trigger.addEventListener('click', () => this.handleTriggerClick())
+      this.trigger.addEventListener('keydown', (event) => this.handleTriggerKeydown(event))
+      this.viewport.addEventListener('keydown', (event) => this.handleListKeydown(event))
+      this.viewport.addEventListener('pointermove', (event) => this.handlePointerMove(event))
+      this.viewport.addEventListener('click', (event) => this.handleOptionClick(event))
+      this.viewport.addEventListener('scroll', () => this.updateScrollButtons())
+      this.content.addEventListener('toggle', (event) => this.handleToggle(event as ToggleEvent))
+      this.bindScrollButton('[data-select-scroll-up]', -SCROLL_STEP)
+      this.bindScrollButton('[data-select-scroll-down]', SCROLL_STEP)
+    }
+
+    get options(): HTMLElement[] {
+      return [...this.viewport.querySelectorAll<HTMLElement>('[role="option"]')]
+    }
+
+    get value(): string {
+      return this.hiddenInput?.value ?? this.dataset.defaultValue ?? ''
+    }
+
+    reset(): void {
+      this.select(this.dataset.defaultValue ?? '', false)
+    }
+
+    private isOpen(): boolean {
+      return this.content.matches(':popover-open')
+    }
+
+    private open(): void {
+      if (this.isOpen()) return
+
+      this.content.showPopover()
+      this.position()
+
+      const selectedOption =
+        this.options.find((option) => option.getAttribute('aria-selected') === 'true') ??
+        this.options[0]
+
+      this.highlight(selectedOption)
+      this.viewport.focus({ preventScroll: true })
+      selectedOption?.scrollIntoView({ block: 'nearest' })
+      this.updateScrollButtons()
+      window.addEventListener('scroll', this.repositionOnScroll, true)
+      window.addEventListener('resize', this.repositionOnScroll)
+    }
+
+    private close(): void {
+      if (this.isOpen()) this.content.hidePopover()
+    }
+
+    private repositionOnScroll = (event: Event): void => {
+      if (event.target === this.viewport) return
+
+      this.position()
+    }
+
+    private position(): void {
+      const triggerRect = this.trigger.getBoundingClientRect()
+      const contentHeight = this.content.offsetHeight
+      const spaceBelow = window.innerHeight - triggerRect.bottom - SIDE_OFFSET
+      const placeAbove = spaceBelow < contentHeight && triggerRect.top > spaceBelow
+
+      this.content.style.minWidth = `${triggerRect.width}px`
+      this.content.style.left = `${triggerRect.left}px`
+      this.content.style.top = placeAbove
+        ? `${triggerRect.top - SIDE_OFFSET - contentHeight}px`
+        : `${triggerRect.bottom + SIDE_OFFSET}px`
+    }
+
+    private handleToggle(event: ToggleEvent): void {
+      const isOpen = event.newState === 'open'
+
+      this.trigger.setAttribute('aria-expanded', String(isOpen))
+
+      if (isOpen) return
+
+      window.removeEventListener('scroll', this.repositionOnScroll, true)
+      window.removeEventListener('resize', this.repositionOnScroll)
+
+      if (this.contains(document.activeElement) || document.activeElement === document.body) {
+        this.trigger.focus({ preventScroll: true })
+      }
+    }
+
+    /** Light dismiss already closed the list when the press began on the trigger, so it must not reopen. */
+    private handleTriggerClick(): void {
+      const wasOpen = this.wasOpenOnPointerDown
+
+      this.wasOpenOnPointerDown = false
+
+      if (wasOpen) return
+
+      this.open()
+    }
+
+    private handleTriggerKeydown(event: KeyboardEvent): void {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+        event.preventDefault()
+        this.open()
+      }
+    }
+
+    private handleListKeydown(event: KeyboardEvent): void {
+      const options = this.options
+      const currentIndex = this.highlightedOption ? options.indexOf(this.highlightedOption) : -1
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        this.highlight(options[Math.min(currentIndex + 1, options.length - 1)], true)
+
+        return
+      }
+
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        this.highlight(options[Math.max(currentIndex - 1, 0)], true)
+
+        return
+      }
+
+      if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault()
+        this.highlight(event.key === 'Home' ? options[0] : options[options.length - 1], true)
+
+        return
+      }
+
+      if ((event.key === 'Enter' || event.key === ' ') && this.highlightedOption) {
+        event.preventDefault()
+        this.select(this.highlightedOption.dataset.value ?? '', true)
+        this.close()
+
+        return
+      }
+
+      if (event.key === 'Tab') {
+        event.preventDefault()
+        this.close()
+      }
+    }
+
+    private handlePointerMove(event: PointerEvent): void {
+      const option = (event.target as Element).closest<HTMLElement>('[role="option"]')
+
+      if (option && option !== this.highlightedOption) this.highlight(option)
+    }
+
+    private handleOptionClick(event: MouseEvent): void {
+      const option = (event.target as Element).closest<HTMLElement>('[role="option"]')
+
+      if (!option) return
+
+      this.select(option.dataset.value ?? '', true)
+      this.close()
+    }
+
+    private highlight(option: HTMLElement | undefined, shouldScroll = false): void {
+      this.highlightedOption?.removeAttribute('data-highlighted')
+      this.highlightedOption = option ?? null
+
+      if (!option) return
+
+      option.setAttribute('data-highlighted', '')
+      this.viewport.setAttribute('aria-activedescendant', option.id)
+
+      if (shouldScroll) option.scrollIntoView({ block: 'nearest' })
+    }
+
+    private select(value: string, shouldNotify: boolean): void {
+      const selectedOption = this.options.find((option) => option.dataset.value === value)
+
+      if (!selectedOption) return
+
+      this.options.forEach((option) => {
+        const isSelected = option === selectedOption
+
+        option.setAttribute('aria-selected', String(isSelected))
+        option.querySelector('[data-select-check]')?.classList.toggle('hidden', !isSelected)
+      })
+
+      const valueElement = this.querySelector('[data-select-value]')
+
+      if (valueElement) valueElement.textContent = selectedOption.textContent?.trim() ?? value
+
+      if (this.hiddenInput) this.hiddenInput.value = value
+
+      if (shouldNotify) this.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    private updateScrollButtons(): void {
+      const scrollUpButton = this.content.querySelector<HTMLElement>('[data-select-scroll-up]')
+      const scrollDownButton = this.content.querySelector<HTMLElement>('[data-select-scroll-down]')
+      const maxScrollTop = this.viewport.scrollHeight - this.viewport.clientHeight
+
+      if (scrollUpButton) scrollUpButton.hidden = this.viewport.scrollTop <= 0
+
+      if (scrollDownButton) scrollDownButton.hidden = this.viewport.scrollTop >= maxScrollTop - 1
+    }
+
+    private bindScrollButton(selector: string, scrollStep: number): void {
+      const scrollButton = this.content.querySelector<HTMLElement>(selector)
+      let scrollTimer: number | undefined
+
+      scrollButton?.addEventListener('pointerenter', () => {
+        scrollTimer = window.setInterval(() => this.viewport.scrollBy({ top: scrollStep / 4 }), 50)
+      })
+
+      scrollButton?.addEventListener('pointerleave', () => window.clearInterval(scrollTimer))
+    }
+  }
+
+  if (!customElements.get('hrk-select')) {
+    customElements.define('hrk-select', HrkSelect)
+  }
+</script>

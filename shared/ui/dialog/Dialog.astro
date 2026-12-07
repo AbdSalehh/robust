@@ -1,0 +1,33 @@
+---
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  name: string
+  labelledBy: string
+  describedBy?: string
+  class?: string
+  layerClass?: string
+}
+
+const { name, labelledBy, describedBy, class: className, layerClass } = Astro.props
+---
+
+<dialog
+  data-dialog={name}
+  aria-labelledby={labelledBy}
+  aria-describedby={describedBy}
+  class={cn(
+    'text-ink fixed inset-0 m-0 size-full max-h-none max-w-none items-center border-0 justify-center overflow-hidden bg-transparent p-4 open:flex',
+    'open:animate-[dialogFadeIn_150ms_ease-out] backdrop:bg-black/60 dark:backdrop:bg-black/80 open:backdrop:animate-[dialogFadeIn_150ms_ease-out] motion-reduce:animate-none motion-reduce:backdrop:animate-none',
+    layerClass,
+  )}
+>
+  <div
+    class={cn(
+      'dark:border-line rounded-panel shadow-lift relative flex w-full flex-col overflow-hidden bg-raised dark:border',
+      className,
+    )}
+  >
+    <slot />
+  </div>
+</dialog>

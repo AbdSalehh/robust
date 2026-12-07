@@ -1,0 +1,32 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { PageIntro } from '@/widgets/page-intro'
+import { ClientLogos } from '@/widgets/client-logos'
+import { TestimonialList } from '@/widgets/testimonial-list'
+import { ClosingCta } from '@/widgets/closing-cta'
+---
+
+<AppLayout
+  title="Pelanggan & Studi Kasus – robustapp"
+  description="Perusahaan dari berbagai industri dan kota di Indonesia mempercayakan data bisnisnya pada robustapp. Lihat pelanggan dan cerita mereka."
+  keywords={[
+    'pelanggan robustapp',
+    'studi kasus ERP Indonesia',
+    'testimoni ERP',
+    'klien sistem bisnis terintegrasi',
+  ]}
+>
+  <PageIntro
+    title="Mereka sudah menjalankannya."
+    lead="Perusahaan dari berbagai industri dan kota di Indonesia mempercayakan data bisnisnya pada robustapp."
+    whatsappMessage="Halo tim robustapp, saya ingin tahu bagaimana perusahaan lain menjalankan robustapp."
+  />
+  <ClientLogos variant="wall" />
+  <TestimonialList />
+  <ClosingCta
+    title="Bisnis Anda bisa jadi cerita berikutnya."
+    whatsappMessage="Halo tim robustapp, saya ingin menjadwalkan demo untuk perusahaan saya."
+  />
+</AppLayout>

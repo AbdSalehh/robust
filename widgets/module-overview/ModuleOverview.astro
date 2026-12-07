@@ -1,0 +1,89 @@
+---
+/**
+ * The five connected areas, numbered like the previous robustapp site. Finance leads as the large
+ * tile because every other module posts into it; each tile carries its module page headline.
+ */
+import { Container, SectionTitle } from '@/shared/ui'
+import { businessModules } from '@/entities/business-module'
+import { moduleLinks } from '@/shared/config/site'
+
+const labelFor = (href: string) => moduleLinks.find((link) => link.href === href)?.label ?? ''
+const [finance, ...otherModules] = businessModules.map((module) => {
+  const href = `/modul/${module.slug}`
+
+  return { href, label: labelFor(href), title: module.heroTitle, body: module.heroLead }
+})
+const featuredSteps = businessModules[0]?.processSteps ?? []
+const rows = [
+  ...otherModules,
+  {
+    href: '/project-based-solution',
+    label: 'Proyek',
+    title: 'Anggaran, progres, dan penagihan proyek dalam satu tampilan.',
+    body: '',
+  },
+]
+const number = (index: number) => String(index).padStart(2, '0')
+---
+
+<section aria-labelledby="modules-heading" class="py-12 md:py-16">
+  <Container class="flex flex-col gap-8 md:gap-10">
+    <div data-reveal>
+      <SectionTitle
+        id="modules-heading"
+        title="Satu catatan terintegrasi untuk seluruh perusahaan"
+        lead="Setiap transaksi, dari pembelian, produksi, penggajian, hingga jurnal, tercatat sekali dan mengalir ke seluruh bagian. Tim bekerja dengan data yang sama, pimpinan melihat gambaran yang sama."
+      />
+    </div>
+
+    <div class="grid gap-3 lg:grid-cols-[1.1fr_1fr]" data-reveal>
+      {
+        finance && (
+          <a
+            href={finance.href}
+            class="group bg-stone-soft rounded-mark hover:bg-stone flex flex-col gap-6 p-7 transition-colors md:p-10"
+          >
+            <span class="text-accent text-sm font-semibold tabular-nums">
+              01 <span class="text-ink-muted ml-2">{finance.label}</span>
+            </span>
+            <span class="text-ink max-w-md text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
+              {finance.title}
+            </span>
+            <span class="text-ink-soft max-w-lg text-base leading-relaxed">{finance.body}</span>
+            <ul class="mt-auto flex flex-wrap gap-2" aria-label="Cakupan modul keuangan">
+              {featuredSteps.map((step) => (
+                <li class="bg-surface text-ink rounded-control px-3 py-1.5 text-[0.8125rem] font-semibold">
+                  {step}
+                </li>
+              ))}
+            </ul>
+            <span class="text-accent text-sm font-semibold group-hover:underline group-hover:underline-offset-4">
+              Lihat modul keuangan
+            </span>
+          </a>
+        )
+      }
+
+      <ul class="flex flex-col gap-3">
+        {
+          rows.map((row, index) => (
+            <li class="flex-1">
+              <a
+                href={row.href}
+                class="group bg-stone-soft rounded-card hover:bg-stone grid h-full grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1.5 p-6 transition-colors"
+              >
+                <span class="text-accent row-span-2 text-sm font-semibold tabular-nums">
+                  {number(index + 2)}
+                </span>
+                <span class="text-ink-muted text-[0.8125rem] font-semibold">{row.label}</span>
+                <span class="text-ink text-lg leading-snug font-semibold group-hover:underline group-hover:underline-offset-4">
+                  {row.title}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Container>
+</section>

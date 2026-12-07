@@ -1,0 +1,54 @@
+---
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { PageIntro } from '@/widgets/page-intro'
+import { ProblemStatement } from '@/widgets/problem-statement'
+import { ProcessFlow } from '@/widgets/process-flow'
+import { PointGrid } from '@/widgets/point-grid'
+import { InfoRows } from '@/widgets/info-rows'
+import { ClosingCta } from '@/widgets/closing-cta'
+import { projectBasedSolution } from '@/entities/solution'
+
+export const prerender = false
+---
+
+<AppLayout
+  title="Project-Based Solution | Biaya & Margin Proyek yang Bisa Ditelusuri – robustapp"
+  description="Margin proyek jangan baru ketahuan di akhir. robustapp PBS menghubungkan RAB, pengadaan, progres, dan termin langsung ke keuangan."
+  keywords={[
+    'ERP proyek',
+    'software kontraktor',
+    'RAB proyek',
+    'biaya proyek',
+    'termin proyek',
+    'margin proyek',
+  ]}
+>
+  <PageIntro
+    title="Margin proyek jangan baru ketahuan di akhir proyek."
+    lead="Dari tender, RAB, pengadaan, progres lapangan, sampai penagihan termin, setiap rupiah proyek tercatat di jalurnya dan langsung terbaca di keuangan."
+    primaryLabel="Lihat Demo PBS"
+    brochureLabel="Unduh Brosur"
+  />
+  <ProblemStatement
+    title="Sistem akuntansinya rapi. Tapi tidak paham bahasa proyek."
+    body="Kebanyakan sistem dibuat untuk bisnis dagang: transaksi masuk, transaksi keluar. Padahal di bisnis proyek, satu PO harus menempel ke WBS, satu termin bergantung pada progres yang sudah disetujui owner, dan satu addendum bisa mengubah seluruh anggaran. Kalau sistem tidak mengenal logika ini, tim proyek kembali ke spreadsheet, dan finance baru tahu posisi margin saat semuanya sudah terlambat."
+  />
+  <ProcessFlow
+    title="Satu jalur dari tender sampai serah terima"
+    steps={projectBasedSolution.steps}
+  />
+  <PointGrid title="Yang berubah setelah PBS jalan" points={projectBasedSolution.outcomes} />
+  <InfoRows
+    rows={[
+      {
+        title: 'Dibuat untuk bisnis yang hidup dari proyek',
+        body: 'Kontraktor, EPC, engineering, konsultan, dan perusahaan jasa yang bekerja dengan kontrak, addendum, dan termin.',
+      },
+    ]}
+  />
+  <ClosingCta
+    title="Lihat proyek Anda sendiri berjalan di robustapp."
+    primaryLabel="Jadwalkan Demo PBS"
+    whatsappMessage={projectBasedSolution.whatsappMessage}
+  />
+</AppLayout>

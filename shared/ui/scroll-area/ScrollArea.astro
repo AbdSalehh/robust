@@ -1,0 +1,47 @@
+---
+/**
+ * Replaces native overflow scrolling with a thin custom thumb. Size limits such as max-h-[90vh]
+ * belong on viewportClass, because the viewport is the element that scrolls.
+ */
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  class?: string
+  viewportClass?: string
+  viewportAttributes?: Record<string, string | boolean | undefined>
+}
+
+const { class: className, viewportClass, viewportAttributes = {} } = Astro.props
+---
+
+<div data-scroll-area class={cn('group/scroll relative flex flex-col overflow-hidden', className)}>
+  <div
+    data-scroll-area-viewport
+    data-lenis-prevent
+    class={cn(
+      'scrollbar-hidden min-h-0 w-full flex-1 overflow-y-auto overscroll-contain',
+      viewportClass,
+    )}
+    {...viewportAttributes}
+  >
+    <slot />
+  </div>
+  <div
+    data-scroll-area-track
+    data-state="hidden"
+    aria-hidden="true"
+    class="absolute inset-y-0 right-0 z-10 w-2.5 px-0.5 opacity-0 transition-opacity duration-150 group-hover/scroll:opacity-100 data-active:opacity-100 data-dragging:opacity-100 data-[state=hidden]:hidden"
+  >
+    <div
+      data-scroll-area-thumb
+      class="bg-ink/25 hover:bg-ink/45 h-(--thumb-size) w-full translate-y-(--thumb-offset) transition-colors"
+    >
+    </div>
+  </div>
+</div>
+
+<script>
+  import { setupScrollAreas } from '@/shared/lib/scroll-area'
+
+  document.addEventListener('astro:page-load', setupScrollAreas)
+</script>

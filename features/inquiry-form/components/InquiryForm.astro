@@ -1,0 +1,367 @@
+---
+/**
+ * The demo booking form. Required fields are kept to the brief's minimum: name, company, work email,
+ * WhatsApp number, and privacy consent. A successful send continues to the thank-you page. On the
+ * static preview there is no server, so the filled form opens as a WhatsApp message instead.
+ */
+import {
+  INQUIRY_COMPANY_SIZES,
+  INQUIRY_INDUSTRIES,
+  INQUIRY_MESSAGE_MAX_LENGTH,
+  INQUIRY_PHONE_PATTERN,
+  INQUIRY_SOLUTIONS,
+} from '@/entities/inquiry'
+import type { RecaptchaFormKey } from '@/entities/recaptcha'
+import { CustomRecaptcha } from '@/features/custom-recaptcha'
+import { CustomSelect, inputClass, labelClass, submitButtonClass, textareaClass } from '@/shared/ui'
+import { IS_STATIC_PREVIEW } from '@/shared/config/site'
+
+interface Props {
+  idPrefix: string
+  recaptchaKey: RecaptchaFormKey
+  resetEvent: string
+}
+
+const { idPrefix, recaptchaKey, resetEvent } = Astro.props
+const fieldId = (name: string) => `${idPrefix}-${name}`
+const optionalMark = '(opsional)'
+const industryOptions = [
+  { value: '', label: 'Pilih industri' },
+  ...INQUIRY_INDUSTRIES.map((industry) => ({ value: industry, label: industry })),
+]
+const sizeOptions = [
+  { value: '', label: 'Pilih jumlah karyawan' },
+  ...INQUIRY_COMPANY_SIZES.map((size) => ({ value: size, label: `${size} karyawan` })),
+]
+const tileClass =
+  'rounded-control bg-stone-soft text-ink hover:bg-stone has-checked:bg-tint has-checked:border-primary/40 has-focus-visible:outline-primary/40 flex min-h-12 cursor-pointer items-center gap-3 border border-transparent px-4 py-2.5 text-sm leading-snug transition-colors has-focus-visible:outline-2'
+---
+
+<form
+  data-inquiry-form
+  data-recaptcha-key={recaptchaKey}
+  data-reset-event={resetEvent}
+  data-static-preview={IS_STATIC_PREVIEW ? '' : undefined}
+  class="flex flex-col gap-5"
+  novalidate
+>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label class={labelClass} for={fieldId('full-name')}>
+        Nama <span class="text-accent">*</span>
+      </label>
+      <input
+        class={inputClass}
+        id={fieldId('full-name')}
+        name="fullName"
+        autocomplete="name"
+        placeholder="Nama lengkap"
+        minlength="2"
+        maxlength="120"
+        required
+      />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class={labelClass} for={fieldId('job-title')}>
+        Jabatan <span class="text-ink-muted font-normal">{optionalMark}</span>
+      </label>
+      <input
+        class={inputClass}
+        id={fieldId('job-title')}
+        name="jobTitle"
+        autocomplete="organization-title"
+        placeholder="Contoh: Manajer Keuangan"
+        maxlength="120"
+      />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <label class={labelClass} for={fieldId('company')}>
+      Nama perusahaan <span class="text-accent">*</span>
+    </label>
+    <input
+      class={inputClass}
+      id={fieldId('company')}
+      name="company"
+      autocomplete="organization"
+      placeholder="PT ..."
+      maxlength="160"
+      required
+    />
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label class={labelClass} for={fieldId('email')}>
+        Email kantor <span class="text-accent">*</span>
+      </label>
+      <input
+        type="email"
+        class={inputClass}
+        id={fieldId('email')}
+        name="businessEmail"
+        autocomplete="email"
+        placeholder="nama@perusahaan.co.id"
+        required
+      />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class={labelClass} for={fieldId('phone')}>
+        Nomor WhatsApp <span class="text-accent">*</span>
+      </label>
+      <input
+        type="tel"
+        class={inputClass}
+        id={fieldId('phone')}
+        name="phone"
+        autocomplete="tel"
+        inputmode="tel"
+        placeholder="+62 812 3456 7890"
+        pattern={INQUIRY_PHONE_PATTERN}
+        required
+      />
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label class={labelClass} for={fieldId('industry')}>
+        Industri <span class="text-ink-muted font-normal">{optionalMark}</span>
+      </label>
+      <CustomSelect id={fieldId('industry')} name="industry" options={industryOptions} />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class={labelClass} for={fieldId('company-size')}>
+        Jumlah karyawan <span class="text-ink-muted font-normal">{optionalMark}</span>
+      </label>
+      <CustomSelect id={fieldId('company-size')} name="companySize" options={sizeOptions} />
+    </div>
+  </div>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class={`${labelClass} mb-2`}>
+      Solusi yang diminati <span class="text-ink-muted font-normal">{optionalMark}</span>
+    </legend>
+    <div class="grid gap-2 sm:grid-cols-2">
+      {
+        INQUIRY_SOLUTIONS.map((solution) => (
+          <label class={tileClass}>
+            <input
+              type="checkbox"
+              name="solutions"
+              value={solution}
+              class="accent-primary size-4 shrink-0"
+            />
+            {solution}
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="flex flex-col gap-1.5">
+    <label class={labelClass} for={fieldId('current-system')}>
+      Sistem yang dipakai saat ini <span class="text-ink-muted font-normal">{optionalMark}</span>
+    </label>
+    <input
+      class={inputClass}
+      id={fieldId('current-system')}
+      name="currentSystem"
+      placeholder="Contoh: spreadsheet, aplikasi akuntansi, ERP lain"
+      maxlength="160"
+    />
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <div class="flex items-center justify-between">
+      <label class={labelClass} for={fieldId('message')}>
+        Pesan <span class="text-ink-muted font-normal">{optionalMark}</span>
+      </label>
+      <span class="text-ink-soft text-xs">
+        <span data-message-length>0</span>/{INQUIRY_MESSAGE_MAX_LENGTH}
+      </span>
+    </div>
+    <textarea
+      class={textareaClass}
+      id={fieldId('message')}
+      name="message"
+      placeholder="Ceritakan singkat proses bisnis yang ingin Anda rapikan"
+      maxlength={INQUIRY_MESSAGE_MAX_LENGTH}></textarea>
+  </div>
+
+  <label class="text-ink-soft flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+    <input
+      type="checkbox"
+      name="consent"
+      value="true"
+      required
+      class="accent-primary mt-0.5 size-4 shrink-0"
+    />
+    <span>
+      Saya setuju data saya diproses sesuai <a
+        href="/kebijakan-privasi"
+        target="_blank"
+        rel="noopener"
+        class="text-ink font-semibold underline underline-offset-4">Kebijakan Privasi robustapp</a
+      >. <span class="text-accent">*</span>
+    </span>
+  </label>
+
+  {!IS_STATIC_PREVIEW && <CustomRecaptcha formKey={recaptchaKey} resetEvent={resetEvent} />}
+
+  <button type="submit" data-submit-button disabled class={submitButtonClass}>
+    {IS_STATIC_PREVIEW ? 'Kirim via WhatsApp' : 'Kirim & Jadwalkan Demo'}
+  </button>
+  <p data-submit-hint class="text-ink-soft text-xs">
+    {
+      IS_STATIC_PREVIEW
+        ? 'Isi kolom bertanda * dan centang persetujuan untuk mengirim.'
+        : 'Isi kolom bertanda *, centang persetujuan, dan selesaikan reCAPTCHA untuk mengirim.'
+    }
+  </p>
+</form>
+
+<script>
+  import { navigate } from 'astro:transitions/client'
+  import {
+    inquiryStore,
+    submitInquiry,
+    THANK_YOU_PATH,
+    type InquiryCompanySize,
+    type InquiryIndustry,
+    type InquirySolution,
+  } from '@/entities/inquiry'
+  import { recaptchaStore, type RecaptchaFormKey } from '@/entities/recaptcha'
+  import { whatsappUrl } from '@/shared/config/site'
+  import { withBase } from '@/shared/lib/base-path'
+  import { toast } from '@/shared/lib/toast'
+
+  let submittingForm: HTMLFormElement | null = null
+
+  const isStaticPreview = (form: HTMLFormElement) => form.hasAttribute('data-static-preview')
+  const submitLabel = (form: HTMLFormElement) =>
+    isStaticPreview(form) ? 'Kirim via WhatsApp' : 'Kirim & Jadwalkan Demo'
+
+  function openAsWhatsApp(form: HTMLFormElement, formData: FormData): void {
+    const read = (name: string) => formData.get(name)?.toString().trim() ?? ''
+    const lines = [
+      'Halo tim robustapp, saya ingin menjadwalkan demo.',
+      `Nama: ${read('fullName')}`,
+      read('jobTitle') && `Jabatan: ${read('jobTitle')}`,
+      `Perusahaan: ${read('company')}`,
+      `Email: ${read('businessEmail')}`,
+      `WhatsApp: ${read('phone')}`,
+      read('industry') && `Industri: ${read('industry')}`,
+      read('companySize') && `Jumlah karyawan: ${read('companySize')}`,
+      formData.getAll('solutions').length > 0 &&
+        `Solusi: ${formData.getAll('solutions').join(', ')}`,
+      read('currentSystem') && `Sistem saat ini: ${read('currentSystem')}`,
+      read('message') && `Pesan: ${read('message')}`,
+    ].filter(Boolean)
+
+    window.open(whatsappUrl(lines.join('\n')), '_blank', 'noopener')
+    form.reset()
+  }
+
+  function syncForm(form: HTMLFormElement): void {
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-submit-button]')
+    const submitHint = form.querySelector<HTMLElement>('[data-submit-hint]')
+    const messageField = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')
+    const lengthElement = form.querySelector('[data-message-length]')
+    const recaptchaKey = form.dataset.recaptchaKey as RecaptchaFormKey
+
+    if (messageField && lengthElement) lengthElement.textContent = String(messageField.value.length)
+    if (!submitButton || !submitHint) return
+
+    const isSubmitting = inquiryStore.getState().isSubmitting && submittingForm === form
+    const hasToken =
+      isStaticPreview(form) || Boolean(recaptchaStore.getState().verificationTokens[recaptchaKey])
+    const isDisabled = isSubmitting || !form.checkValidity() || !hasToken
+
+    submitButton.disabled = isDisabled
+    submitButton.textContent = isSubmitting ? 'Mengirim...' : submitLabel(form)
+    submitHint.hidden = isSubmitting || !isDisabled
+  }
+
+  function syncAllForms(): void {
+    document.querySelectorAll<HTMLFormElement>('[data-inquiry-form]').forEach(syncForm)
+  }
+
+  function handleFormInput(event: Event): void {
+    const form = (event.target as Element | null)?.closest<HTMLFormElement>('[data-inquiry-form]')
+
+    if (form) syncForm(form)
+  }
+
+  async function handleSubmit(event: SubmitEvent): Promise<void> {
+    const form = event.target as HTMLFormElement
+
+    if (!form.matches('[data-inquiry-form]')) return
+
+    event.preventDefault()
+
+    const formData = new FormData(form)
+
+    if (isStaticPreview(form)) {
+      if (form.checkValidity()) openAsWhatsApp(form, formData)
+      else form.reportValidity()
+
+      return
+    }
+
+    const read = (name: string) => formData.get(name)?.toString().trim() ?? ''
+    const verificationToken = read('verificationToken')
+
+    if (!form.checkValidity() || !verificationToken) {
+      form.reportValidity()
+      toast.error('Lengkapi kolom wajib, persetujuan, dan verifikasi reCAPTCHA.')
+
+      return
+    }
+
+    submittingForm = form
+
+    const { errorMessage } = await submitInquiry({
+      fullName: read('fullName'),
+      jobTitle: read('jobTitle'),
+      company: read('company'),
+      email: read('businessEmail'),
+      phone: read('phone'),
+      industry: read('industry') as InquiryIndustry | '',
+      companySize: read('companySize') as InquiryCompanySize | '',
+      solutions: formData.getAll('solutions').map((value) => value.toString() as InquirySolution),
+      currentSystem: read('currentSystem'),
+      inquiry: read('message'),
+      consent: formData.get('consent') === 'true',
+      verificationToken,
+    })
+
+    submittingForm = null
+
+    if (errorMessage) {
+      toast.error(errorMessage)
+      syncForm(form)
+
+      return
+    }
+
+    form.reset()
+    document.dispatchEvent(new CustomEvent(form.dataset.resetEvent ?? ''))
+    await navigate(withBase(THANK_YOU_PATH))
+  }
+
+  inquiryStore.subscribe(syncAllForms)
+  recaptchaStore.subscribe(syncAllForms)
+  document.addEventListener('input', handleFormInput)
+  document.addEventListener('change', handleFormInput)
+  document.addEventListener('reset', (event) => {
+    const form = (event.target as Element).closest<HTMLFormElement>('[data-inquiry-form]')
+
+    if (form) requestAnimationFrame(() => syncForm(form))
+  })
+  document.addEventListener('astro:page-load', syncAllForms)
+
+  /** Capture phase, so the form is handled before ClientRouter treats the submit as a navigation. */
+  document.addEventListener('submit', (event) => void handleSubmit(event), { capture: true })
+</script>

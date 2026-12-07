@@ -1,0 +1,102 @@
+---
+/**
+ * The opening block of every inner page: h1, lead, and actions stacked in one reading column, with
+ * an optional product image below. The default actions are the demo booking and WhatsApp.
+ */
+import { Button, Container, WhatsAppButton } from '@/shared/ui'
+import { DEMO_PATH } from '@/shared/config/site'
+
+interface IntroImage {
+  src: string
+  alt: string
+  width: number
+  height: number
+}
+
+interface IntroLogo extends IntroImage {
+  /** Variant shown in dark mode, for wordmarks drawn in a single dark color. */
+  darkSrc?: string
+}
+
+interface Props {
+  title: string
+  lead: string
+  primaryLabel?: string
+  primaryHref?: string
+  whatsappMessage?: string
+  /** Replaces WhatsApp as the second action with the brochure download. */
+  brochureLabel?: string
+  image?: IntroImage
+  /** A product wordmark above the h1, for pages with their own brand such as Robust-AI. */
+  logo?: IntroLogo
+}
+
+const {
+  title,
+  lead,
+  primaryLabel = 'Jadwalkan Demo',
+  primaryHref = DEMO_PATH,
+  whatsappMessage,
+  brochureLabel,
+  image,
+  logo,
+} = Astro.props
+---
+
+<section aria-labelledby="page-heading">
+  <Container class="flex flex-col items-start gap-6 pt-12 pb-10 md:pt-16 md:pb-12" data-reveal>
+    {
+      logo && (
+        <>
+          <img
+            src={logo.src}
+            alt={logo.alt}
+            width={logo.width}
+            height={logo.height}
+            class:list={['h-9 w-auto', logo.darkSrc && 'dark:hidden']}
+          />
+          {logo.darkSrc && (
+            <img
+              src={logo.darkSrc}
+              alt={logo.alt}
+              width={logo.width}
+              height={logo.height}
+              class="hidden h-9 w-auto dark:block"
+            />
+          )}
+        </>
+      )
+    }
+    <h1 id="page-heading" class="heading-page text-ink max-w-4xl">{title}</h1>
+    <p class="text-ink-soft max-w-2xl text-base leading-relaxed md:text-lg">{lead}</p>
+    <div class="flex flex-wrap gap-3 pt-1">
+      <Button href={primaryHref} size="lg">{primaryLabel}</Button>
+      {
+        brochureLabel ? (
+          <Button variant="outline" size="lg" data-open-company-profile-dialog>
+            {brochureLabel}
+          </Button>
+        ) : (
+          <WhatsAppButton size="lg" message={whatsappMessage} />
+        )
+      }
+    </div>
+  </Container>
+  {
+    image && (
+      <Container class="pb-12 md:pb-16">
+        <div class="bg-stone-soft rounded-mark p-3 sm:p-6 lg:p-10">
+          <img
+            data-blur
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            fetchpriority="high"
+            class="rounded-card shadow-lift h-auto w-full"
+          />
+        </div>
+      </Container>
+    )
+  }
+</section>

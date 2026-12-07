@@ -1,0 +1,21 @@
+---
+/** A plain new-tab link on purpose: it skips the "Leave this site?" dialog used for other external links. */
+import { cn } from '@/shared/lib/cn'
+import { company, externalLinks } from '@/shared/config/site'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<a
+  href={externalLinks.pentaSinergi}
+  target="_blank"
+  rel="noopener"
+  class={cn(
+    'decoration-current/40 hover:decoration-current underline underline-offset-4 transition-colors',
+    className,
+  )}>{company.parentGroup}</a
+>

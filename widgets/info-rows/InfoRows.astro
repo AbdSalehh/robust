@@ -1,0 +1,41 @@
+---
+/**
+ * Short labelled statements, such as who a solution is for, compliance, and the support portal.
+ * Open rows on a hairline, not a panel, so they never echo the closing CTA band that follows.
+ */
+import { Container } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+
+export interface InfoRow {
+  title: string
+  body: string
+}
+
+interface Props {
+  rows: InfoRow[]
+}
+
+const { rows } = Astro.props
+---
+
+<section class="py-6 md:py-8">
+  <Container>
+    <dl class={cn('grid gap-x-10 gap-y-8', rows.length > 1 && 'md:grid-cols-2')} data-stagger>
+      {
+        rows.map((row) => (
+          <div
+            class={cn(
+              'border-line flex flex-col gap-3 border-t pt-6',
+              rows.length === 1 && 'lg:grid lg:grid-cols-[1fr_1.4fr] lg:items-start lg:gap-16',
+            )}
+          >
+            <dt class="text-ink text-xl font-semibold tracking-[-0.01em] md:text-2xl">
+              {row.title}
+            </dt>
+            <dd class="text-ink-soft text-base leading-relaxed md:text-lg">{row.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Container>
+</section>

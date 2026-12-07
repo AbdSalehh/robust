@@ -1,0 +1,80 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { DEMO_PATH, contact } from '@/shared/config/site'
+import { PageIntro } from '@/widgets/page-intro'
+import { ProcessFlow } from '@/widgets/process-flow'
+import { PointGrid } from '@/widgets/point-grid'
+import { InfoRows } from '@/widgets/info-rows'
+import { ClosingCta } from '@/widgets/closing-cta'
+
+const whatsappMessage = 'Halo tim robustapp, saya ingin tahu tentang implementasi dan dukungan.'
+
+const implementationSteps = [
+  {
+    title: 'Pemetaan proses bisnis',
+    description:
+      'Kami mempelajari alur kerja, struktur entitas, dan jenjang persetujuan perusahaan Anda.',
+  },
+  {
+    title: 'Desain dan penyetelan',
+    description:
+      'Sistem disetel mengikuti hasil pemetaan, termasuk alur persetujuan dan format laporan.',
+  },
+  {
+    title: 'Migrasi data',
+    description:
+      'Data master dan saldo awal dipindahkan dari sistem lama, lalu diperiksa bersama tim Anda.',
+  },
+  {
+    title: 'Pelatihan pengguna',
+    description: 'Setiap pengguna dilatih sesuai peran dan tugasnya di sistem.',
+  },
+  {
+    title: 'Uji coba dan go-live',
+    description: 'Transaksi diuji dengan skenario nyata sebelum sistem dipakai penuh.',
+  },
+  {
+    title: 'Pendampingan pasca go-live',
+    description: 'Tim kami mendampingi masa awal pemakaian sampai operasional berjalan stabil.',
+  },
+]
+
+const supportPoints = [
+  'Support portal untuk tiket, laporan kendala, dan permintaan fitur.',
+  'Sistem ikut diperbarui saat aturan PPh21, BPJS, dan perpajakan berubah.',
+  `Tim support berbahasa Indonesia di jam kerja: ${contact.businessHours}.`,
+  'Penyesuaian laporan dan fitur mengikuti perkembangan bisnis Anda.',
+]
+
+const portalRows = [
+  {
+    title: 'Support Portal',
+    body: 'Detail akses ke Support Portal dikirim via email setelah go-live. Di sana tim Anda bisa membuat tiket, melaporkan kendala, dan mengajukan permintaan fitur.',
+  },
+]
+---
+
+<AppLayout
+  title="Implementasi & Dukungan – robustapp"
+  description="Metodologi implementasi robustapp dari pemetaan proses sampai pendampingan pasca go-live, ditambah dukungan purna jual berbahasa Indonesia."
+  keywords={['implementasi ERP', 'support ERP', 'migrasi data ERP', 'pelatihan ERP']}
+>
+  <PageIntro
+    title="Go-live bukan garis akhir."
+    lead="Kami mendampingi dari pemetaan proses sampai bertahun-tahun setelah sistem berjalan."
+    primaryLabel="Hubungi Tim Kami"
+    primaryHref={DEMO_PATH}
+    {whatsappMessage}
+  />
+  <ProcessFlow title="Metodologi implementasi" steps={implementationSteps} />
+  <PointGrid title="Dukungan purna jual" points={supportPoints} />
+  <InfoRows rows={portalRows} />
+  <ClosingCta
+    title="Bicarakan rencana implementasi Anda dengan tim kami."
+    primaryLabel="Hubungi Tim Kami"
+    primaryHref={DEMO_PATH}
+    {whatsappMessage}
+  />
+</AppLayout>

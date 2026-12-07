@@ -1,0 +1,144 @@
+---
+import type { RecaptchaFormKey } from '@/entities/recaptcha'
+
+interface Props {
+  formKey: RecaptchaFormKey
+  resetEvent: string
+}
+
+const { formKey, resetEvent } = Astro.props
+const siteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? ''
+---
+
+<hrk-recaptcha
+  class="block"
+  data-form-key={formKey}
+  data-reset-event={resetEvent}
+  data-site-key={siteKey}
+>
+  <input type="hidden" name="verificationToken" value="" data-recaptcha-token />
+  <div class="my-3">
+    <div class="inline-block max-w-full overflow-hidden bg-white">
+      <div data-recaptcha-host class="flex min-h-19.5 items-center justify-center bg-transparent">
+      </div>
+    </div>
+    <p role="alert" data-recaptcha-error class="text-accent mt-2 text-xs font-semibold" hidden></p>
+  </div>
+</hrk-recaptcha>
+
+<script>
+  import {
+    clearRecaptchaVerification,
+    recaptchaStore,
+    verifyRecaptchaToken,
+    type RecaptchaFormKey,
+  } from '@/entities/recaptcha'
+  import { RECAPTCHA_SCRIPT_URL } from '../model/custom-recaptcha.model'
+
+  const SCRIPT_POLL_INTERVAL_MS = 100
+
+  function loadRecaptchaScript(): void {
+    if (document.querySelector('script[src*="recaptcha"]')) return
+
+    const script = document.createElement('script')
+    script.src = RECAPTCHA_SCRIPT_URL
+    script.async = true
+    script.defer = true
+    document.head.appendChild(script)
+  }
+
+  class HrkRecaptcha extends HTMLElement {
+    private widgetId: number | null = null
+    private pollTimer: number | undefined
+    private unsubscribe: (() => void) | null = null
+
+    get formKey(): RecaptchaFormKey {
+      return this.dataset.formKey as RecaptchaFormKey
+    }
+
+    connectedCallback(): void {
+      this.unsubscribe = recaptchaStore.subscribe(({ verificationTokens }) => {
+        const tokenInput = this.querySelector<HTMLInputElement>('[data-recaptcha-token]')
+
+        if (tokenInput) tokenInput.value = verificationTokens[this.formKey]
+      })
+
+      document.addEventListener(this.dataset.resetEvent ?? '', this.reset)
+
+      if (window.grecaptcha?.render) {
+        this.renderWidget()
+
+        return
+      }
+
+      loadRecaptchaScript()
+
+      this.pollTimer = window.setInterval(() => {
+        if (window.grecaptcha?.render) {
+          window.clearInterval(this.pollTimer)
+          this.renderWidget()
+        }
+      }, SCRIPT_POLL_INTERVAL_MS)
+    }
+
+    disconnectedCallback(): void {
+      window.clearInterval(this.pollTimer)
+      this.unsubscribe?.()
+      document.removeEventListener(this.dataset.resetEvent ?? '', this.reset)
+    }
+
+    private reset = (): void => {
+      if (this.widgetId !== null && window.grecaptcha) {
+        try {
+          window.grecaptcha.reset(this.widgetId)
+        } catch (error) {
+          console.error('reCAPTCHA reset error:', error)
+        }
+      }
+
+      this.showError('')
+      clearRecaptchaVerification(this.formKey)
+    }
+
+    private showError(message: string): void {
+      const errorElement = this.querySelector<HTMLElement>('[data-recaptcha-error]')
+
+      if (!errorElement) return
+
+      errorElement.textContent = message
+      errorElement.hidden = !message
+    }
+
+    private renderWidget(): void {
+      const host = this.querySelector<HTMLElement>('[data-recaptcha-host]')
+
+      if (!window.grecaptcha?.render || !host || this.widgetId !== null) return
+
+      try {
+        this.widgetId = window.grecaptcha.render(host, {
+          sitekey: this.dataset.siteKey ?? '',
+          size: 'normal',
+          theme: 'light',
+          callback: (recaptchaToken: string) => {
+            this.showError('')
+            void verifyRecaptchaToken(this.formKey, recaptchaToken)
+          },
+          'expired-callback': () => {
+            this.showError('Verification expired. Please try again.')
+            clearRecaptchaVerification(this.formKey)
+          },
+          'error-callback': () => {
+            this.showError('Verification failed to load. Please check your connection.')
+            clearRecaptchaVerification(this.formKey)
+          },
+        })
+      } catch (error) {
+        console.error('reCAPTCHA render error:', error)
+      }
+    }
+  }
+
+  if (!customElements.get('hrk-recaptcha')) {
+    customElements.define('hrk-recaptcha', HrkRecaptcha)
+  }
+</script>

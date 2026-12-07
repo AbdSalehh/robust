@@ -1,0 +1,55 @@
+---
+/** Outcomes, features, or reasons: a sticky title on the left and numbered cards on the right. */
+import { Container } from '@/shared/ui'
+
+export interface Point {
+  title?: string
+  body: string
+}
+
+interface Props {
+  title: string
+  lead?: string
+  points: (Point | string)[]
+  id?: string
+}
+
+const { title, lead, points, id = 'points-heading' } = Astro.props
+const normalized: Point[] = points.map((point) =>
+  typeof point === 'string' ? { body: point } : point,
+)
+---
+
+<section aria-labelledby={id} class="py-12 md:py-16">
+  <Container class="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+    <div class="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start" data-reveal>
+      <h2 {id} class="heading-section text-ink">{title}</h2>
+      {lead && <p class="text-ink-soft text-base leading-relaxed">{lead}</p>}
+    </div>
+    <ol class="grid gap-4 sm:grid-cols-2" data-stagger>
+      {
+        normalized.map((point, index) => (
+          <li class="bg-stone-soft rounded-card flex flex-col gap-4 p-6 md:p-7">
+            <span class="text-accent text-sm font-semibold tabular-nums">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <div class="flex flex-col gap-2">
+              {point.title && (
+                <h3 class="text-ink text-lg leading-snug font-semibold">{point.title}</h3>
+              )}
+              <p
+                class={
+                  point.title
+                    ? 'text-ink-soft text-[0.9375rem] leading-relaxed'
+                    : 'text-ink text-base leading-relaxed font-medium'
+                }
+              >
+                {point.body}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
+</section>

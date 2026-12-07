@@ -1,0 +1,137 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { DEMO_PATH } from '@/shared/config/site'
+import { Container } from '@/shared/ui'
+import { PageIntro } from '@/widgets/page-intro'
+import { PointGrid } from '@/widgets/point-grid'
+import { ClosingCta } from '@/widgets/closing-cta'
+
+const whatsappMessage =
+  'Halo tim robustapp, saya ingin konsultasi tentang kebutuhan sistem perusahaan saya.'
+
+const reasons = [
+  {
+    title: 'Disetel untuk proses Anda',
+    body: 'Alur persetujuan, struktur entitas, dan cara kerja divisi disesuaikan dengan perusahaan Anda. Tim bekerja di dalam sistem, bukan di sekitarnya.',
+  },
+  {
+    title: 'Tanpa biaya tersembunyi',
+    body: 'Lisensi, implementasi, dan dukungan dijelaskan sejak awal. Tidak ada tagihan kejutan di tengah jalan.',
+  },
+  {
+    title: 'Paham regulasi Indonesia',
+    body: 'PSAK, PPN, PPh21, BPJS, dan e-Faktur sudah jadi bagian dari sistem, dan ikut diperbarui saat aturannya berubah.',
+  },
+  {
+    title: 'Tim lokal yang mendampingi',
+    body: 'Tim implementasi dan support di Jakarta yang mengerti cara kerja perusahaan Indonesia, termasuk jenjang persetujuan dan dinamika antardivisi.',
+  },
+  {
+    title: 'Satu catatan terintegrasi',
+    body: 'Semua divisi bekerja dari data yang sama. Rapat tidak lagi habis untuk mencocokkan angka.',
+  },
+  {
+    title: '25 tahun pengalaman',
+    body: 'Bagian dari Penta Sinergi Grup, dipercaya lebih dari 1.000 pelanggan.',
+  },
+]
+
+/** Benefits and the feature list below are adopted from the previous robustapp site. */
+const ownership = [
+  {
+    title: 'Modular',
+    body: 'Implementasikan modul yang dibutuhkan sekarang, bukan seluruh sistem. Investasi awal lebih ringan, modal kembali lebih cepat.',
+  },
+  {
+    title: 'Berlangganan',
+    body: 'Biaya bulanan yang sudah termasuk layanan cloud, sehingga beban investasi berubah menjadi beban operasional.',
+  },
+  {
+    title: 'Berbasis cloud',
+    body: 'Infrastruktur dikelola untuk Anda, dengan server di Indonesia. Tim TI tidak perlu menyiapkan server sendiri.',
+  },
+  {
+    title: 'Dari mana saja',
+    body: 'Data, persetujuan, dan laporan bisa diakses dari laptop, tablet, maupun ponsel.',
+  },
+]
+
+const coreFeatures = [
+  'Multi Currency',
+  'Multi Company',
+  'Multi Site',
+  'Multi Level Approval',
+  'Credit Limit',
+  'Multi UoM',
+  'Request Advance',
+  'Central Purchasing',
+  '3-Way Matching',
+  'Advance Security',
+]
+---
+
+<AppLayout
+  title="Mengapa robustapp | Sistem yang Disetel untuk Proses Bisnis Anda"
+  description="Sistem bisnis yang disetel untuk proses perusahaan Anda, paham regulasi Indonesia, tanpa biaya tersembunyi, dan didampingi tim lokal di Jakarta."
+  keywords={['mengapa robustapp', 'ERP Indonesia', 'software ERP lokal', 'implementasi ERP']}
+>
+  <PageIntro
+    title="Bisnis Anda sudah naik kelas. Sistemnya harus ikut naik."
+    lead="Bukan sekadar perangkat lunak, tapi fondasi data perusahaan untuk perjalanan bisnis yang panjang."
+    primaryLabel="Konsultasi Gratis"
+    primaryHref={DEMO_PATH}
+    {whatsappMessage}
+  />
+  <PointGrid title="Alasan perusahaan memilih robustapp" points={reasons} />
+
+  <section aria-labelledby="ownership-heading" class="py-6 md:py-8">
+    <Container class="flex flex-col gap-8">
+      <h2 id="ownership-heading" class="heading-section text-ink max-w-2xl" data-reveal>
+        Bayar yang Anda butuhkan. Tambah modul kapan saja.
+      </h2>
+      <dl class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {
+          ownership.map((item) => (
+            <div class="border-line flex flex-col gap-3 border-t pt-5">
+              <dt class="text-ink text-lg font-semibold">{item.title}</dt>
+              <dd class="text-ink-soft text-[0.9375rem] leading-relaxed">{item.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Container>
+  </section>
+
+  <section aria-labelledby="core-features-heading" class="py-12 md:py-16">
+    <Container class="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div class="flex flex-col gap-4" data-reveal>
+        <h2 id="core-features-heading" class="heading-section text-ink">
+          Fitur inti untuk operasional multi-entitas
+        </h2>
+        <p class="text-ink-soft text-base leading-relaxed">
+          Satu aplikasi untuk banyak perusahaan, lokasi, mata uang, dan jenjang persetujuan.
+        </p>
+      </div>
+      <ol class="grid content-start gap-x-8 sm:grid-cols-2" data-stagger>
+        {
+          coreFeatures.map((feature, index) => (
+            <li class="border-line text-ink flex items-baseline gap-4 border-t py-3.5 text-base font-semibold">
+              <span class="text-accent text-[0.8125rem] tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              {feature}
+            </li>
+          ))
+        }
+      </ol>
+    </Container>
+  </section>
+  <ClosingCta
+    title="Diskusikan kebutuhan sistem perusahaan Anda bersama tim kami."
+    primaryLabel="Konsultasi Gratis"
+    primaryHref={DEMO_PATH}
+    {whatsappMessage}
+  />
+</AppLayout>

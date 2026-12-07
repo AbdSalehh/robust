@@ -1,0 +1,105 @@
+---
+/**
+ * Layouts differ so consecutive sections do not open the same way: split (default), stacked,
+ * centered (for symmetric content below), bar (actions pinned on the heading's baseline).
+ */
+import { cn } from '@/shared/lib/cn'
+
+type Layout = 'split' | 'stacked' | 'centered' | 'bar'
+
+interface Props {
+  title: string
+  lead?: string
+  id?: string
+  tone?: 'dark' | 'light'
+  layout?: Layout
+  /** @deprecated use layout="stacked" */
+  stacked?: boolean
+  class?: string
+}
+
+const { title, lead, id, tone = 'dark', stacked = false, class: className } = Astro.props
+const layout: Layout = Astro.props.layout ?? (stacked ? 'stacked' : 'split')
+const isLight = tone === 'light'
+const hasAside = Astro.slots.has('aside')
+
+const headingClass = cn('heading-section', isLight ? 'text-white' : 'text-ink')
+const leadClass = cn('text-base leading-relaxed', isLight ? 'text-white/80' : 'text-ink-soft')
+---
+
+{
+  layout === 'split' && (
+    <div class={cn('grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16', className)}>
+      <div class="flex max-w-2xl flex-col gap-5">
+        <h2 id={id} class={headingClass}>
+          {title}
+        </h2>
+      </div>
+      {(lead || hasAside) && (
+        <div class="flex max-w-xl flex-col items-start gap-6">
+          {lead && <p class={leadClass}>{lead}</p>}
+          {hasAside && (
+            <div class="flex flex-wrap gap-3">
+              <slot name="aside" />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  layout === 'stacked' && (
+    <div class={cn('flex max-w-3xl flex-col gap-5', className)}>
+      <h2 id={id} class={headingClass}>
+        {title}
+      </h2>
+      {lead && <p class={cn(leadClass, 'max-w-2xl')}>{lead}</p>}
+      {hasAside && (
+        <div class="mt-1 flex flex-wrap gap-3">
+          <slot name="aside" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  layout === 'centered' && (
+    <div class={cn('mx-auto flex max-w-3xl flex-col items-center gap-5 text-center', className)}>
+      <h2 id={id} class={headingClass}>
+        {title}
+      </h2>
+      {lead && <p class={cn(leadClass, 'max-w-2xl')}>{lead}</p>}
+      {hasAside && (
+        <div class="mt-1 flex flex-wrap justify-center gap-3">
+          <slot name="aside" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  layout === 'bar' && (
+    <div
+      class={cn(
+        'flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12',
+        className,
+      )}
+    >
+      <div class="flex max-w-2xl flex-col gap-4">
+        <h2 id={id} class={headingClass}>
+          {title}
+        </h2>
+        {lead && <p class={cn(leadClass, 'text-[0.9375rem]')}>{lead}</p>}
+      </div>
+      {hasAside && (
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <slot name="aside" />
+        </div>
+      )}
+    </div>
+  )
+}

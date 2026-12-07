@@ -1,0 +1,42 @@
+---
+/**
+ * After-sales support on the home page, laid out open with three points and a text link, so it
+ * reads as content rather than a second call to action above the closing band.
+ */
+import { Container } from '@/shared/ui'
+
+const points = [
+  { title: 'Dukungan purna jual', body: 'Tim support yang responsif setelah go-live.' },
+  {
+    title: 'Pembaruan regulasi',
+    body: 'Sistem ikut diperbarui saat aturan pajak dan BPJS berubah.',
+  },
+  { title: 'Support portal', body: 'Tiket, laporan kendala, dan permintaan fitur di satu tempat.' },
+]
+---
+
+<section aria-labelledby="support-teaser-heading" class="py-12 md:py-16">
+  <Container class="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+    <div class="flex flex-col items-start gap-4" data-reveal>
+      <h2 id="support-teaser-heading" class="heading-section text-ink">
+        Tim kami tidak berhenti di go-live
+      </h2>
+      <a
+        href="/support"
+        class="text-accent text-sm font-semibold underline-offset-4 hover:underline"
+      >
+        Lihat dukungan kami
+      </a>
+    </div>
+    <dl class="grid gap-x-8 gap-y-8 sm:grid-cols-3" data-stagger>
+      {
+        points.map((point) => (
+          <div class="border-line flex flex-col gap-2 border-t pt-5">
+            <dt class="text-ink text-base font-semibold">{point.title}</dt>
+            <dd class="text-ink-soft text-[0.9375rem] leading-relaxed">{point.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Container>
+</section>

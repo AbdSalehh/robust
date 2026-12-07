@@ -1,0 +1,141 @@
+---
+import Dialog from './Dialog.astro'
+import DialogClose from './DialogClose.astro'
+---
+
+<Dialog
+  name="external-link"
+  labelledBy="external-link-title"
+  describedBy="external-link-description"
+  layerClass="px-5 py-0"
+  class="max-w-sm gap-5 overflow-visible p-6"
+>
+  <DialogClose />
+
+  <div class="flex flex-col gap-2 pr-10">
+    <h2 id="external-link-title" class="text-ink text-lg font-semibold">Tinggalkan situs ini?</h2>
+    <p id="external-link-description" class="text-ink-soft text-sm leading-relaxed">
+      Anda akan membuka <span class="text-ink font-semibold" data-external-link-host></span> di tab baru.
+    </p>
+  </div>
+
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button
+      type="button"
+      data-external-link-background
+      class="border-ink text-ink hover:bg-stone min-h-11 border px-4 text-sm font-semibold transition-colors"
+    >
+      Buka di latar belakang
+    </button>
+    <button
+      type="button"
+      data-external-link-now
+      class="bg-ink text-surface hover:bg-ink-soft min-h-11 px-5 text-sm font-semibold transition-colors"
+    >
+      Buka sekarang
+    </button>
+  </div>
+</Dialog>
+
+<script>
+  import './confirm-external-link'
+  import { closeDialog, findDialog, openDialog } from '@/shared/lib/dialog'
+
+  interface OpenExternalLinkDialogDetail {
+    href: string
+  }
+
+  function getHostname(href: string): string {
+    try {
+      return new URL(href).hostname.replace(/^www\./, '')
+    } catch {
+      return href
+    }
+  }
+
+  function openInBackgroundTab(href: string): void {
+    const temporaryAnchor = document.createElement('a')
+    temporaryAnchor.href = href
+    temporaryAnchor.rel = 'noopener noreferrer'
+    temporaryAnchor.hidden = true
+    document.body.appendChild(temporaryAnchor)
+
+    const isMac = navigator.platform.toUpperCase().includes('MAC')
+
+    temporaryAnchor.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: !isMac,
+        metaKey: isMac,
+      }),
+    )
+
+    temporaryAnchor.remove()
+  }
+
+  /**
+   * Background tabs come from a synthetic Ctrl/Cmd click, which only Chromium and Firefox honour on
+   * desktop. Safari (every iOS browser is WebKit) and Android always bring the new tab to the front.
+   */
+  function supportsBackgroundTabs(): boolean {
+    const userAgent = navigator.userAgent
+    const isAppleTouch =
+      /iPad|iPhone|iPod/.test(userAgent) ||
+      (/Macintosh/.test(userAgent) && navigator.maxTouchPoints > 1)
+    const isSafari =
+      /Safari/.test(userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(userAgent)
+    const isTouchFirst = window.matchMedia('(pointer: coarse)').matches
+
+    return !isAppleTouch && !isSafari && !isTouchFirst && !/Android/.test(userAgent)
+  }
+
+  function openInNewTab(href: string): void {
+    window.open(href, '_blank', 'noopener,noreferrer')
+  }
+
+  function handleOpenRequest(event: Event): void {
+    const dialog = findDialog('external-link')
+    const { href } = (event as CustomEvent<OpenExternalLinkDialogDetail>).detail
+
+    if (!dialog) return
+
+    dialog.dataset.pendingHref = href
+
+    const hostElement = dialog.querySelector('[data-external-link-host]')
+
+    if (hostElement) hostElement.textContent = getHostname(href)
+
+    const backgroundButton = dialog.querySelector<HTMLElement>('[data-external-link-background]')
+    const openNowButton = dialog.querySelector<HTMLElement>('[data-external-link-now]')
+    const canOpenInBackground = supportsBackgroundTabs()
+
+    if (backgroundButton) backgroundButton.hidden = !canOpenInBackground
+    if (openNowButton)
+      openNowButton.textContent = canOpenInBackground ? 'Buka sekarang' : 'Buka di tab baru'
+
+    openDialog(dialog)
+  }
+
+  function handleChoice(event: MouseEvent): void {
+    const target = event.target as Element | null
+    const isOpenNow = Boolean(target?.closest('[data-external-link-now]'))
+    const isOpenInBackground = Boolean(target?.closest('[data-external-link-background]'))
+
+    if (!isOpenNow && !isOpenInBackground) return
+
+    const dialog = findDialog('external-link')
+    const pendingHref = dialog?.dataset.pendingHref ?? ''
+
+    if (pendingHref && isOpenNow) openInNewTab(pendingHref)
+
+    if (pendingHref && isOpenInBackground) openInBackgroundTab(pendingHref)
+
+    if (dialog) dialog.dataset.pendingHref = ''
+
+    closeDialog(dialog)
+  }
+
+  document.addEventListener('open-external-link-dialog', handleOpenRequest)
+  document.addEventListener('click', handleChoice)
+</script>

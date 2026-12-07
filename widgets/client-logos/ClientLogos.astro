@@ -1,0 +1,96 @@
+---
+/**
+ * `strip` is the compact row under the home hero; `wall` adds industry filters (Pelanggan page).
+ * Logos are monochrome (.client-logo in styles/main.css) so brand colors do not compete with the page.
+ */
+import { Container } from '@/shared/ui'
+import { clientCategories, clients } from '@/entities/client'
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  variant?: 'strip' | 'wall'
+  title?: string
+}
+
+const { variant = 'strip', title } = Astro.props
+const isWall = variant === 'wall'
+const shownClients = isWall ? clients : clients.slice(0, 12)
+const filterClass =
+  'bg-stone-soft text-ink-soft hover:bg-stone hover:text-ink aria-pressed:bg-ink aria-pressed:text-surface min-h-10 rounded-full px-4 text-sm font-semibold transition-colors'
+---
+
+<section
+  aria-label={title ?? 'Pelanggan robustapp'}
+  class={cn(isWall ? 'py-10 md:py-14' : 'py-6 md:py-8')}
+  data-client-logos
+>
+  <Container class="flex flex-col gap-6">
+    {title && <p class="text-ink-muted text-sm font-semibold">{title}</p>}
+
+    {
+      isWall && (
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Saring berdasarkan industri">
+          <button type="button" class={filterClass} aria-pressed="true" data-client-filter="">
+            Semua
+          </button>
+          {clientCategories.map((category) => (
+            <button
+              type="button"
+              class={filterClass}
+              aria-pressed="false"
+              data-client-filter={category}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+      {
+        shownClients.map((client) => (
+          <li
+            class="rounded-card shadow-soft border-line overflow-hidden border bg-white dark:bg-[#1f1f1f]"
+            data-client-category={client.category ?? ''}
+          >
+            <img
+              src={client.logo}
+              alt={client.name}
+              width="354"
+              height="244"
+              loading="lazy"
+              decoding="async"
+              class="client-logo aspect-354/244 w-full"
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </Container>
+</section>
+
+<script>
+  function setupClientFilters(): void {
+    document.querySelectorAll<HTMLElement>('[data-client-logos]').forEach((root) => {
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-client-filter]')]
+
+      if (buttons.length === 0 || root.dataset.ready) return
+
+      root.dataset.ready = 'true'
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const category = button.dataset.clientFilter ?? ''
+
+          buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+          root.querySelectorAll<HTMLElement>('[data-client-category]').forEach((item) => {
+            item.hidden = category !== '' && item.dataset.clientCategory !== category
+          })
+        })
+      })
+    })
+  }
+
+  document.addEventListener('astro:page-load', setupClientFilters)
+</script>

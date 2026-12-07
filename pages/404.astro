@@ -1,0 +1,122 @@
+---
+export const prerender = false
+
+import BaseLayout from '@/app/layouts/BaseLayout.astro'
+import { Button, Container, Logo, PageScrollbar } from '@/shared/ui'
+import { brand, contact } from '@/shared/config/site'
+
+Astro.response.status = 404
+
+const destinations = [
+  {
+    label: 'Solusi',
+    href: '/project-based-solution',
+    line: 'Project-Based Solution, Make-to-Order, Distribusi, dan Robust-AI.',
+  },
+  {
+    label: 'Modul',
+    href: '/modul/keuangan-akuntansi',
+    line: 'Keuangan & Akuntansi, Rantai Pasok, SDM, dan Manufaktur.',
+  },
+  {
+    label: 'Mengapa robustapp',
+    href: '/mengapa-robustapp',
+    line: 'Satu catatan terintegrasi, sesuai regulasi Indonesia.',
+  },
+  {
+    label: 'Pelanggan',
+    href: '/pelanggan',
+    line: 'Perusahaan yang sudah menjalankan robustapp.',
+  },
+  { label: 'Kontak', href: '/kontak', line: 'Jadwalkan demo atau tanyakan kebutuhan Anda.' },
+]
+---
+
+<BaseLayout
+  title="Halaman tidak ditemukan"
+  description={`Halaman yang Anda cari tidak ada di situs ${brand.name}.`}
+  canonicalPath="/404"
+  noindex
+>
+  <main class="flex min-h-dvh items-center py-12 md:py-16" aria-labelledby="not-found-heading">
+    <Container class="grid w-full gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+      <div class="flex flex-col items-start gap-8">
+        <Logo />
+        <p
+          class="text-ink text-[clamp(6rem,16vw,11rem)] leading-[0.85] font-semibold tracking-[-0.06em]"
+          aria-hidden="true"
+        >
+          404
+        </p>
+        <div class="flex flex-col gap-4">
+          <h1 id="not-found-heading" class="heading-page text-ink max-w-xl">
+            Halaman ini tidak ditemukan.
+          </h1>
+          <p class="text-ink-soft max-w-md text-base leading-relaxed">
+            Alamatnya mungkin sudah pindah atau salah ketik. Mulai dari salah satu halaman di sini,
+            atau kirim email tentang apa yang Anda cari.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <Button href="/" variant="dark">Ke beranda</Button>
+          <Button variant="outline" data-not-found-back>Halaman sebelumnya</Button>
+        </div>
+      </div>
+
+      <nav aria-label="Halaman utama" class="lg:pt-6">
+        <ul class="flex flex-col gap-2">
+          {
+            destinations.map((destination) => (
+              <li>
+                <a
+                  href={destination.href}
+                  class="group bg-stone-soft rounded-card hover:bg-stone flex items-baseline justify-between gap-6 px-6 py-5 transition-colors"
+                >
+                  <span class="flex flex-col gap-1">
+                    <span class="text-ink text-lg font-semibold group-hover:underline group-hover:underline-offset-4">
+                      {destination.label}
+                    </span>
+                    <span class="text-ink-soft text-[0.9375rem] leading-relaxed">
+                      {destination.line}
+                    </span>
+                  </span>
+                  <span
+                    class="text-ink-muted group-hover:text-accent hidden shrink-0 text-sm whitespace-nowrap sm:inline"
+                    aria-hidden="true"
+                  >
+                    {destination.href}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="text-ink-muted mt-6 text-[0.9375rem] leading-relaxed">
+          Masih belum ketemu? Email kami di <a
+            href={`mailto:${contact.email}`}
+            class="text-ink font-semibold underline underline-offset-4">{contact.email}</a
+          >.
+        </p>
+      </nav>
+    </Container>
+  </main>
+  <PageScrollbar />
+
+  <script>
+    import { withBase } from '@/shared/lib/base-path'
+
+    function setupBackButton(): void {
+      document.querySelector('[data-not-found-back]')?.addEventListener('click', () => {
+        if (window.history.length > 1) {
+          window.history.back()
+
+          return
+        }
+
+        window.location.href = withBase('/')
+      })
+    }
+
+    document.addEventListener('astro:page-load', setupBackButton)
+  </script>
+</BaseLayout>

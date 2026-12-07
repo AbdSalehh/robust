@@ -1,0 +1,48 @@
+---
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { PageIntro } from '@/widgets/page-intro'
+import { ProblemStatement } from '@/widgets/problem-statement'
+import { ProcessFlow } from '@/widgets/process-flow'
+import { PointGrid } from '@/widgets/point-grid'
+import { InfoRows } from '@/widgets/info-rows'
+import { ClosingCta } from '@/widgets/closing-cta'
+import { distribution } from '@/entities/solution'
+
+export const prerender = false
+---
+
+<AppLayout
+  title="robustapp untuk Distribusi | Stok, Penjualan & Piutang dalam Satu Jalur"
+  description="Distribusi butuh kecepatan tanpa kehilangan akurasi. robustapp menyatukan pembelian, gudang, penjualan, dan piutang yang langsung terbaca di keuangan."
+  keywords={[
+    'ERP distribusi',
+    'software distributor',
+    'manajemen stok gudang',
+    'limit kredit pelanggan',
+    'piutang distributor',
+  ]}
+>
+  <PageIntro
+    title="Barang bergerak cepat. Datanya tetap akurat."
+    lead="Edisi distribusi robustapp menyatukan pembelian, gudang, penjualan, dan piutang, supaya stok, omzet, dan arus kas selalu selaras."
+    whatsappMessage={distribution.whatsappMessage}
+  />
+  <ProblemStatement
+    title="Aplikasi gudangnya ada, aplikasi salesnya ada. Masalahnya, keduanya tidak saling bicara."
+    body="Distributor yang tumbuh biasanya menambal kebutuhan dengan aplikasi terpisah: satu untuk gudang, satu untuk sales, satu lagi untuk akuntansi. Integrasinya putus-sambung, stok di aplikasi sales tidak sama dengan di gudang, dan limit kredit pelanggan baru ketahuan jebol setelah barang terkirim."
+  />
+  <ProcessFlow title="Alur distribusi yang tersambung" steps={distribution.steps} />
+  <PointGrid title="Yang berubah setelah robustapp jalan" points={distribution.outcomes} />
+  <InfoRows
+    rows={[
+      {
+        title: 'Untuk distributor yang terus tumbuh',
+        body: 'Distributor dan sub-distributor barang konsumsi, farmasi dan alat kesehatan, bahan bangunan, suku cadang, dan produk industri.',
+      },
+    ]}
+  />
+  <ClosingCta
+    title="Lihat bagaimana stok dan piutang Anda bergerak di satu jalur."
+    whatsappMessage={distribution.whatsappMessage}
+  />
+</AppLayout>

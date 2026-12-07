@@ -1,0 +1,50 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { HomeHero } from '@/widgets/home-hero'
+import { ClientLogos } from '@/widgets/client-logos'
+import { NeedRoutes } from '@/widgets/need-routes'
+import { ProblemStatement } from '@/widgets/problem-statement'
+import { ModuleOverview } from '@/widgets/module-overview'
+import { RobustAiTeaser } from '@/widgets/robust-ai-teaser'
+import { ProcessFlow } from '@/widgets/process-flow'
+import { TestimonialList } from '@/widgets/testimonial-list'
+import { SupportTeaser } from '@/widgets/support-teaser'
+import { ClosingCta } from '@/widgets/closing-cta'
+
+const startSteps = [
+  { title: 'Konsultasi', description: 'Ceritakan proses bisnis Anda.' },
+  {
+    title: 'Demo berbasis skenario',
+    description: 'Lihat robustapp menjalankan alur kerja Anda.',
+  },
+  {
+    title: 'Implementasi bertahap',
+    description: 'Didampingi tim lokal hingga go-live dan sesudahnya.',
+  },
+]
+---
+
+<AppLayout
+  title="robustapp | Sistem Bisnis Terintegrasi untuk Perusahaan yang Siap Naik Kelas"
+  description="Satu catatan terintegrasi untuk keuangan, rantai pasok, SDM, proyek, dan produksi. Dibangun di Indonesia, sesuai regulasi lokal, didukung tim yang dekat dengan Anda."
+>
+  <HomeHero />
+  <ClientLogos title="Dipercaya perusahaan di berbagai industri di Indonesia" />
+  <NeedRoutes />
+  <ProblemStatement
+    title="Data tersebar, keputusan tertunda."
+    body="Laporan direkap manual dari spreadsheet yang berbeda. Angka keuangan tidak cocok dengan gudang. Persetujuan menunggu tanda tangan basah. Saat bisnis siap naik kelas, cara kerja seperti ini menjadi rem."
+  />
+  <ModuleOverview />
+  <RobustAiTeaser />
+  <ProcessFlow title="Mulai dalam tiga langkah" steps={startSteps} id="start-heading" />
+  <TestimonialList />
+  <SupportTeaser />
+  <ClosingCta
+    title="Siap menyiapkan bisnis untuk tahap berikutnya?"
+    lead="Konsultasi gratis dengan tim kami. Tanpa biaya tersembunyi, tanpa komitmen."
+    whatsappLabel="Chat via WhatsApp"
+  />
+</AppLayout>

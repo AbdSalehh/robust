@@ -1,0 +1,28 @@
+---
+export const prerender = false
+
+import AppLayout from '@/app/layouts/AppLayout.astro'
+import { Container } from '@/shared/ui'
+import { InquirySection } from '@/widgets/inquiry-section'
+---
+
+<AppLayout
+  title="Jadwalkan Demo & Konsultasi Gratis – robustapp"
+  description="Ceritakan proses bisnis Anda. Tim robustapp menghubungi Anda dalam 1 hari kerja untuk menjadwalkan demo berdasarkan skenario bisnis Anda."
+  keywords={['demo robustapp', 'konsultasi gratis', 'jadwalkan demo', 'kontak robustapp']}
+>
+  <section aria-labelledby="page-heading">
+    <Container
+      class="grid gap-6 pt-12 pb-10 md:pt-16 md:pb-12 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16"
+    >
+      <h1 id="page-heading" class="heading-page text-ink">
+        Ceritakan proses bisnis Anda. Demonya kami siapkan.
+      </h1>
+      <p class="text-ink-soft text-base leading-relaxed md:text-lg">
+        Tim kami akan menghubungi Anda dalam 1 hari kerja untuk menjadwalkan demo berdasarkan
+        skenario bisnis Anda.
+      </p>
+    </Container>
+  </section>
+  <InquirySection />
+</AppLayout>

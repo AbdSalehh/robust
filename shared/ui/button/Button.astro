@@ -1,0 +1,76 @@
+---
+/** `external` adds an outward arrow and routes the click through the leave-site confirmation. */
+import { cn } from '@/shared/lib/cn'
+
+type Variant = 'primary' | 'dark' | 'outline' | 'outline-light' | 'light'
+type Size = 'md' | 'lg'
+
+interface Props extends Record<string, unknown> {
+  href?: string
+  variant?: Variant
+  size?: Size
+  external?: boolean
+  class?: string
+  type?: 'button' | 'submit'
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  external = false,
+  class: className,
+  type = 'button',
+  ...rest
+} = Astro.props
+
+const variantClasses: Record<Variant, string> = {
+  primary: 'bg-primary text-white hover:bg-primary-700 active:bg-primary-700',
+  dark: 'bg-ink text-surface hover:bg-ink-soft active:bg-ink-soft',
+  light: 'bg-white text-night hover:bg-white/85 active:bg-white/75',
+  outline: 'bg-stone-soft text-ink hover:bg-stone active:bg-stone',
+  'outline-light':
+    'border border-white/50 text-white hover:border-white hover:bg-white/10 active:bg-white/20',
+}
+
+const sizeClasses: Record<Size, string> = {
+  md: 'min-h-11 px-5 text-sm',
+  lg: 'min-h-12 px-6 text-[0.9375rem]',
+}
+
+const classes = cn(
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-semibold transition-colors duration-150',
+  variantClasses[variant],
+  sizeClasses[size],
+  className,
+)
+
+const externalProps = external
+  ? { target: '_blank', rel: 'noopener noreferrer', 'data-external-link': true }
+  : {}
+---
+
+{
+  href ? (
+    <a href={href} class={classes} {...externalProps} {...rest}>
+      <slot />
+      {external && (
+        <svg
+          viewBox="0 0 16 16"
+          class="size-3.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M5 11 11 5M6 5h5v5" />
+        </svg>
+      )}
+      {external && <span class="sr-only">(opens another site)</span>}
+    </a>
+  ) : (
+    <button type={type} class={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}

@@ -1,0 +1,45 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import { Header } from '@/widgets/header'
+import { Footer } from '@/widgets/footer'
+import { LeadCaptureModal } from '@/widgets/lead-capture-dialog'
+import { ExternalLinkDialog, PageScrollbar, SmoothScroll } from '@/shared/ui'
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  imageAlt?: string
+  canonicalPath?: string
+  keywords?: string | string[]
+  noindex?: boolean
+}
+
+const props = Astro.props
+---
+
+<BaseLayout {...props}>
+  <a
+    href={Astro.url.pathname}
+    data-scroll-to="content"
+    class="bg-night sr-only z-60 px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+  >
+    Langsung ke konten
+  </a>
+  <div class="bg-surface flex min-h-screen flex-col">
+    <Header />
+    <main id="content" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </div>
+  <ExternalLinkDialog />
+  <LeadCaptureModal />
+  <SmoothScroll />
+  <PageScrollbar />
+</BaseLayout>
+
+<script>
+  import '@/shared/lib/dialog-triggers'
+  import '@/shared/lib/scroll-to'
+</script>

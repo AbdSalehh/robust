@@ -1,14 +1,26 @@
 ---
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
-import { ProblemStatement } from '@/widgets/problem-statement'
-import { ProcessFlow } from '@/widgets/process-flow'
-import { PointGrid } from '@/widgets/point-grid'
+import { FlowPanel } from '@/widgets/flow-panel'
+import { CompareRows } from '@/widgets/compare-rows'
 import { InfoRows } from '@/widgets/info-rows'
 import { ClosingCta } from '@/widgets/closing-cta'
 import { distribution } from '@/entities/solution'
 
 export const prerender = false
+
+const [stockOutcome, creditOutcome, marginOutcome] = distribution.outcomes
+const comparisons = [
+  { before: 'Stok di aplikasi sales berbeda dengan stok di gudang.', after: stockOutcome ?? '' },
+  {
+    before: 'Limit kredit pelanggan baru ketahuan jebol setelah barang terkirim.',
+    after: creditOutcome ?? '',
+  },
+  {
+    before: 'Laporan laba disusun manual dari aplikasi yang integrasinya putus-sambung.',
+    after: marginOutcome ?? '',
+  },
+]
 ---
 
 <AppLayout
@@ -26,13 +38,16 @@ export const prerender = false
     title="Barang bergerak cepat. Datanya tetap akurat."
     lead="Edisi distribusi robustapp menyatukan pembelian, gudang, penjualan, dan piutang, supaya stok, omzet, dan arus kas selalu selaras."
     whatsappMessage={distribution.whatsappMessage}
-  />
-  <ProblemStatement
+  >
+    <FlowPanel slot="aside" title="Alur distribusi yang tersambung" steps={distribution.steps} />
+  </PageIntro>
+  <CompareRows
     title="Aplikasi gudangnya ada, aplikasi salesnya ada. Masalahnya, keduanya tidak saling bicara."
-    body="Distributor yang tumbuh biasanya menambal kebutuhan dengan aplikasi terpisah: satu untuk gudang, satu untuk sales, satu lagi untuk akuntansi. Integrasinya putus-sambung, stok di aplikasi sales tidak sama dengan di gudang, dan limit kredit pelanggan baru ketahuan jebol setelah barang terkirim."
+    lead="Distributor yang tumbuh biasanya menambal kebutuhan dengan aplikasi terpisah: satu untuk gudang, satu untuk sales, satu lagi untuk akuntansi. Integrasinya putus-sambung, stok di aplikasi sales tidak sama dengan di gudang, dan limit kredit pelanggan baru ketahuan jebol setelah barang terkirim."
+    beforeLabel="Dengan aplikasi terpisah"
+    afterLabel="Setelah robustapp jalan"
+    pairs={comparisons}
   />
-  <ProcessFlow title="Alur distribusi yang tersambung" steps={distribution.steps} />
-  <PointGrid title="Yang berubah setelah robustapp jalan" points={distribution.outcomes} />
   <InfoRows
     rows={[
       {

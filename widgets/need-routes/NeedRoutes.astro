@@ -1,6 +1,6 @@
 ---
 /** The four ways in by need. Robust-AI sits on a night tile because it has its own visual treatment. */
-import { Container, SectionTitle } from '@/shared/ui'
+import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 
 const routes = [
@@ -37,10 +37,10 @@ const routes = [
     <div data-reveal>
       <SectionTitle layout="stacked" id="routes-heading" title="Apa yang sedang Anda kelola?" />
     </div>
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+    <Carousel label="Solusi robustapp" class="md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-4">
       {
         routes.map((route) => (
-          <li>
+          <li class={carouselItem}>
             <a
               href={route.href}
               class={cn(
@@ -79,6 +79,6 @@ const routes = [
           </li>
         ))
       }
-    </ul>
+    </Carousel>
   </Container>
 </section>

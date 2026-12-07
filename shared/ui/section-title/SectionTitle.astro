@@ -24,7 +24,11 @@ const isLight = tone === 'light'
 const hasAside = Astro.slots.has('aside')
 
 const headingClass = cn('heading-section', isLight ? 'text-white' : 'text-ink')
-const leadClass = cn('text-base leading-relaxed', isLight ? 'text-white/80' : 'text-ink-soft')
+// Leads support the heading; below 768px the heading and the content carry the section alone.
+const leadClass = cn(
+  'hidden text-base leading-relaxed md:block',
+  isLight ? 'text-white/80' : 'text-ink-soft',
+)
 ---
 
 {

@@ -1,6 +1,6 @@
 ---
 /** Customer quotes. The red double slash echoes the diagonal cut in the robustapp logomark. */
-import { Container, SectionTitle } from '@/shared/ui'
+import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
 import { testimonials } from '@/entities/testimonial'
 
 interface Props {
@@ -16,10 +16,10 @@ const { title = 'Kata mereka yang sudah menjalankannya', lead } = Astro.props
     <div data-reveal>
       <SectionTitle layout="stacked" id="testimonials-heading" {title} {lead} />
     </div>
-    <ul class="grid gap-3 md:grid-cols-3" data-stagger>
+    <Carousel label="Testimoni pelanggan" class="md:grid md:grid-cols-3">
       {
         testimonials.map((testimonial) => (
-          <li>
+          <li class={carouselItem}>
             <figure class="bg-stone-soft rounded-card flex h-full flex-col gap-6 p-7">
               <span
                 class="text-accent text-4xl leading-none font-semibold tracking-[-0.12em] italic"
@@ -49,6 +49,6 @@ const { title = 'Kata mereka yang sudah menjalankannya', lead } = Astro.props
           </li>
         ))
       }
-    </ul>
+    </Carousel>
   </Container>
 </section>

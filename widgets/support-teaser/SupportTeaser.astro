@@ -3,7 +3,8 @@
  * After-sales support on the home page, laid out open with three points and a text link, so it
  * reads as content rather than a second call to action above the closing band.
  */
-import { Container } from '@/shared/ui'
+import { Container, Carousel, carouselItem } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
 
 const points = [
   { title: 'Dukungan purna jual', body: 'Tim support yang responsif setelah go-live.' },
@@ -28,15 +29,15 @@ const points = [
         Lihat dukungan kami
       </a>
     </div>
-    <dl class="grid gap-x-8 gap-y-8 sm:grid-cols-3" data-stagger>
+    <Carousel as="dl" label="Dukungan setelah go-live" class="md:grid md:grid-cols-3 md:gap-x-8">
       {
         points.map((point) => (
-          <div class="border-line flex flex-col gap-2 border-t pt-5">
+          <div class={cn(carouselItem, 'border-line flex flex-col gap-2 border-t pt-5')}>
             <dt class="text-ink text-base font-semibold">{point.title}</dt>
             <dd class="text-ink-soft text-[0.9375rem] leading-relaxed">{point.body}</dd>
           </div>
         ))
       }
-    </dl>
+    </Carousel>
   </Container>
 </section>

@@ -2,7 +2,7 @@
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
 import { ProblemStatement } from '@/widgets/problem-statement'
-import { ProcessFlow } from '@/widgets/process-flow'
+import { FlowPanel } from '@/widgets/flow-panel'
 import { PointGrid } from '@/widgets/point-grid'
 import { InfoRows } from '@/widgets/info-rows'
 import { ClosingCta } from '@/widgets/closing-cta'
@@ -28,14 +28,21 @@ export const prerender = false
     lead="Dari tender, RAB, pengadaan, progres lapangan, sampai penagihan termin, setiap rupiah proyek tercatat di jalurnya dan langsung terbaca di keuangan."
     primaryLabel="Lihat Demo PBS"
     brochureLabel="Unduh Brosur"
-  />
+  >
+    <FlowPanel
+      slot="aside"
+      title="Satu jalur dari tender sampai serah terima"
+      steps={projectBasedSolution.steps}
+    />
+  </PageIntro>
   <ProblemStatement
     title="Sistem akuntansinya rapi. Tapi tidak paham bahasa proyek."
     body="Kebanyakan sistem dibuat untuk bisnis dagang: transaksi masuk, transaksi keluar. Padahal di bisnis proyek, satu PO harus menempel ke WBS, satu termin bergantung pada progres yang sudah disetujui owner, dan satu addendum bisa mengubah seluruh anggaran. Kalau sistem tidak mengenal logika ini, tim proyek kembali ke spreadsheet, dan finance baru tahu posisi margin saat semuanya sudah terlambat."
-  />
-  <ProcessFlow
-    title="Satu jalur dari tender sampai serah terima"
-    steps={projectBasedSolution.steps}
+    symptoms={[
+      'Pembelian tidak menempel ke WBS dan pos anggaran proyek.',
+      'Termin tertahan karena progres dan dokumennya tercecer.',
+      'Margin proyek baru ketahuan saat proyek hampir selesai.',
+    ]}
   />
   <PointGrid title="Yang berubah setelah PBS jalan" points={projectBasedSolution.outcomes} />
   <InfoRows

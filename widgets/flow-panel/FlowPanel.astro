@@ -1,0 +1,50 @@
+---
+/**
+ * A page's process as one connected column, placed beside the page intro. Steps share a single
+ * rail so the flow reads as one record moving through the business, not a set of separate cards.
+ */
+export interface FlowStep {
+  title: string
+  description?: string
+}
+
+interface Props {
+  title: string
+  steps: FlowStep[]
+  id?: string
+}
+
+const { title, steps, id = 'flow-heading' } = Astro.props
+const isDetailed = steps.some((step) => step.description)
+---
+
+<section aria-labelledby={id} class="bg-stone-soft rounded-mark p-6 sm:p-8">
+  <h2 {id} class="text-ink text-base leading-snug font-semibold">{title}</h2>
+  <ol class="mt-6 flex flex-col">
+    {
+      steps.map((step, index) => (
+        <li
+          class:list={[
+            'relative grid grid-cols-[2rem_1fr] gap-x-4',
+            index < steps.length - 1 && (isDetailed ? 'pb-5' : 'pb-3'),
+          ]}
+        >
+          {index < steps.length - 1 && (
+            <span class="bg-line absolute top-8 bottom-0 left-4 w-px" aria-hidden="true" />
+          )}
+          <span class="bg-surface text-accent rounded-control relative flex size-8 items-center justify-center text-xs font-semibold tabular-nums">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span class="flex min-h-8 flex-col justify-center gap-1">
+            <span class="text-ink text-[0.9375rem] leading-snug font-semibold">{step.title}</span>
+            {step.description && (
+              <span class="text-ink-soft hidden text-sm leading-relaxed md:block">
+                {step.description}
+              </span>
+            )}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</section>

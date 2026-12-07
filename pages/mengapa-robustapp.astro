@@ -3,7 +3,8 @@ export const prerender = false
 
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { DEMO_PATH } from '@/shared/config/site'
-import { Container } from '@/shared/ui'
+import { Carousel, carouselItem, Container } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
 import { PageIntro } from '@/widgets/page-intro'
 import { PointGrid } from '@/widgets/point-grid'
 import { ClosingCta } from '@/widgets/closing-cta'
@@ -83,7 +84,19 @@ const coreFeatures = [
     primaryLabel="Konsultasi Gratis"
     primaryHref={DEMO_PATH}
     {whatsappMessage}
-  />
+  >
+    <div slot="aside" class="bg-stone-soft rounded-mark overflow-hidden">
+      <img
+        data-blur
+        src="/images/hrk/robustapp-banner.webp"
+        alt="robustapp di laptop dan dua layar: halaman masuk, daftar laporan, dan menu modul"
+        width="2048"
+        height="1268"
+        fetchpriority="high"
+        class="h-auto w-full"
+      />
+    </div>
+  </PageIntro>
   <PointGrid title="Alasan perusahaan memilih robustapp" points={reasons} />
 
   <section aria-labelledby="ownership-heading" class="py-6 md:py-8">
@@ -91,16 +104,20 @@ const coreFeatures = [
       <h2 id="ownership-heading" class="heading-section text-ink max-w-2xl" data-reveal>
         Bayar yang Anda butuhkan. Tambah modul kapan saja.
       </h2>
-      <dl class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+      <Carousel
+        as="dl"
+        label="Cara berlangganan robustapp"
+        class="md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-10 lg:grid-cols-4"
+      >
         {
           ownership.map((item) => (
-            <div class="border-line flex flex-col gap-3 border-t pt-5">
+            <div class={cn(carouselItem, 'border-line flex flex-col gap-3 border-t pt-5')}>
               <dt class="text-ink text-lg font-semibold">{item.title}</dt>
               <dd class="text-ink-soft text-[0.9375rem] leading-relaxed">{item.body}</dd>
             </div>
           ))
         }
-      </dl>
+      </Carousel>
     </Container>
   </section>
 
@@ -114,10 +131,10 @@ const coreFeatures = [
           Satu aplikasi untuk banyak perusahaan, lokasi, mata uang, dan jenjang persetujuan.
         </p>
       </div>
-      <ol class="grid content-start gap-x-8 sm:grid-cols-2" data-stagger>
+      <ol class="grid grid-cols-2 content-start gap-x-5 sm:gap-x-8" data-stagger>
         {
           coreFeatures.map((feature, index) => (
-            <li class="border-line text-ink flex items-baseline gap-4 border-t py-3.5 text-base font-semibold">
+            <li class="border-line text-ink flex items-baseline gap-2.5 border-t py-3.5 text-sm font-semibold sm:gap-4 sm:text-base">
               <span class="text-accent text-[0.8125rem] tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </span>

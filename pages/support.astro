@@ -11,6 +11,13 @@ import { ClosingCta } from '@/widgets/closing-cta'
 
 const whatsappMessage = 'Halo tim robustapp, saya ingin tahu tentang implementasi dan dukungan.'
 
+const supportChannels = [
+  { label: 'Support Portal', value: 'Tiket, laporan kendala, dan permintaan fitur' },
+  { label: 'Telepon', value: contact.phone, href: contact.phoneHref },
+  { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+  { label: 'Jam layanan', value: contact.businessHours },
+]
+
 const implementationSteps = [
   {
     title: 'Pemetaan proses bisnis',
@@ -67,7 +74,35 @@ const portalRows = [
     primaryLabel="Hubungi Tim Kami"
     primaryHref={DEMO_PATH}
     {whatsappMessage}
-  />
+  >
+    <section
+      slot="aside"
+      aria-labelledby="support-channels-heading"
+      class="bg-stone-soft rounded-mark flex flex-col gap-5 p-6 sm:p-8"
+    >
+      <h2 id="support-channels-heading" class="text-ink text-base font-semibold">
+        Jalur dukungan setelah go-live
+      </h2>
+      <dl class="divide-line flex flex-col divide-y">
+        {
+          supportChannels.map((channel) => (
+            <div class="grid gap-1 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+              <dt class="text-ink-muted text-[0.8125rem] font-semibold">{channel.label}</dt>
+              <dd class="text-ink text-[0.9375rem] leading-snug font-medium">
+                {channel.href ? (
+                  <a href={channel.href} class="underline-offset-4 hover:underline">
+                    {channel.value}
+                  </a>
+                ) : (
+                  channel.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </PageIntro>
   <ProcessFlow title="Metodologi implementasi" steps={implementationSteps} />
   <PointGrid title="Dukungan purna jual" points={supportPoints} />
   <InfoRows rows={portalRows} />

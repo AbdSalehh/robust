@@ -6,7 +6,9 @@ import { PageIntro } from '@/widgets/page-intro'
 import { PointGrid } from '@/widgets/point-grid'
 import { LeadershipBoard } from '@/widgets/leadership-board'
 import { ClosingCta } from '@/widgets/closing-cta'
-import { Container, GroupLink } from '@/shared/ui'
+import { IntroFacts } from '@/widgets/intro-facts'
+import { Carousel, carouselItem, Container, GroupLink } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
 import { company, contact } from '@/shared/config/site'
 
 /** Story, figures, and milestones are adopted from the previous robustapp site draft (v3). */
@@ -85,7 +87,20 @@ const values = [
     primaryLabel="Hubungi Kami"
     primaryHref="/kontak"
     whatsappMessage="Halo tim robustapp, saya ingin mengenal HRK lebih jauh."
-  />
+  >
+    <IntroFacts slot="aside" title="HRK dalam angka" {figures}>
+      <div class="border-line flex items-center gap-3 border-t pt-5">
+        <img
+          src="/images/hrk/bangga-buatan-indonesia.webp"
+          alt=""
+          width="200"
+          height="204"
+          class="size-11 shrink-0 rounded-sm bg-white p-0.5"
+        />
+        <p class="text-ink text-sm leading-snug font-semibold">Bangga Buatan Indonesia</p>
+      </div>
+    </IntroFacts>
+  </PageIntro>
 
   <section aria-labelledby="story-heading" class="py-12 md:py-16">
     <Container class="flex flex-col gap-8 md:gap-10">
@@ -109,9 +124,16 @@ const values = [
         </div>
       </div>
 
-      <div class="grid gap-3 lg:grid-cols-[0.9fr_1fr_1fr]" data-stagger>
+      <Carousel
+        as="div"
+        label="HRK dan produknya"
+        class="md:grid md:grid-cols-3 md:gap-3 lg:grid-cols-[0.9fr_1fr_1fr]"
+      >
         <div
-          class="bg-night rounded-mark flex flex-col justify-between gap-8 p-7 text-white md:p-8"
+          class={cn(
+            carouselItem,
+            'bg-night rounded-mark flex flex-col justify-between gap-8 p-7 text-white md:p-8',
+          )}
         >
           <span class="text-sm font-semibold text-white/60">Perusahaan</span>
           <div class="flex flex-col gap-3">
@@ -127,7 +149,10 @@ const values = [
           products.map((product) => (
             <a
               href={product.href}
-              class="group bg-stone-soft rounded-card hover:bg-stone flex flex-col gap-4 p-7 transition-colors md:p-8"
+              class={cn(
+                carouselItem,
+                'group bg-stone-soft rounded-card hover:bg-stone flex flex-col gap-4 p-7 transition-colors md:p-8',
+              )}
             >
               <span class="text-ink-muted text-sm font-semibold">Produk</span>
               <span class="text-ink text-2xl font-semibold tracking-[-0.02em]">{product.name}</span>
@@ -138,22 +163,7 @@ const values = [
             </a>
           ))
         }
-      </div>
-
-      <dl class="grid gap-x-8 gap-y-8 sm:grid-cols-3" data-stagger>
-        {
-          figures.map((figure) => (
-            <div class="border-line flex flex-col gap-2 border-t pt-5">
-              <dd class="text-ink order-1 text-[clamp(2.5rem,5vw,3.5rem)] leading-none font-semibold tracking-[-0.04em]">
-                {figure.value}
-              </dd>
-              <dt class="text-ink-soft order-2 max-w-xs text-[0.9375rem] leading-snug">
-                {figure.label}
-              </dt>
-            </div>
-          ))
-        }
-      </dl>
+      </Carousel>
     </Container>
   </section>
 
@@ -162,10 +172,14 @@ const values = [
       <h2 id="journey-heading" class="heading-section text-ink max-w-2xl" data-reveal>
         Perjalanan robustapp
       </h2>
-      <ol class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
+      <Carousel
+        as="ol"
+        label="Perjalanan robustapp"
+        class="md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-8 lg:grid-cols-5"
+      >
         {
           milestones.map((milestone) => (
-            <li class="border-line flex flex-col gap-3 border-t pt-5">
+            <li class={cn(carouselItem, 'border-line flex flex-col gap-3 border-t pt-5')}>
               <span class="text-accent text-2xl font-semibold tracking-[-0.02em] tabular-nums">
                 {milestone.year}
               </span>
@@ -174,7 +188,7 @@ const values = [
             </li>
           ))
         }
-      </ol>
+      </Carousel>
     </Container>
   </section>
 

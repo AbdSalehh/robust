@@ -5,8 +5,8 @@ export const prerender = true
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { businessModules, findBusinessModule } from '@/entities/business-module'
 import { PageIntro } from '@/widgets/page-intro'
-import { ProcessFlow } from '@/widgets/process-flow'
-import { PointGrid } from '@/widgets/point-grid'
+import { FlowPanel } from '@/widgets/flow-panel'
+import { PointGrid, type PointGridVariant } from '@/widgets/point-grid'
 import { InfoRows } from '@/widgets/info-rows'
 import { TestimonialList } from '@/widgets/testimonial-list'
 import { ClosingCta } from '@/widgets/closing-cta'
@@ -22,6 +22,12 @@ if (!businessModule) {
 }
 
 const processSteps = businessModule.processSteps.map((step) => ({ title: step }))
+const featuresVariant: Record<string, PointGridVariant> = {
+  'keuangan-akuntansi': 'cards',
+  'rantai-pasok': 'columns',
+  sdm: 'list',
+  manufaktur: 'columns',
+}
 ---
 
 <AppLayout
@@ -35,9 +41,14 @@ const processSteps = businessModule.processSteps.map((step) => ({ title: step })
     primaryLabel={businessModule.heroCta?.label}
     primaryHref={businessModule.heroCta?.href}
     whatsappMessage={businessModule.whatsappMessage}
+  >
+    <FlowPanel slot="aside" title={businessModule.processTitle} steps={processSteps} />
+  </PageIntro>
+  <PointGrid
+    title={businessModule.featuresTitle}
+    points={businessModule.features}
+    variant={featuresVariant[businessModule.slug]}
   />
-  <ProcessFlow title={businessModule.processTitle} steps={processSteps} />
-  <PointGrid title={businessModule.featuresTitle} points={businessModule.features} />
   {businessModule.infoRows.length > 0 && <InfoRows rows={businessModule.infoRows} />}
   {businessModule.testimonialTitle && <TestimonialList title={businessModule.testimonialTitle} />}
   <ClosingCta

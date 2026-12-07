@@ -1,6 +1,8 @@
 ---
 export const prerender = false
 
+import { IntroFacts } from '@/widgets/intro-facts'
+import { clientCategories } from '@/entities/client'
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
 import { ClientLogos } from '@/widgets/client-logos'
@@ -22,7 +24,29 @@ import { ClosingCta } from '@/widgets/closing-cta'
     title="Mereka sudah menjalankannya."
     lead="Perusahaan dari berbagai industri dan kota di Indonesia mempercayakan data bisnisnya pada robustapp."
     whatsappMessage="Halo tim robustapp, saya ingin tahu bagaimana perusahaan lain menjalankan robustapp."
-  />
+  >
+    <IntroFacts
+      slot="aside"
+      title="Pelanggan robustapp"
+      figures={[
+        { value: '1.000+', label: 'pelanggan di Indonesia' },
+        { value: '25 tahun', label: 'mendampingi bisnis lewat HRK' },
+      ]}
+    >
+      <div class="border-line flex flex-col gap-3 border-t pt-5">
+        <p class="text-ink text-sm font-semibold">Antara lain dari sektor</p>
+        <ul class="flex flex-wrap gap-2">
+          {
+            clientCategories.map((category) => (
+              <li class="bg-surface text-ink-soft rounded-control px-3 py-1.5 text-[0.8125rem] font-medium">
+                {category}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </IntroFacts>
+  </PageIntro>
   <ClientLogos variant="wall" />
   <TestimonialList />
   <ClosingCta

@@ -2,7 +2,7 @@
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
 import { ProblemStatement } from '@/widgets/problem-statement'
-import { ProcessFlow } from '@/widgets/process-flow'
+import { FlowPanel } from '@/widgets/flow-panel'
 import { PointGrid } from '@/widgets/point-grid'
 import { InfoRows } from '@/widgets/info-rows'
 import { ClosingCta } from '@/widgets/closing-cta'
@@ -26,13 +26,23 @@ export const prerender = false
     title="Setiap order beda setelan. Jejaknya tetap satu jalur."
     lead="Penawaran, BOM, perintah kerja, sampai pengiriman tersambung per order, jadi Anda tahu posisi dan biaya riil setiap pesanan."
     whatsappMessage={makeToOrder.whatsappMessage}
-  />
+  >
+    <FlowPanel
+      slot="aside"
+      title="Alur make-to-order dalam satu sistem"
+      steps={makeToOrder.steps}
+    />
+  </PageIntro>
   <ProblemStatement
     title="Sistem Anda dibuat untuk produksi massal. Bisnis Anda tidak."
     body="Banyak sistem manufaktur menganggap produknya standar dan diproduksi berulang. Di bisnis make-to-order, setiap pesanan punya spesifikasi, BOM, dan jadwal sendiri. Akibatnya BOM dibuat di luar sistem, HPP dihitung belakangan, dan pertanyaan 'order ini sudah sampai mana?' dijawab lewat telepon ke lantai produksi."
+    symptoms={[
+      'BOM dibuat di spreadsheet, di luar sistem.',
+      'HPP per order dihitung belakangan.',
+      '"Order ini sudah sampai mana?" dijawab lewat telepon ke pabrik.',
+    ]}
   />
-  <ProcessFlow title="Alur make-to-order dalam satu sistem" steps={makeToOrder.steps} />
-  <PointGrid title="Hasilnya" points={makeToOrder.outcomes} />
+  <PointGrid title="Hasilnya" points={makeToOrder.outcomes} variant="columns" />
   <InfoRows
     rows={[
       {

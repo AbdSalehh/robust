@@ -1,0 +1,71 @@
+---
+/**
+ * The problem told as pairs: how the work goes with separate apps, and the same point once it runs
+ * in one system. Used where the page's outcomes answer its problem line by line.
+ */
+import { Container } from '@/shared/ui'
+
+export interface ComparePair {
+  before: string
+  after: string
+}
+
+interface Props {
+  title: string
+  lead?: string
+  beforeLabel: string
+  afterLabel: string
+  pairs: ComparePair[]
+  id?: string
+}
+
+const { title, lead, beforeLabel, afterLabel, pairs, id = 'compare-heading' } = Astro.props
+---
+
+<section aria-labelledby={id} class="py-12 md:py-16">
+  <Container class="flex flex-col gap-8 md:gap-10">
+    <div class="grid gap-4 lg:grid-cols-[1fr_1.1fr] lg:gap-16" data-reveal>
+      <h2
+        {id}
+        class="text-ink text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance md:text-[1.875rem]"
+      >
+        {title}
+      </h2>
+      {
+        lead && (
+          <p class="text-ink-soft hidden text-base leading-relaxed md:block md:text-lg">{lead}</p>
+        )
+      }
+    </div>
+
+    <div data-reveal>
+      <div
+        class="text-ink-muted hidden grid-cols-2 gap-10 pb-3 text-[0.8125rem] font-semibold md:grid"
+        aria-hidden="true"
+      >
+        <span>{beforeLabel}</span>
+        <span class="text-accent">{afterLabel}</span>
+      </div>
+      <ul class="border-line divide-line divide-y border-y">
+        {
+          pairs.map((pair) => (
+            <li class="grid gap-3 py-6 md:grid-cols-2 md:gap-10">
+              <p class="flex flex-col gap-1">
+                <span class="text-ink-muted text-[0.8125rem] font-semibold md:sr-only">
+                  {beforeLabel}
+                </span>
+                <span class="text-ink-muted text-base leading-relaxed">{pair.before}</span>
+              </p>
+              <p class="flex flex-col gap-1">
+                <span class="text-accent text-[0.8125rem] font-semibold md:sr-only">
+                  {afterLabel}
+                </span>
+                <span class="text-ink text-lg leading-snug font-semibold">{pair.after}</span>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Container>
+</section>

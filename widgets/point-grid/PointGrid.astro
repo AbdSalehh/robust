@@ -1,55 +1,140 @@
 ---
-/** Outcomes, features, or reasons: a sticky title on the left and numbered cards on the right. */
-import { Container } from '@/shared/ui'
+/**
+ * Outcomes, features, or reasons, in one of three compositions so pages that share this widget do
+ * not repeat each other: `cards` (sticky title beside numbered tiles), `columns` (title above, large
+ * numerals in open columns), `list` (sticky title beside one ruled list).
+ */
+import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
 
 export interface Point {
   title?: string
   body: string
 }
 
+export type PointGridVariant = 'cards' | 'columns' | 'list'
+
 interface Props {
   title: string
   lead?: string
   points: (Point | string)[]
   id?: string
+  variant?: PointGridVariant
 }
 
-const { title, lead, points, id = 'points-heading' } = Astro.props
+const { title, lead, points, id = 'points-heading', variant = 'cards' } = Astro.props
 const normalized: Point[] = points.map((point) =>
   typeof point === 'string' ? { body: point } : point,
 )
+const number = (index: number) => String(index + 1).padStart(2, '0')
+const columnClass: Record<number, string> = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-2 lg:grid-cols-4',
+}
 ---
 
-<section aria-labelledby={id} class="py-12 md:py-16">
-  <Container class="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-    <div class="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start" data-reveal>
-      <h2 {id} class="heading-section text-ink">{title}</h2>
-      {lead && <p class="text-ink-soft text-base leading-relaxed">{lead}</p>}
-    </div>
-    <ol class="grid gap-4 sm:grid-cols-2" data-stagger>
-      {
-        normalized.map((point, index) => (
-          <li class="bg-stone-soft rounded-card flex flex-col gap-4 p-6 md:p-7">
-            <span class="text-accent text-sm font-semibold tabular-nums">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <div class="flex flex-col gap-2">
-              {point.title && (
-                <h3 class="text-ink text-lg leading-snug font-semibold">{point.title}</h3>
-              )}
-              <p
-                class={
-                  point.title
-                    ? 'text-ink-soft text-[0.9375rem] leading-relaxed'
-                    : 'text-ink text-base leading-relaxed font-medium'
-                }
+{
+  variant === 'columns' ? (
+    <section aria-labelledby={id} class="py-12 md:py-16">
+      <Container class="flex flex-col gap-8 md:gap-12">
+        <div data-reveal>
+          <SectionTitle layout="stacked" {id} {title} {lead} />
+        </div>
+        <Carousel
+          as="ol"
+          label={title}
+          class={cn(
+            'md:grid md:gap-x-10 md:gap-y-10',
+            columnClass[normalized.length] ?? 'md:grid-cols-3',
+          )}
+        >
+          {normalized.map((point, index) => (
+            <li class={cn(carouselItem, 'flex flex-col gap-5')}>
+              <span class="text-accent text-[clamp(2.75rem,5vw,4rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+                {number(index)}
+              </span>
+              <div class="border-line flex flex-col gap-2 border-t pt-5">
+                {point.title && (
+                  <h3 class="text-ink text-lg leading-snug font-semibold">{point.title}</h3>
+                )}
+                <p
+                  class={
+                    point.title
+                      ? 'text-ink-soft text-[0.9375rem] leading-relaxed'
+                      : 'text-ink text-lg leading-snug font-medium'
+                  }
+                >
+                  {point.body}
+                </p>
+              </div>
+            </li>
+          ))}
+        </Carousel>
+      </Container>
+    </section>
+  ) : (
+    <section aria-labelledby={id} class="py-12 md:py-16">
+      <Container class="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+        <div class="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start" data-reveal>
+          <h2 {id} class="heading-section text-ink">
+            {title}
+          </h2>
+          {lead && <p class="text-ink-soft text-base leading-relaxed">{lead}</p>}
+        </div>
+        {variant === 'list' ? (
+          <ol class="border-line divide-line divide-y border-y" data-stagger>
+            {normalized.map((point, index) => (
+              <li class="grid grid-cols-[2.75rem_1fr] gap-x-4 py-5 md:py-6">
+                <span class="text-accent pt-0.5 text-sm font-semibold tabular-nums">
+                  {number(index)}
+                </span>
+                <div class="flex flex-col gap-1.5">
+                  {point.title && (
+                    <h3 class="text-ink text-lg leading-snug font-semibold">{point.title}</h3>
+                  )}
+                  <p
+                    class={
+                      point.title
+                        ? 'text-ink-soft text-[0.9375rem] leading-relaxed'
+                        : 'text-ink text-lg leading-snug font-medium'
+                    }
+                  >
+                    {point.body}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Carousel as="ol" label={title} class="md:grid md:grid-cols-2 md:gap-4">
+            {normalized.map((point, index) => (
+              <li
+                class={cn(
+                  carouselItem,
+                  'bg-stone-soft rounded-card flex flex-col gap-4 p-6 md:p-7',
+                )}
               >
-                {point.body}
-              </p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-  </Container>
-</section>
+                <span class="text-accent text-sm font-semibold tabular-nums">{number(index)}</span>
+                <div class="flex flex-col gap-2">
+                  {point.title && (
+                    <h3 class="text-ink text-lg leading-snug font-semibold">{point.title}</h3>
+                  )}
+                  <p
+                    class={
+                      point.title
+                        ? 'text-ink-soft text-[0.9375rem] leading-relaxed'
+                        : 'text-ink text-base leading-relaxed font-medium'
+                    }
+                  >
+                    {point.body}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </Carousel>
+        )}
+      </Container>
+    </section>
+  )
+}

@@ -62,6 +62,11 @@ const steps = [
   <ProblemStatement
     title="Tim sudah pakai AI. Masalahnya, AI-nya tidak kenal perusahaan Anda."
     body="Karyawan menyalin data ke chatbot umum, jawabannya generik, dan dokumen internal ikut keluar tanpa aturan akses. Robust-AI bekerja di dalam perusahaan: menjawab dari SOP, kontrak, laporan, dan transaksi Anda sendiri, dengan hak akses yang mengikuti struktur organisasi."
+    symptoms={[
+      'Data perusahaan disalin ke chatbot umum.',
+      'Jawabannya generik, tidak kenal konteks bisnis Anda.',
+      'Dokumen internal keluar tanpa aturan akses.',
+    ]}
   />
   <PointGrid title="Contoh penerapan" points={useCases} id="use-cases-heading" />
   <ProcessFlow title="Cara kerjanya" steps={steps} id="ai-steps-heading" />

@@ -1,0 +1,207 @@
+---
+/**
+ * Below 768px a card list becomes a horizontal track that advances by itself, so long card stacks
+ * do not stretch the page; from 768px the grid passed in `class` takes over and the controls hide.
+ * Autoplay stops for good once the visitor touches, scrolls, or focuses the track, can be paused
+ * with the button, and does not start under reduced motion.
+ */
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  /** Layout from 768px, for example `md:grid md:grid-cols-3 md:gap-4`. */
+  class?: string
+  label: string
+  as?: 'ul' | 'ol' | 'dl' | 'div'
+}
+
+const { class: className, label, as: Tag = 'ul' } = Astro.props
+---
+
+<div data-carousel class="min-w-0">
+  <Tag
+    data-carousel-track
+    data-stagger
+    aria-label={label}
+    class={cn(
+      'scrollbar-hidden relative -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8',
+      'md:mx-0 md:snap-none md:overflow-visible md:px-0',
+      className,
+    )}
+  >
+    <slot />
+  </Tag>
+  <div data-carousel-controls class="mt-4 flex items-center justify-between gap-4 md:hidden">
+    <div data-carousel-dots class="flex items-center gap-1.5"></div>
+    <button
+      type="button"
+      data-carousel-toggle
+      aria-label="Jeda geser otomatis"
+      class="text-ink-soft hover:text-ink rounded-control flex size-11 items-center justify-center"
+    >
+      <svg
+        data-icon-pause
+        viewBox="0 0 16 16"
+        class="size-4"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M4.5 3h2v10h-2zM9.5 3h2v10h-2z"></path>
+      </svg>
+      <svg
+        data-icon-play
+        viewBox="0 0 16 16"
+        class="hidden size-4"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M5 3v10l8-5z"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const INTERVAL = 4500
+  const compact = window.matchMedia('(max-width: 767px)')
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let lifecycle = new AbortController()
+
+  function setupCarousel(root: HTMLElement, signal: AbortSignal): void {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]')
+    const dots = root.querySelector<HTMLElement>('[data-carousel-dots]')
+    const toggle = root.querySelector<HTMLButtonElement>('[data-carousel-toggle]')
+    const controls = root.querySelector<HTMLElement>('[data-carousel-controls]')
+
+    if (!track || !dots || !toggle || !controls) return
+
+    const items = [...track.children] as HTMLElement[]
+
+    if (items.length < 2) {
+      controls.hidden = true
+      return
+    }
+
+    let index = 0
+    let paused = reducedMotion.matches
+    let inView = false
+
+    const startOf = (item: HTMLElement) =>
+      item.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft)
+
+    const dotButtons = items.map((_, position) => {
+      const dot = document.createElement('button')
+
+      dot.type = 'button'
+      dot.ariaLabel = `Kartu ${position + 1} dari ${items.length}`
+      dot.className = 'flex h-11 items-center px-1'
+      dot.innerHTML =
+        '<span class="bg-line block h-1.5 w-1.5 rounded-full transition-all duration-300"></span>'
+      dot.addEventListener('click', () => {
+        stop()
+        go(position)
+      })
+
+      return dot
+    })
+
+    dots.replaceChildren(...dotButtons)
+
+    const render = (): void => {
+      dotButtons.forEach((dot, position) => {
+        const mark = dot.firstElementChild as HTMLElement
+        const isActive = position === index
+
+        dot.ariaCurrent = isActive ? 'true' : null
+        mark.classList.toggle('w-5', isActive)
+        mark.classList.toggle('bg-ink', isActive)
+        mark.classList.toggle('w-1.5', !isActive)
+        mark.classList.toggle('bg-line', !isActive)
+      })
+      toggle.ariaLabel = paused ? 'Putar geser otomatis' : 'Jeda geser otomatis'
+      toggle.querySelector('[data-icon-pause]')?.classList.toggle('hidden', paused)
+      toggle.querySelector('[data-icon-play]')?.classList.toggle('hidden', !paused)
+    }
+
+    const go = (position: number): void => {
+      const item = items[position]
+
+      if (!item) return
+      track.scrollTo({
+        left: startOf(item),
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      })
+    }
+
+    const stop = (): void => {
+      paused = true
+      render()
+    }
+
+    const syncIndex = (): void => {
+      const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2
+      let nearest = 0
+
+      items.forEach((item, position) => {
+        if (
+          Math.abs(startOf(item) - track.scrollLeft) <
+          Math.abs(startOf(items[nearest]) - track.scrollLeft)
+        ) {
+          nearest = position
+        }
+      })
+      index = atEnd ? items.length - 1 : nearest
+      render()
+    }
+
+    let frame = 0
+    track.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(syncIndex)
+      },
+      { signal, passive: true },
+    )
+    for (const type of ['pointerdown', 'wheel', 'focusin'] as const) {
+      track.addEventListener(type, stop, { signal, passive: true })
+    }
+    toggle.addEventListener(
+      'click',
+      () => {
+        paused = !paused
+        render()
+      },
+      { signal },
+    )
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? false
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(track)
+
+    const timer = window.setInterval(() => {
+      if (!compact.matches || paused || !inView || document.hidden) return
+      go(index + 1 >= items.length ? 0 : index + 1)
+    }, INTERVAL)
+
+    signal.addEventListener('abort', () => {
+      observer.disconnect()
+      window.clearInterval(timer)
+      cancelAnimationFrame(frame)
+    })
+    render()
+  }
+
+  function initCarousels(): void {
+    lifecycle.abort()
+    lifecycle = new AbortController()
+    document
+      .querySelectorAll<HTMLElement>('[data-carousel]')
+      .forEach((root) => setupCarousel(root, lifecycle.signal))
+  }
+
+  document.addEventListener('astro:page-load', initCarousels)
+</script>

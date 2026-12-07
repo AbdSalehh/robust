@@ -3,9 +3,10 @@
  * The five connected areas, numbered like the previous robustapp site. Finance leads as the large
  * tile because every other module posts into it; each tile carries its module page headline.
  */
-import { Container, SectionTitle } from '@/shared/ui'
+import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
 import { businessModules } from '@/entities/business-module'
 import { moduleLinks } from '@/shared/config/site'
+import { cn } from '@/shared/lib/cn'
 
 const labelFor = (href: string) => moduleLinks.find((link) => link.href === href)?.label ?? ''
 const [finance, ...otherModules] = businessModules.map((module) => {
@@ -50,7 +51,7 @@ const number = (index: number) => String(index).padStart(2, '0')
               {finance.title}
             </span>
             <span class="text-ink-soft max-w-lg text-base leading-relaxed">{finance.body}</span>
-            <ul class="mt-auto flex flex-wrap gap-2" aria-label="Cakupan modul keuangan">
+            <ul class="mt-auto hidden flex-wrap gap-2 md:flex" aria-label="Cakupan modul keuangan">
               {featuredSteps.map((step) => (
                 <li class="bg-surface text-ink rounded-control px-3 py-1.5 text-[0.8125rem] font-semibold">
                   {step}
@@ -64,10 +65,10 @@ const number = (index: number) => String(index).padStart(2, '0')
         )
       }
 
-      <ul class="flex flex-col gap-3">
+      <Carousel label="Modul lainnya" class="md:flex-col md:gap-3">
         {
           rows.map((row, index) => (
-            <li class="flex-1">
+            <li class={cn(carouselItem, 'md:flex-1')}>
               <a
                 href={row.href}
                 class="group bg-stone-soft rounded-card hover:bg-stone grid h-full grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1.5 p-6 transition-colors"
@@ -83,7 +84,7 @@ const number = (index: number) => String(index).padStart(2, '0')
             </li>
           ))
         }
-      </ul>
+      </Carousel>
     </div>
   </Container>
 </section>

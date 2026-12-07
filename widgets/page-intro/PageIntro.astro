@@ -1,10 +1,12 @@
 ---
 /**
- * The opening block of every inner page: h1, lead, and actions stacked in one reading column, with
- * an optional product image below. The default actions are the demo booking and WhatsApp.
+ * The opening block of every inner page: h1, lead, and actions stacked in one reading column. An
+ * `aside` slot fills the right column with the page's own content (its process, its scope); an
+ * optional product image sits below. The default actions are the demo booking and WhatsApp.
  */
 import { Button, Container, WhatsAppButton } from '@/shared/ui'
 import { DEMO_PATH } from '@/shared/config/site'
+import { cn } from '@/shared/lib/cn'
 
 interface IntroImage {
   src: string
@@ -41,46 +43,64 @@ const {
   image,
   logo,
 } = Astro.props
+const hasAside = Astro.slots.has('aside')
 ---
 
 <section aria-labelledby="page-heading">
-  <Container class="flex flex-col items-start gap-6 pt-12 pb-10 md:pt-16 md:pb-12" data-reveal>
-    {
-      logo && (
-        <>
-          <img
-            src={logo.src}
-            alt={logo.alt}
-            width={logo.width}
-            height={logo.height}
-            class:list={['h-9 w-auto', logo.darkSrc && 'dark:hidden']}
-          />
-          {logo.darkSrc && (
+  <Container
+    class={cn(
+      'pt-12 pb-10 md:pt-16 md:pb-12',
+      hasAside && 'grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14',
+    )}
+  >
+    <div
+      class={cn('flex flex-col items-start gap-6', hasAside && 'lg:sticky lg:top-28')}
+      data-reveal
+    >
+      {
+        logo && (
+          <>
             <img
-              src={logo.darkSrc}
+              src={logo.src}
               alt={logo.alt}
               width={logo.width}
               height={logo.height}
-              class="hidden h-9 w-auto dark:block"
+              class:list={['h-9 w-auto', logo.darkSrc && 'dark:hidden']}
             />
-          )}
-        </>
-      )
-    }
-    <h1 id="page-heading" class="heading-page text-ink max-w-4xl">{title}</h1>
-    <p class="text-ink-soft max-w-2xl text-base leading-relaxed md:text-lg">{lead}</p>
-    <div class="flex flex-wrap gap-3 pt-1">
-      <Button href={primaryHref} size="lg">{primaryLabel}</Button>
-      {
-        brochureLabel ? (
-          <Button variant="outline" size="lg" data-open-company-profile-dialog>
-            {brochureLabel}
-          </Button>
-        ) : (
-          <WhatsAppButton size="lg" message={whatsappMessage} />
+            {logo.darkSrc && (
+              <img
+                src={logo.darkSrc}
+                alt={logo.alt}
+                width={logo.width}
+                height={logo.height}
+                class="hidden h-9 w-auto dark:block"
+              />
+            )}
+          </>
         )
       }
+      <h1 id="page-heading" class="heading-page text-ink max-w-4xl">{title}</h1>
+      <p class="text-ink-soft max-w-2xl text-base leading-relaxed md:text-lg">{lead}</p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <Button href={primaryHref} size="lg">{primaryLabel}</Button>
+        {
+          brochureLabel ? (
+            <Button variant="outline" size="lg" data-open-company-profile-dialog>
+              {brochureLabel}
+            </Button>
+          ) : (
+            <WhatsAppButton size="lg" message={whatsappMessage} />
+          )
+        }
+      </div>
     </div>
+    {
+      hasAside && (
+        <div data-reveal>
+          <slot name="aside" />
+        </div>
+      )
+    }
   </Container>
   {
     image && (

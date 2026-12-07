@@ -3,6 +3,11 @@
 
 /* Toggled by ThemeToggle on <html>; `dark:` utilities follow the class, not only the OS setting. */
 @custom-variant dark (&:where(.dark, .dark *));
+/* Desktop bands for the home hero: `tall` stacks the product stage under the headline, `short`
+   puts it beside the headline. The root font grows with the viewport width, so very wide screens
+   (2:1 and wider) count as short even when they are tall in pixels. */
+@custom-variant tall (@media (min-width: 64rem) and (min-height: 45.0625rem) and (max-aspect-ratio: 1999/1000));
+@custom-variant short (@media (min-width: 64rem) and ((max-height: 45rem) or (min-aspect-ratio: 2/1)));
 
 /* robustapp direction: filled surfaces with tight corners. The one shaped corner is `rounded-mark`,
    taken from the logomark (round top-left and bottom-right, near-square on the other two), kept for

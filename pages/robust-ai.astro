@@ -52,13 +52,19 @@ const steps = [
       width: 300,
       height: 59,
     }}
-    image={{
-      src: '/images/hrk/robust-ai-screen.webp',
-      alt: 'Layar Robust-AI: pengguna meminta analisis biaya dan Robust-AI menanyakan periode serta pengelompokannya',
-      width: 1088,
-      height: 678,
-    }}
-  />
+  >
+    <div slot="aside" class="bg-stone-soft rounded-mark p-3 sm:p-6">
+      <img
+        data-blur
+        src="/images/hrk/robust-ai-screen.webp"
+        alt="Layar Robust-AI: pengguna meminta analisis biaya dan Robust-AI menanyakan periode serta pengelompokannya"
+        width="1088"
+        height="678"
+        fetchpriority="high"
+        class="rounded-card shadow-lift h-auto w-full"
+      />
+    </div>
+  </PageIntro>
   <ProblemStatement
     title="Tim sudah pakai AI. Masalahnya, AI-nya tidak kenal perusahaan Anda."
     body="Karyawan menyalin data ke chatbot umum, jawabannya generik, dan dokumen internal ikut keluar tanpa aturan akses. Robust-AI bekerja di dalam perusahaan: menjawab dari SOP, kontrak, laporan, dan transaksi Anda sendiri, dengan hak akses yang mengikuti struktur organisasi."

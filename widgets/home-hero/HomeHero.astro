@@ -1,40 +1,49 @@
 ---
 /**
- * Headline and the problem it answers sit side by side; below them the product stage pairs the
- * real robustapp screens with the company's figures, so the first screen shows the product, not a
- * stock composition.
+ * The first screen: headline, the problem it answers, and the product stage pairing real robustapp
+ * screens with the company's figures. Tall desktop screens stack the stage below the headline;
+ * short ones (`short` in main.css) move it beside the headline so the product stays in the first
+ * screen. On phones the badge waits for larger screens.
  */
 import { Button, Container, WhatsAppButton } from '@/shared/ui'
 import { DEMO_PATH } from '@/shared/config/site'
 
 const figures = [
-  { value: '25 tahun', label: 'membangun perangkat lunak bisnis' },
-  { value: '200+', label: 'fitur siap pakai' },
-  { value: '1.000+', label: 'pelanggan di Indonesia' },
+  { value: '25 tahun', label: 'membangun perangkat lunak bisnis', compactLabel: 'pengalaman' },
+  { value: '200+', label: 'fitur siap pakai', compactLabel: 'fitur siap pakai' },
+  { value: '1.000+', label: 'pelanggan di Indonesia', compactLabel: 'pelanggan' },
 ]
-const facts = ['Server di Indonesia', 'e-Faktur, BPJS, PPh 21 bawaan', 'Web dan aplikasi mobile']
 ---
 
 <section aria-labelledby="hero-heading" class="overflow-hidden">
-  <Container class="flex flex-col gap-8 pt-10 pb-10 md:gap-10 md:pt-14 md:pb-14">
-    <div class="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-16" data-reveal>
-      <h1 id="hero-heading" class="heading-display text-ink max-w-3xl">
-        Bisnis Anda bertumbuh. <span class="text-accent">Sistemnya</span> harus ikut tumbuh.
-      </h1>
-      <div class="flex flex-col items-start gap-6">
-        <p class="text-ink-soft text-lg leading-relaxed">
-          Proses masih berjalan lewat Excel, WhatsApp, dan tanda tangan susulan? robustapp
-          menyatukan keuangan, operasional, dan SDM dalam satu catatan, disetel mengikuti cara kerja
-          perusahaan Anda.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <Button href={DEMO_PATH} size="lg">Jadwalkan Demo</Button>
-          <WhatsAppButton size="lg" label="Chat via WhatsApp" />
+  <Container
+    class="short:grid short:grid-cols-[1fr_1.1fr] short:items-center short:gap-12 short:py-6 flex flex-col gap-6 pt-6 pb-8 md:gap-10 md:pt-14 md:pb-14"
+  >
+    <div class="short:gap-6 flex flex-col gap-6 md:gap-8" data-reveal>
+      <div
+        class="tall:grid-cols-[1.35fr_1fr] tall:items-end tall:gap-16 short:flex short:flex-col short:items-start short:gap-5 grid gap-5 md:gap-8"
+      >
+        <h1
+          id="hero-heading"
+          class="heading-display text-ink short:text-[clamp(2rem,6.5dvh,3.25rem)] max-w-3xl"
+        >
+          Bisnis Anda bertumbuh. <span class="text-accent">Sistemnya</span> harus ikut tumbuh.
+        </h1>
+        <div class="flex flex-col items-start gap-5 md:gap-6">
+          <p class="text-ink-soft short:text-base text-base leading-relaxed md:text-lg">
+            Masih lewat Excel dan WhatsApp? robustapp menyatukan keuangan, operasional, dan SDM
+            dalam satu sistem yang mengikuti cara kerja perusahaan Anda.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <Button href={DEMO_PATH} size="lg">Jadwalkan Demo</Button>
+            <WhatsAppButton size="lg" label="WhatsApp" class="md:hidden" />
+            <WhatsAppButton size="lg" label="Chat via WhatsApp" class="hidden md:inline-flex" />
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="grid gap-3 lg:grid-cols-[1fr_17rem]" data-reveal>
+    <div class="tall:grid-cols-[1fr_17rem] grid gap-3" data-reveal>
       <div class="bg-stone-soft rounded-mark relative overflow-hidden">
         <img
           data-blur
@@ -49,21 +58,24 @@ const facts = ['Server di Indonesia', 'e-Faktur, BPJS, PPh 21 bawaan', 'Web dan 
 
       <aside
         aria-label="robustapp dalam angka"
-        class="bg-night rounded-panel flex flex-col justify-between gap-8 p-6 text-white md:p-7"
+        class="bg-night rounded-panel short:p-5 flex flex-col justify-between gap-8 p-5 text-white md:p-7 max-md:[@media(max-height:45rem)]:hidden"
       >
-        <dl class="grid grid-cols-3 gap-4 lg:grid-cols-1 lg:gap-6">
+        <dl class="tall:grid-cols-1 tall:gap-6 grid grid-cols-3 gap-4">
           {
             figures.map((figure) => (
               <div class="flex flex-col gap-1">
-                <dd class="order-1 text-2xl leading-none font-semibold tracking-[-0.03em] sm:text-3xl lg:text-4xl">
+                <dd class="tall:text-4xl short:text-2xl order-1 text-xl leading-none font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-3xl">
                   {figure.value}
                 </dd>
-                <dt class="order-2 text-[0.8125rem] leading-snug text-white/65">{figure.label}</dt>
+                <dt class="order-2 text-[0.8125rem] leading-snug text-white/65">
+                  <span class="sm:hidden">{figure.compactLabel}</span>
+                  <span class="hidden sm:inline">{figure.label}</span>
+                </dt>
               </div>
             ))
           }
         </dl>
-        <div class="flex items-center gap-3 border-t border-white/15 pt-5">
+        <div class="tall:flex hidden items-center gap-3 border-t border-white/15 pt-5">
           <img
             src="/images/hrk/bangga-buatan-indonesia.webp"
             alt=""
@@ -75,16 +87,5 @@ const facts = ['Server di Indonesia', 'e-Faktur, BPJS, PPh 21 bawaan', 'Web dan 
         </div>
       </aside>
     </div>
-
-    <ul class="text-ink-soft flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold" data-reveal>
-      {
-        facts.map((fact) => (
-          <li class="flex items-center gap-2.5">
-            <span class="bg-accent size-1.5 rounded-full" aria-hidden="true" />
-            {fact}
-          </li>
-        ))
-      }
-    </ul>
   </Container>
 </section>

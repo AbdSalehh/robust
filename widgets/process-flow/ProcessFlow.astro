@@ -4,7 +4,7 @@
  * 1024px, each on a stretch of track that ends at the chequered flag; hovering a step lays a red
  * parallelogram behind it like a car taking the line; steps without descriptions become a chain of equal-width numbered steps across the row.
  */
-import { Container, SectionTitle, Carousel, carouselItem, RaceIcon } from '@/shared/ui'
+import { Container, SectionTitle, Carousel, carouselItem, Icon } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 
 export interface ProcessStep {
@@ -66,9 +66,9 @@ const columnClass: Record<number, string> = {
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 {index === lastIndex && (
-                  <RaceIcon
-                    name="checkered-flag"
-                    class="text-ink size-5 transition-colors group-hover/step:text-white"
+                  <Icon
+                    name="finish-flag"
+                    class="text-ink size-5 transition-colors group-hover/step:text-white group-hover/step:[--icon-accent:white]"
                   />
                 )}
               </span>

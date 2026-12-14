@@ -5,7 +5,7 @@
  */
 import { ARTICLE_BASE_PATH, ArticleService, articlePath } from '@/entities/article'
 import { ArticleCard } from '@/widgets/article-card'
-import { Carousel, carouselItem, Container, RaceIcon } from '@/shared/ui'
+import { Carousel, carouselItem, Container, Icon } from '@/shared/ui'
 import { toLocale, type Localized } from '@/shared/i18n'
 
 const GT_ARTICLES = [
@@ -60,7 +60,7 @@ const latest = articles.filter((article) => !GT_ARTICLES.includes(article.slug))
     <div class="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16" data-reveal>
       <div class="flex flex-col gap-6">
         <span class="flex items-center gap-2 text-sm font-semibold text-red-400">
-          <RaceIcon name="checkered-flag" class="size-5" />
+          <Icon name="finish-flag" class="size-5" />
           robustapp GT League 2026
         </span>
         <h2 id="gt-heading" class="heading-section">

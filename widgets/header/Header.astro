@@ -1,15 +1,14 @@
 ---
 import {
-  Boxes,
-  ClipboardList,
-  Factory,
-  MessageSquareText,
-  Truck,
-  UsersRound,
-  Wallet,
-  Wrench,
-} from '@lucide/astro'
-import { Button, LocaleSwitch, Logo, ScrollArea, ThemeToggle, WhatsAppButton } from '@/shared/ui'
+  Button,
+  Icon,
+  LocaleSwitch,
+  Logo,
+  ScrollArea,
+  ThemeToggle,
+  WhatsAppButton,
+  type IconName,
+} from '@/shared/ui'
 import { stripLocale, toLocale, type Localized } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
 import { stripBase } from '@/shared/lib/base-path'
@@ -74,15 +73,15 @@ const companyHrefs = new Set(companyMenu.map((link) => link.href))
 const desktopLinks = primaryLinks.filter((link) => !companyHrefs.has(link.href))
 const isCompanyActive = companyMenu.some((link) => isActive(link.href))
 
-const iconByHref: Record<string, typeof Wallet> = {
-  '/project-based-solution': ClipboardList,
-  '/make-to-order': Factory,
-  '/distribusi': Truck,
-  '/robust-ai': MessageSquareText,
-  '/modul/keuangan-akuntansi': Wallet,
-  '/modul/rantai-pasok': Boxes,
-  '/modul/sdm': UsersRound,
-  '/modul/manufaktur': Wrench,
+const iconByHref: Record<string, IconName> = {
+  '/project-based-solution': 'race-track',
+  '/make-to-order': 'starting-grid',
+  '/distribusi': 'cargo',
+  '/robust-ai': 'spark',
+  '/modul/keuangan-akuntansi': 'wallet',
+  '/modul/rantai-pasok': 'garage',
+  '/modul/sdm': 'org-chart',
+  '/modul/manufaktur': 'finish-flag',
 }
 
 const linkClass =
@@ -164,7 +163,7 @@ const mobileRowClass =
                       </p>
                       <ul class="flex flex-col">
                         {menu.links.map((link) => {
-                          const Icon = iconByHref[link.href]
+                          const icon = iconByHref[link.href]
 
                           return (
                             <li>
@@ -173,8 +172,8 @@ const mobileRowClass =
                                 aria-current={isActive(link.href) ? 'page' : undefined}
                                 class="group/row rounded-control hover:bg-stone-soft aria-[current=page]:bg-stone-soft flex items-start gap-3 px-3 py-2.5 transition-colors"
                               >
-                                <span class="bg-tint text-accent rounded-control flex size-9 shrink-0 items-center justify-center">
-                                  <Icon class="size-4.5" stroke-width={1.7} aria-hidden="true" />
+                                <span class="bg-tint text-ink rounded-control flex size-10 shrink-0 items-center justify-center">
+                                  {icon && <Icon name={icon} class="size-7" />}
                                 </span>
                                 <span class="min-w-0">
                                   <span class="text-ink block text-sm font-semibold group-hover/row:underline group-hover/row:underline-offset-4">

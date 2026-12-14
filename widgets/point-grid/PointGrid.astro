@@ -5,21 +5,14 @@
  * numerals in open columns), `list` (sticky title beside one ruled list). In `cards`, a point may
  * carry a pit-lane pictogram.
  */
-import {
-  Container,
-  SectionTitle,
-  Carousel,
-  carouselItem,
-  RaceIcon,
-  type RaceIconName,
-} from '@/shared/ui'
+import { Container, SectionTitle, Carousel, carouselItem, Icon, type IconName } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 
 export interface Point {
   title?: string
   body: string
-  /** A pit-lane pictogram beside the number, for pages that carry the GT motif. */
-  icon?: RaceIconName
+  /** A pictogram from the site icon set beside the number. */
+  icon?: IconName
 }
 
 export type PointGridVariant = 'cards' | 'columns' | 'list'
@@ -129,7 +122,7 @@ const columnClass: Record<number, string> = {
                   <span class="text-accent text-sm font-semibold tabular-nums">
                     {number(index)}
                   </span>
-                  {point.icon && <RaceIcon name={point.icon} class="text-ink size-7" />}
+                  {point.icon && <Icon name={point.icon} class="text-ink size-8" />}
                 </div>
                 <div class="flex flex-col gap-2">
                   {point.title && (

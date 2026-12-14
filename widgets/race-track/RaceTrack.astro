@@ -4,7 +4,7 @@
  * start line to the chequered flag, with checkpoints alternating above and below it; the latest one
  * is red. Phones: the track runs down the left edge.
  */
-import { RaceIcon } from '@/shared/ui'
+import { Icon } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 
 export interface Milestone {
@@ -119,7 +119,7 @@ const yearClass = (index: number) =>
     <span class="race-road flex-1"></span>
     <span class="checkered bg-surface text-night w-12"></span>
     <span class="bg-night flex items-center rounded-r-full pr-5 pl-3 text-white/70">
-      <RaceIcon name="checkered-flag" class="size-6" />
+      <Icon name="finish-flag" class="size-6" />
     </span>
   </li>
 </ol>

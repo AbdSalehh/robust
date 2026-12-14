@@ -4,7 +4,7 @@
  * left; a real robustapp screen on the slanted stage on the right. It fills the viewport on tall
  * screens; on short ones (`short` in main.css) it takes its natural height so nothing is squeezed.
  */
-import { Button, Container, RaceIcon, WhatsAppButton, type RaceIconName } from '@/shared/ui'
+import { Button, Container, Icon, WhatsAppButton, type IconName } from '@/shared/ui'
 import { ProductStage } from '@/widgets/product-stage'
 import { DEMO_PATH } from '@/shared/config/site'
 import { toLocale, type Localized } from '@/shared/i18n'
@@ -13,7 +13,7 @@ interface Figure {
   value: string
   label: string
   compactLabel: string
-  icon: RaceIconName
+  icon: IconName
 }
 
 const locale = toLocale(Astro.currentLocale)
@@ -25,9 +25,14 @@ const figures = (
         value: '25 tahun',
         label: 'membangun perangkat lunak bisnis',
         compactLabel: 'pengalaman',
-        icon: 'timer',
+        icon: 'stopwatch',
       },
-      { value: '200+', label: 'fitur siap pakai', compactLabel: 'fitur siap pakai', icon: 'gauge' },
+      {
+        value: '200+',
+        label: 'fitur siap pakai',
+        compactLabel: 'fitur siap pakai',
+        icon: 'speedometer',
+      },
       {
         value: '1.000+',
         label: 'pelanggan di Indonesia',
@@ -40,13 +45,13 @@ const figures = (
         value: '25 years',
         label: 'building business software',
         compactLabel: 'experience',
-        icon: 'timer',
+        icon: 'stopwatch',
       },
       {
         value: '200+',
         label: 'ready-to-use features',
         compactLabel: 'ready features',
-        icon: 'gauge',
+        icon: 'speedometer',
       },
       { value: '1,000+', label: 'clients in Indonesia', compactLabel: 'clients', icon: 'helmet' },
     ],
@@ -113,7 +118,7 @@ const copy = (
           figures.map((figure) => (
             <div class="flex flex-col gap-1.5">
               <dd class="text-ink order-1 flex items-center gap-2 text-lg leading-none whitespace-nowrap sm:text-2xl">
-                <RaceIcon name={figure.icon} class="text-accent hidden size-5 shrink-0 sm:block" />
+                <Icon name={figure.icon} class="text-ink hidden size-6 sm:block" />
                 <span class="gt-figure">{figure.value}</span>
               </dd>
               <dt class="text-ink-muted order-2 text-[0.8125rem] leading-snug">

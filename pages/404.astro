@@ -2,7 +2,7 @@
 export const prerender = false
 
 import BaseLayout from '@/app/layouts/BaseLayout.astro'
-import { Button, Container, Logo, PageScrollbar, RaceIcon } from '@/shared/ui'
+import { Button, Container, Icon, Logo, PageScrollbar } from '@/shared/ui'
 import { brand, contact } from '@/shared/config/site'
 import { localizePath, stripLocale, type Locale, type Localized } from '@/shared/i18n'
 
@@ -110,7 +110,7 @@ const destinations = (
           aria-hidden="true"
         >
           404
-          <RaceIcon name="cone" class="text-accent mb-[0.08em] size-[0.42em]" />
+          <Icon name="cone" class="text-accent mb-[0.08em] size-[0.42em]" />
         </p>
         <div class="flex flex-col gap-4">
           <h1 id="not-found-heading" class="heading-page text-ink max-w-xl">

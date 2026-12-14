@@ -1,0 +1,30 @@
+---
+/**
+ * The site's only pictogram set (public/icon: Office, Racing, Road Sign). The dark stroke follows the
+ * text color, so one file serves light and dark surfaces; the red accent can be overridden with
+ * `[--icon-accent:...]`, for example white on a red hover plate.
+ */
+import { cn } from '@/shared/lib/cn'
+import type { IconName } from './icon-names'
+
+interface Props {
+  name: IconName
+  class?: string
+}
+
+const sources = import.meta.glob<string>('./svg/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
+const { name, class: className } = Astro.props
+const source = sources[`./svg/${name}.svg`]
+
+if (!source) throw new Error(`Unknown icon: ${name}`)
+
+const classes = cn('size-6 shrink-0', className)
+const svg = source.replace('<svg ', `<svg class="${classes}" `)
+---
+
+<Fragment set:html={svg} />

@@ -4,47 +4,132 @@ export const prerender = false
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
 import { ProblemStatement } from '@/widgets/problem-statement'
-import { PointGrid } from '@/widgets/point-grid'
+import { type Point } from '@/widgets/point-grid'
+import { ProductStage } from '@/widgets/product-stage'
+import { CapabilityGallery } from '@/widgets/capability-gallery'
 import { ProcessFlow } from '@/widgets/process-flow'
-import { InfoRows } from '@/widgets/info-rows'
 import { ClosingCta } from '@/widgets/closing-cta'
+import { toLocale, type Localized } from '@/shared/i18n'
 
-const whatsappMessage =
-  'Halo tim robustapp, saya ingin diskusi tentang kebutuhan Robust-AI di perusahaan saya.'
+const locale = toLocale(Astro.currentLocale)
 
-const useCases = [
+const copy = (
   {
-    title: 'Tanya data',
-    body: '"Realisasi anggaran proyek X bulan ini berapa?" Langsung dijawab dari sistem.',
-  },
-  {
-    title: 'Pengetahuan internal',
-    body: 'SOP dan kebijakan ketemu dalam hitungan detik, tidak perlu dicari di folder.',
-  },
-  {
-    title: 'Telaah dokumen',
-    body: 'Ringkas kontrak, bandingkan penawaran vendor, tandai klausul yang perlu dicermati.',
-  },
-  { title: 'Pengadaan', body: 'Bantu evaluasi vendor dan dokumen tender.' },
-]
+    id: {
+      metaTitle: 'Robust-AI | AI Organisasi yang Bekerja dengan Data Perusahaan Anda',
+      metaDescription:
+        'Robust-AI terhubung ke sistem, data, dan dokumen internal perusahaan. Bukan AI personal, tapi AI untuk organisasi.',
+      keywords: ['Robust-AI', 'AI organisasi', 'AI perusahaan', 'AI untuk data internal'],
+      whatsappMessage:
+        'Halo tim robustapp, saya ingin diskusi tentang kebutuhan Robust-AI di perusahaan saya.',
+      title: 'AI yang paham dapur perusahaan Anda.',
+      lead: 'Robust-AI terhubung ke sistem, data, dan dokumen internal, jadi jawabannya datang dari konteks bisnis Anda sendiri, bukan dari internet.',
+      primaryLabel: 'Diskusikan Kebutuhan AI Anda',
+      screenAlt:
+        'Layar Robust-AI: pengguna meminta analisis biaya dan Robust-AI menanyakan periode serta pengelompokannya',
+      problemTitle: 'Tim sudah pakai AI. Masalahnya, AI-nya tidak kenal perusahaan Anda.',
+      problemBody:
+        'Karyawan menyalin data ke chatbot umum, jawabannya generik, dan dokumen internal ikut keluar tanpa aturan akses. Robust-AI bekerja di dalam perusahaan: menjawab dari SOP, kontrak, laporan, dan transaksi Anda sendiri, dengan hak akses yang mengikuti struktur organisasi.',
+      symptoms: [
+        'Data perusahaan disalin ke chatbot umum.',
+        'Jawabannya generik, tidak kenal konteks bisnis Anda.',
+        'Dokumen internal keluar tanpa aturan akses.',
+      ],
+      useCasesTitle: 'Contoh penerapan',
+      stepsTitle: 'Cara kerjanya',
+      securityTitle: 'Data Anda tetap di dalam perusahaan Anda',
+      securityBody:
+        'Hak akses berbasis peran, setiap penggunaan tercatat, dan opsi penempatan mengikuti kebijakan keamanan perusahaan.',
+      closingTitle: 'Mulai dari satu kasus yang paling terasa dampaknya.',
+      closingLabel: 'Diskusikan dengan Tim Kami',
+    },
+    en: {
+      metaTitle: 'Robust-AI | Organisational AI That Works with Your Company Data',
+      metaDescription:
+        'Robust-AI connects to your company systems, data, and internal documents. Not a personal AI, but AI for the organisation.',
+      keywords: ['Robust-AI', 'organisational AI', 'enterprise AI', 'AI for internal data'],
+      whatsappMessage: 'Hello robustapp team, I would like to discuss Robust-AI for my company.',
+      title: 'AI that knows how your company works.',
+      lead: 'Robust-AI connects to your internal systems, data, and documents, so its answers come from your own business context, not from the internet.',
+      primaryLabel: 'Discuss Your AI Needs',
+      screenAlt:
+        'Robust-AI screen: a user asks for a cost analysis and Robust-AI asks which period and grouping to use',
+      problemTitle: 'Your team already uses AI. The problem is the AI does not know your company.',
+      problemBody:
+        'Staff copy data into public chatbots, the answers are generic, and internal documents leave the company without access rules. Robust-AI works inside the company: it answers from your own SOPs, contracts, reports, and transactions, with access rights that follow your organisation structure.',
+      symptoms: [
+        'Company data is copied into public chatbots.',
+        'Answers are generic and miss your business context.',
+        'Internal documents leave without access rules.',
+      ],
+      useCasesTitle: 'Example uses',
+      stepsTitle: 'How it works',
+      securityTitle: 'Your data stays inside your company',
+      securityBody:
+        'Role-based access, every use is logged, and deployment options follow your company security policy.',
+      closingTitle: 'Start with the one case where the impact is clearest.',
+      closingLabel: 'Talk to Our Team',
+    },
+  } satisfies Localized<Record<string, string | string[]>>
+)[locale]
 
-const steps = [
-  { title: 'Hubungkan sistem dan dokumen' },
-  { title: 'Atur hak akses' },
-  { title: 'Pakai di pekerjaan sehari-hari' },
-]
+const useCases = (
+  {
+    id: [
+      {
+        title: 'Tanya data',
+        body: '"Realisasi anggaran proyek X bulan ini berapa?" Langsung dijawab dari sistem.',
+      },
+      {
+        title: 'Pengetahuan internal',
+        body: 'SOP dan kebijakan ketemu dalam hitungan detik, tidak perlu dicari di folder.',
+      },
+      {
+        title: 'Telaah dokumen',
+        body: 'Ringkas kontrak, bandingkan penawaran vendor, tandai klausul yang perlu dicermati.',
+      },
+      { title: 'Pengadaan', body: 'Bantu evaluasi vendor dan dokumen tender.' },
+    ],
+    en: [
+      {
+        title: 'Ask your data',
+        body: '"What is project X\'s budget realisation this month?" Answered straight from the system.',
+      },
+      {
+        title: 'Internal knowledge',
+        body: 'SOPs and policies found in seconds, with no digging through folders.',
+      },
+      {
+        title: 'Document review',
+        body: 'Summarise contracts, compare vendor quotations, flag clauses that need a closer look.',
+      },
+      { title: 'Procurement', body: 'Help evaluate vendors and tender documents.' },
+    ],
+  } satisfies Localized<Point[]>
+)[locale]
+
+const steps = (
+  {
+    id: [
+      { title: 'Hubungkan sistem dan dokumen' },
+      { title: 'Atur hak akses' },
+      { title: 'Pakai di pekerjaan sehari-hari' },
+    ],
+    en: [
+      { title: 'Connect systems and documents' },
+      { title: 'Set access rights' },
+      { title: 'Use it in everyday work' },
+    ],
+  } satisfies Localized<{ title: string }[]>
+)[locale]
 ---
 
-<AppLayout
-  title="Robust-AI | AI Organisasi yang Bekerja dengan Data Perusahaan Anda"
-  description="Robust-AI terhubung ke sistem, data, dan dokumen internal perusahaan. Bukan AI personal, tapi AI untuk organisasi."
-  keywords={['Robust-AI', 'AI organisasi', 'AI perusahaan', 'AI untuk data internal']}
->
+<AppLayout title={copy.metaTitle} description={copy.metaDescription} keywords={copy.keywords}>
   <PageIntro
-    title="AI yang paham dapur perusahaan Anda."
-    lead="Robust-AI terhubung ke sistem, data, dan dokumen internal, jadi jawabannya datang dari konteks bisnis Anda sendiri, bukan dari internet."
-    primaryLabel="Diskusikan Kebutuhan AI Anda"
-    whatsappMessage={whatsappMessage}
+    title={copy.title}
+    lead={copy.lead}
+    primaryLabel={copy.primaryLabel}
+    whatsappMessage={copy.whatsappMessage}
     logo={{
       src: '/images/hrk/robust-ai-logo.webp',
       darkSrc: '/images/hrk/robust-ai-logo-white.webp',
@@ -53,40 +138,30 @@ const steps = [
       height: 59,
     }}
   >
-    <div slot="aside" class="bg-stone-soft rounded-mark p-3 sm:p-6">
-      <img
-        data-blur
-        src="/images/hrk/robust-ai-screen.webp"
-        alt="Layar Robust-AI: pengguna meminta analisis biaya dan Robust-AI menanyakan periode serta pengelompokannya"
-        width="1088"
-        height="678"
-        fetchpriority="high"
-        class="rounded-card shadow-lift h-auto w-full"
-      />
-    </div>
+    <ProductStage
+      slot="aside"
+      src="/images/hrk/robust-ai-screen.webp"
+      alt={copy.screenAlt}
+      width={1088}
+      height={678}
+      background="/images/foto/solusi-robust-ai-latar.webp"
+      priority
+    />
   </PageIntro>
-  <ProblemStatement
-    title="Tim sudah pakai AI. Masalahnya, AI-nya tidak kenal perusahaan Anda."
-    body="Karyawan menyalin data ke chatbot umum, jawabannya generik, dan dokumen internal ikut keluar tanpa aturan akses. Robust-AI bekerja di dalam perusahaan: menjawab dari SOP, kontrak, laporan, dan transaksi Anda sendiri, dengan hak akses yang mengikuti struktur organisasi."
-    symptoms={[
-      'Data perusahaan disalin ke chatbot umum.',
-      'Jawabannya generik, tidak kenal konteks bisnis Anda.',
-      'Dokumen internal keluar tanpa aturan akses.',
-    ]}
+  <ProblemStatement title={copy.problemTitle} body={copy.problemBody} symptoms={copy.symptoms} />
+  <CapabilityGallery
+    title={copy.useCasesTitle}
+    items={useCases.map((useCase, index) => ({
+      title: useCase.title,
+      text: useCase.body,
+      image: `/images/foto/solusi-robust-ai-penerapan-${index + 1}.webp`,
+    }))}
+    banner={{ label: copy.securityTitle, body: copy.securityBody }}
   />
-  <PointGrid title="Contoh penerapan" points={useCases} id="use-cases-heading" />
-  <ProcessFlow title="Cara kerjanya" steps={steps} id="ai-steps-heading" />
-  <InfoRows
-    rows={[
-      {
-        title: 'Data Anda tetap di dalam perusahaan Anda',
-        body: 'Hak akses berbasis peran, setiap penggunaan tercatat, dan opsi penempatan mengikuti kebijakan keamanan perusahaan.',
-      },
-    ]}
-  />
+  <ProcessFlow title={copy.stepsTitle} steps={steps} id="ai-steps-heading" />
   <ClosingCta
-    title="Mulai dari satu kasus yang paling terasa dampaknya."
-    primaryLabel="Diskusikan dengan Tim Kami"
-    whatsappMessage={whatsappMessage}
+    title={copy.closingTitle}
+    primaryLabel={copy.closingLabel}
+    whatsappMessage={copy.whatsappMessage}
   />
 </AppLayout>

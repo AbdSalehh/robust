@@ -1,18 +1,30 @@
 ---
-/** The About page's leadership photos, with the roles in Bahasa and the commissioner first. */
+/** The About page's leadership photos, with the roles in the page's language and the commissioner first. */
 import { leadership } from '@/entities/organization'
 import { Container, SectionTitle } from '@/shared/ui'
+import { toLocale, type Localized } from '@/shared/i18n'
 
-const roleLabels: Record<string, { label: string; order: number }> = {
-  'President Commissioner': { label: 'Presiden Komisaris', order: 1 },
-  'President Director': { label: 'Presiden Direktur', order: 2 },
-  Director: { label: 'Direktur', order: 3 },
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: { title: 'Pimpinan kami', list: 'Pimpinan' },
+    en: { title: 'Our leadership', list: 'Leadership' },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+
+const roleLabels: Record<string, { label: Localized<string>; order: number }> = {
+  'President Commissioner': {
+    label: { id: 'Presiden Komisaris', en: 'President Commissioner' },
+    order: 1,
+  },
+  'President Director': { label: { id: 'Presiden Direktur', en: 'President Director' }, order: 2 },
+  Director: { label: { id: 'Direktur', en: 'Director' }, order: 3 },
 }
 
 const leaders = leadership
   .map((leader) => ({
     ...leader,
-    roleLabel: roleLabels[leader.role]?.label ?? leader.role,
+    roleLabel: roleLabels[leader.role]?.label[locale] ?? leader.role,
     order: roleLabels[leader.role]?.order ?? 99,
   }))
   .sort((first, second) => first.order - second.order)
@@ -21,10 +33,10 @@ const leaders = leadership
 <section aria-labelledby="leadership-heading" class="py-12 md:py-16">
   <Container class="flex flex-col gap-8 md:gap-10">
     <div data-reveal>
-      <SectionTitle layout="stacked" id="leadership-heading" title="Pimpinan kami" />
+      <SectionTitle layout="stacked" id="leadership-heading" title={copy.title} />
     </div>
 
-    <ul class="grid grid-cols-3 gap-3 sm:gap-6" aria-label="Pimpinan" data-stagger>
+    <ul class="grid grid-cols-3 gap-3 sm:gap-6" aria-label={copy.list} data-stagger>
       {
         leaders.map((leader) => (
           <li class="flex flex-col gap-2.5 sm:gap-4">

@@ -1,63 +1,124 @@
 ---
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
-import { FlowPanel } from '@/widgets/flow-panel'
+import { ProductStage } from '@/widgets/product-stage'
+import { ModuleFlowMap } from '@/widgets/module-flow-map'
+import { CapabilityGallery } from '@/widgets/capability-gallery'
 import { CompareRows } from '@/widgets/compare-rows'
-import { InfoRows } from '@/widgets/info-rows'
 import { ClosingCta } from '@/widgets/closing-cta'
-import { distribution } from '@/entities/solution'
+import { getSolution } from '@/entities/solution'
+import { toLocale, type Localized } from '@/shared/i18n'
 
 export const prerender = false
 
-const [stockOutcome, creditOutcome, marginOutcome] = distribution.outcomes
-const comparisons = [
-  { before: 'Stok di aplikasi sales berbeda dengan stok di gudang.', after: stockOutcome ?? '' },
+const locale = toLocale(Astro.currentLocale)
+const distribution = getSolution('distribution', locale)
+const copy = (
   {
-    before: 'Limit kredit pelanggan baru ketahuan jebol setelah barang terkirim.',
-    after: creditOutcome ?? '',
-  },
-  {
-    before: 'Laporan laba disusun manual dari aplikasi yang integrasinya putus-sambung.',
-    after: marginOutcome ?? '',
-  },
-]
+    id: {
+      metaTitle: 'robustapp untuk Distribusi | Stok, Penjualan & Piutang dalam Satu Jalur',
+      metaDescription:
+        'Distribusi butuh kecepatan tanpa kehilangan akurasi. robustapp menyatukan pembelian, gudang, penjualan, dan piutang yang langsung terbaca di keuangan.',
+      keywords: [
+        'ERP distribusi',
+        'software distributor',
+        'manajemen stok gudang',
+        'limit kredit pelanggan',
+        'piutang distributor',
+      ],
+      title: 'Barang bergerak cepat. Datanya tetap akurat.',
+      lead: 'Edisi distribusi robustapp menyatukan pembelian, gudang, penjualan, dan piutang, supaya stok, omzet, dan arus kas selalu selaras.',
+      flowTitle: 'Alur distribusi yang tersambung',
+      flowLead: 'Semua bermuara di stok dan piutang yang sama, tanpa rekap terpisah.',
+      stageAlt:
+        'robustapp di browser dan ponsel: menu modul, data karyawan, dan daftar supplier invoice',
+      outcomesTitle: 'Yang berubah setelah semuanya satu jalur',
+
+      compareTitle:
+        'Aplikasi gudangnya ada, aplikasi salesnya ada. Masalahnya, keduanya tidak saling bicara.',
+      compareLead:
+        'Distributor yang tumbuh biasanya menambal kebutuhan dengan aplikasi terpisah: satu untuk gudang, satu untuk sales, satu lagi untuk akuntansi. Integrasinya putus-sambung, stok di aplikasi sales tidak sama dengan di gudang, dan limit kredit pelanggan baru ketahuan jebol setelah barang terkirim.',
+      beforeLabel: 'Dengan aplikasi terpisah',
+      afterLabel: 'Setelah robustapp jalan',
+      before: [
+        'Stok di aplikasi sales berbeda dengan stok di gudang.',
+        'Limit kredit pelanggan baru ketahuan jebol setelah barang terkirim.',
+        'Laporan laba disusun manual dari aplikasi yang integrasinya putus-sambung.',
+      ],
+      audienceTitle: 'Untuk distributor yang terus tumbuh',
+      audienceBody:
+        'Distributor dan sub-distributor barang konsumsi, farmasi dan alat kesehatan, bahan bangunan, suku cadang, dan produk industri.',
+      closingTitle: 'Lihat bagaimana stok dan piutang Anda bergerak di satu jalur.',
+    },
+    en: {
+      metaTitle: 'robustapp for Distribution | Stock, Sales & Receivables in One Flow',
+      metaDescription:
+        'Distribution needs speed without losing accuracy. robustapp brings purchasing, warehousing, sales, and receivables together and feeds them straight into finance.',
+      keywords: [
+        'distribution ERP',
+        'distributor software',
+        'warehouse stock management',
+        'customer credit limit',
+        'distributor receivables',
+      ],
+      title: 'Goods move fast. The data stays accurate.',
+      lead: 'The robustapp distribution edition brings purchasing, warehousing, sales, and receivables together, so stock, revenue, and cash flow always line up.',
+      flowTitle: 'A connected distribution flow',
+      flowLead: 'Everything ends up in the same stock and receivables, with no separate recap.',
+      stageAlt:
+        'robustapp in a browser and on a phone: module menu, employee records, and supplier invoices',
+      outcomesTitle: 'What changes once it all runs in one flow',
+
+      compareTitle:
+        'You have a warehouse app and a sales app. The problem is they do not talk to each other.',
+      compareLead:
+        'Growing distributors usually patch their needs with separate apps: one for the warehouse, one for sales, another for accounting. Integrations keep breaking, stock in the sales app does not match the warehouse, and a breached customer credit limit only shows up after the goods have shipped.',
+      beforeLabel: 'With separate apps',
+      afterLabel: 'Once robustapp is running',
+      before: [
+        'Stock in the sales app differs from stock in the warehouse.',
+        'A breached customer credit limit only shows up after the goods have shipped.',
+        'Profit reports are compiled by hand from apps whose integrations keep breaking.',
+      ],
+      audienceTitle: 'For distributors that keep growing',
+      audienceBody:
+        'Distributors and sub-distributors of consumer goods, pharmaceuticals and medical devices, building materials, spare parts, and industrial products.',
+      closingTitle: 'See how your stock and receivables move in one flow.',
+    },
+  } satisfies Localized<Record<string, string | string[]>>
+)[locale]
+
+const comparisons = copy.before.map((before, index) => ({
+  before,
+  after: distribution.outcomes[index] ?? '',
+}))
 ---
 
-<AppLayout
-  title="robustapp untuk Distribusi | Stok, Penjualan & Piutang dalam Satu Jalur"
-  description="Distribusi butuh kecepatan tanpa kehilangan akurasi. robustapp menyatukan pembelian, gudang, penjualan, dan piutang yang langsung terbaca di keuangan."
-  keywords={[
-    'ERP distribusi',
-    'software distributor',
-    'manajemen stok gudang',
-    'limit kredit pelanggan',
-    'piutang distributor',
-  ]}
->
-  <PageIntro
-    title="Barang bergerak cepat. Datanya tetap akurat."
-    lead="Edisi distribusi robustapp menyatukan pembelian, gudang, penjualan, dan piutang, supaya stok, omzet, dan arus kas selalu selaras."
-    whatsappMessage={distribution.whatsappMessage}
-  >
-    <FlowPanel slot="aside" title="Alur distribusi yang tersambung" steps={distribution.steps} />
+<AppLayout title={copy.metaTitle} description={copy.metaDescription} keywords={copy.keywords}>
+  <PageIntro title={copy.title} lead={copy.lead} whatsappMessage={distribution.whatsappMessage}>
+    <ProductStage slot="aside" alt={copy.stageAlt} priority />
   </PageIntro>
+  <ModuleFlowMap
+    title={copy.flowTitle}
+    lead={copy.flowLead}
+    hub={{ title: distribution.hub.title, body: distribution.hub.description }}
+    hubImage="/images/foto/solusi-distribusi-pusat.webp"
+    steps={distribution.steps.map((step) => ({ title: step.title, body: step.description }))}
+  />
   <CompareRows
-    title="Aplikasi gudangnya ada, aplikasi salesnya ada. Masalahnya, keduanya tidak saling bicara."
-    lead="Distributor yang tumbuh biasanya menambal kebutuhan dengan aplikasi terpisah: satu untuk gudang, satu untuk sales, satu lagi untuk akuntansi. Integrasinya putus-sambung, stok di aplikasi sales tidak sama dengan di gudang, dan limit kredit pelanggan baru ketahuan jebol setelah barang terkirim."
-    beforeLabel="Dengan aplikasi terpisah"
-    afterLabel="Setelah robustapp jalan"
+    title={copy.compareTitle}
+    lead={copy.compareLead}
+    beforeLabel={copy.beforeLabel}
+    afterLabel={copy.afterLabel}
     pairs={comparisons}
   />
-  <InfoRows
-    rows={[
-      {
-        title: 'Untuk distributor yang terus tumbuh',
-        body: 'Distributor dan sub-distributor barang konsumsi, farmasi dan alat kesehatan, bahan bangunan, suku cadang, dan produk industri.',
-      },
-    ]}
+  <CapabilityGallery
+    title={copy.outcomesTitle}
+    items={distribution.outcomes.map((text, index) => ({
+      text,
+      image: `/images/foto/solusi-distribusi-hasil-${index + 1}.webp`,
+    }))}
+    banner={{ label: copy.audienceTitle, body: copy.audienceBody }}
   />
-  <ClosingCta
-    title="Lihat bagaimana stok dan piutang Anda bergerak di satu jalur."
-    whatsappMessage={distribution.whatsappMessage}
-  />
+  <ClosingCta title={copy.closingTitle} whatsappMessage={distribution.whatsappMessage} />
 </AppLayout>

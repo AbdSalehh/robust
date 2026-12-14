@@ -1,7 +1,12 @@
 ---
 /** Opens WhatsApp directly in a new tab, without the leave-site dialog: chat is a primary action here. */
 import { cn } from '@/shared/lib/cn'
-import { whatsappUrl } from '@/shared/config/site'
+import {
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_MESSAGE_EN,
+  whatsappUrl,
+} from '@/shared/config/site'
+import { toLocale } from '@/shared/i18n'
 
 interface Props {
   message?: string
@@ -11,9 +16,10 @@ interface Props {
   class?: string
 }
 
+const isEnglish = toLocale(Astro.currentLocale) === 'en'
 const {
-  message,
-  label = 'Ngobrol via WhatsApp',
+  message = isEnglish ? DEFAULT_WHATSAPP_MESSAGE_EN : DEFAULT_WHATSAPP_MESSAGE,
+  label = isEnglish ? 'Chat on WhatsApp' : 'Ngobrol via WhatsApp',
   variant = 'outline',
   size = 'md',
   class: className,

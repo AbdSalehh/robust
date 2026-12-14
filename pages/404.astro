@@ -4,45 +4,103 @@ export const prerender = false
 import BaseLayout from '@/app/layouts/BaseLayout.astro'
 import { Button, Container, Logo, PageScrollbar, RaceIcon } from '@/shared/ui'
 import { brand, contact } from '@/shared/config/site'
+import { localizePath, stripLocale, type Locale, type Localized } from '@/shared/i18n'
 
 Astro.response.status = 404
 
-const destinations = [
+// Astro.currentLocale may not resolve for an unknown /en/* path, so the locale comes from the URL.
+const locale: Locale = stripLocale(Astro.url.pathname) === Astro.url.pathname ? 'id' : 'en'
+// The middleware only prefixes links when it sees an English locale, so these are localized here.
+const href = (path: string) => localizePath(path, locale)
+
+const copy = (
   {
-    label: 'Solusi',
-    href: '/project-based-solution',
-    line: 'Project-Based Solution, Make-to-Order, Distribusi, dan Robust-AI.',
-  },
+    id: {
+      title: 'Halaman tidak ditemukan',
+      description: `Halaman yang Anda cari tidak ada di situs ${brand.name}.`,
+      heading: 'Anda keluar lintasan.',
+      lead: 'Halaman yang Anda cari tidak ditemukan. Alamatnya mungkin sudah pindah atau salah ketik. Mulai dari salah satu halaman di sini, atau kirim email tentang apa yang Anda cari.',
+      home: 'Ke beranda',
+      back: 'Halaman sebelumnya',
+      nav: 'Halaman utama',
+      stillLost: 'Masih belum ketemu? Email kami di',
+    },
+    en: {
+      title: 'Page not found',
+      description: `The page you are looking for does not exist on the ${brand.name} site.`,
+      heading: 'You have gone off the track.',
+      lead: 'We could not find the page you are looking for. It may have moved, or the address may have a typo. Start from one of the pages here, or email us about what you need.',
+      home: 'Go to the homepage',
+      back: 'Previous page',
+      nav: 'Main pages',
+      stillLost: 'Still cannot find it? Email us at',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+
+const destinations = (
   {
-    label: 'Modul',
-    href: '/modul/keuangan-akuntansi',
-    line: 'Keuangan & Akuntansi, Rantai Pasok, SDM, dan Manufaktur.',
-  },
-  {
-    label: 'Mengapa robustapp',
-    href: '/mengapa-robustapp',
-    line: 'Satu catatan terintegrasi, sesuai regulasi Indonesia.',
-  },
-  {
-    label: 'Pelanggan',
-    href: '/pelanggan',
-    line: 'Perusahaan yang sudah menjalankan robustapp.',
-  },
-  {
-    label: 'Kabar Robust',
-    href: '/kabar-robust',
-    line: 'Catatan tim robustapp tentang proyek, AI, dan regulasi.',
-  },
-  { label: 'Kontak', href: '/kontak', line: 'Jadwalkan demo atau tanyakan kebutuhan Anda.' },
-]
+    id: [
+      {
+        label: 'Solusi',
+        href: '/project-based-solution',
+        line: 'Project-Based Solution, Make-to-Order, Distribusi, dan Robust-AI.',
+      },
+      {
+        label: 'Modul',
+        href: '/modul/keuangan-akuntansi',
+        line: 'Keuangan & Akuntansi, Rantai Pasok, SDM, dan Manufaktur.',
+      },
+      {
+        label: 'Mengapa robustapp',
+        href: '/mengapa-robustapp',
+        line: 'Satu catatan terintegrasi, sesuai regulasi Indonesia.',
+      },
+      {
+        label: 'Pelanggan',
+        href: '/pelanggan',
+        line: 'Perusahaan yang sudah menjalankan robustapp.',
+      },
+      {
+        label: 'Kabar Robust',
+        href: '/kabar-robust',
+        line: 'Catatan tim robustapp tentang proyek, AI, dan regulasi.',
+      },
+      { label: 'Kontak', href: '/kontak', line: 'Jadwalkan demo atau tanyakan kebutuhan Anda.' },
+    ],
+    en: [
+      {
+        label: 'Solutions',
+        href: '/project-based-solution',
+        line: 'Project-Based Solution, Make-to-Order, Distribution, and Robust-AI.',
+      },
+      {
+        label: 'Modules',
+        href: '/modul/keuangan-akuntansi',
+        line: 'Finance & Accounting, Supply Chain, Human Capital, and Manufacturing.',
+      },
+      {
+        label: 'Why robustapp',
+        href: '/mengapa-robustapp',
+        line: 'One integrated record, in line with Indonesian regulations.',
+      },
+      {
+        label: 'Customers',
+        href: '/pelanggan',
+        line: 'Companies that already run robustapp.',
+      },
+      {
+        label: 'Robust News',
+        href: '/kabar-robust',
+        line: 'Notes from the robustapp team on projects, AI, and regulation.',
+      },
+      { label: 'Contact', href: '/kontak', line: 'Book a demo or ask about your requirements.' },
+    ],
+  } satisfies Localized<{ label: string; href: string; line: string }[]>
+)[locale]
 ---
 
-<BaseLayout
-  title="Halaman tidak ditemukan"
-  description={`Halaman yang Anda cari tidak ada di situs ${brand.name}.`}
-  canonicalPath="/404"
-  noindex
->
+<BaseLayout title={copy.title} description={copy.description} canonicalPath="/404" noindex>
   <main class="flex min-h-dvh items-center py-12 md:py-16" aria-labelledby="not-found-heading">
     <Container class="grid w-full gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
       <div class="flex flex-col items-start gap-8">
@@ -56,26 +114,25 @@ const destinations = [
         </p>
         <div class="flex flex-col gap-4">
           <h1 id="not-found-heading" class="heading-page text-ink max-w-xl">
-            Anda keluar lintasan.
+            {copy.heading}
           </h1>
           <p class="text-ink-soft max-w-md text-base leading-relaxed">
-            Halaman yang Anda cari tidak ditemukan. Alamatnya mungkin sudah pindah atau salah ketik.
-            Mulai dari salah satu halaman di sini, atau kirim email tentang apa yang Anda cari.
+            {copy.lead}
           </p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <Button href="/" variant="dark">Ke beranda</Button>
-          <Button variant="outline" data-not-found-back>Halaman sebelumnya</Button>
+          <Button href={href('/')} variant="dark">{copy.home}</Button>
+          <Button variant="outline" data-not-found-back data-home={href('/')}>{copy.back}</Button>
         </div>
       </div>
 
-      <nav aria-label="Halaman utama" class="lg:pt-6">
+      <nav aria-label={copy.nav} class="lg:pt-6">
         <ul class="flex flex-col gap-2">
           {
             destinations.map((destination) => (
               <li>
                 <a
-                  href={destination.href}
+                  href={href(destination.href)}
                   class="group bg-stone-soft rounded-card hover:bg-stone flex px-6 py-5 transition-colors"
                 >
                   <span class="flex flex-col gap-1">
@@ -92,7 +149,8 @@ const destinations = [
           }
         </ul>
         <p class="text-ink-muted mt-6 text-[0.9375rem] leading-relaxed">
-          Masih belum ketemu? Email kami di <a
+          {copy.stillLost}
+          <a
             href={`mailto:${contact.email}`}
             class="text-ink font-semibold underline underline-offset-4">{contact.email}</a
           >.
@@ -106,14 +164,16 @@ const destinations = [
     import { withBase } from '@/shared/lib/base-path'
 
     function setupBackButton(): void {
-      document.querySelector('[data-not-found-back]')?.addEventListener('click', () => {
+      const backButton = document.querySelector<HTMLElement>('[data-not-found-back]')
+
+      backButton?.addEventListener('click', () => {
         if (window.history.length > 1) {
           window.history.back()
 
           return
         }
 
-        window.location.href = withBase('/')
+        window.location.href = withBase(backButton.dataset.home ?? '/')
       })
     }
 

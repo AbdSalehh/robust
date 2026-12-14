@@ -10,11 +10,15 @@ import {
   INQUIRY_MESSAGE_MAX_LENGTH,
   INQUIRY_PHONE_PATTERN,
   INQUIRY_SOLUTIONS,
+  companySizeLabel,
+  industryLabel,
+  solutionLabel,
 } from '@/entities/inquiry'
 import type { RecaptchaFormKey } from '@/entities/recaptcha'
 import { CustomRecaptcha } from '@/features/custom-recaptcha'
 import { CustomSelect, inputClass, labelClass, submitButtonClass, textareaClass } from '@/shared/ui'
 import { IS_STATIC_PREVIEW } from '@/shared/config/site'
+import { toLocale, type Localized } from '@/shared/i18n'
 
 interface Props {
   idPrefix: string
@@ -24,14 +28,114 @@ interface Props {
 
 const { idPrefix, recaptchaKey, resetEvent } = Astro.props
 const fieldId = (name: string) => `${idPrefix}-${name}`
-const optionalMark = '(opsional)'
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      optional: '(opsional)',
+      name: 'Nama',
+      namePlaceholder: 'Nama lengkap',
+      jobTitle: 'Jabatan',
+      jobTitlePlaceholder: 'Contoh: Manajer Keuangan',
+      company: 'Nama perusahaan',
+      email: 'Email kantor',
+      emailPlaceholder: 'nama@perusahaan.co.id',
+      phone: 'Nomor WhatsApp',
+      industry: 'Industri',
+      industryPlaceholder: 'Pilih industri',
+      companySize: 'Jumlah karyawan',
+      companySizePlaceholder: 'Pilih jumlah karyawan',
+      solutions: 'Solusi yang diminati',
+      currentSystem: 'Sistem yang dipakai saat ini',
+      currentSystemPlaceholder: 'Contoh: spreadsheet, aplikasi akuntansi, ERP lain',
+      message: 'Pesan',
+      messagePlaceholder: 'Ceritakan singkat proses bisnis yang ingin Anda rapikan',
+      consentBefore: 'Saya setuju data saya diproses sesuai',
+      consentLink: 'Kebijakan Privasi robustapp',
+      submit: 'Kirim & Jadwalkan Demo',
+      submitPreview: 'Kirim via WhatsApp',
+      submitting: 'Mengirim...',
+      hint: 'Isi kolom bertanda *, centang persetujuan, dan selesaikan reCAPTCHA untuk mengirim.',
+      hintPreview: 'Isi kolom bertanda * dan centang persetujuan untuk mengirim.',
+      incomplete: 'Lengkapi kolom wajib, persetujuan, dan verifikasi reCAPTCHA.',
+      sendFailed: '',
+      waGreeting: 'Halo tim robustapp, saya ingin menjadwalkan demo.',
+      waName: 'Nama',
+      waJobTitle: 'Jabatan',
+      waCompany: 'Perusahaan',
+      waIndustry: 'Industri',
+      waCompanySize: 'Jumlah karyawan',
+      waSolutions: 'Solusi',
+      waCurrentSystem: 'Sistem saat ini',
+      waMessage: 'Pesan',
+    },
+    en: {
+      optional: '(optional)',
+      name: 'Name',
+      namePlaceholder: 'Full name',
+      jobTitle: 'Job title',
+      jobTitlePlaceholder: 'e.g. Finance Manager',
+      company: 'Company name',
+      email: 'Work email',
+      emailPlaceholder: 'name@company.co.id',
+      phone: 'WhatsApp number',
+      industry: 'Industry',
+      industryPlaceholder: 'Select an industry',
+      companySize: 'Number of employees',
+      companySizePlaceholder: 'Select company size',
+      solutions: 'Solutions of interest',
+      currentSystem: 'Current system',
+      currentSystemPlaceholder: 'e.g. spreadsheets, accounting software, another ERP',
+      message: 'Message',
+      messagePlaceholder: 'Briefly describe the business process you want to put in order',
+      consentBefore: 'I agree to my data being processed in line with the',
+      consentLink: 'robustapp Privacy Policy',
+      submit: 'Send & Book a Demo',
+      submitPreview: 'Send via WhatsApp',
+      submitting: 'Sending...',
+      hint: 'Fill in the fields marked *, tick the consent box, and complete the reCAPTCHA to send.',
+      hintPreview: 'Fill in the fields marked * and tick the consent box to send.',
+      incomplete: 'Complete the required fields, the consent box, and the reCAPTCHA check.',
+      sendFailed: 'Your message was not sent. Please check the form and try again.',
+      waGreeting: 'Hello robustapp team, I would like to book a demo.',
+      waName: 'Name',
+      waJobTitle: 'Job title',
+      waCompany: 'Company',
+      waIndustry: 'Industry',
+      waCompanySize: 'Employees',
+      waSolutions: 'Solutions',
+      waCurrentSystem: 'Current system',
+      waMessage: 'Message',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+/** Strings the script below needs, as it cannot read the frontmatter. */
+const scriptCopy = {
+  submit: IS_STATIC_PREVIEW ? copy.submitPreview : copy.submit,
+  submitting: copy.submitting,
+  incomplete: copy.incomplete,
+  sendFailed: copy.sendFailed,
+  waGreeting: copy.waGreeting,
+  waName: copy.waName,
+  waJobTitle: copy.waJobTitle,
+  waCompany: copy.waCompany,
+  waIndustry: copy.waIndustry,
+  waCompanySize: copy.waCompanySize,
+  waSolutions: copy.waSolutions,
+  waCurrentSystem: copy.waCurrentSystem,
+  waMessage: copy.waMessage,
+}
+const optionalMark = copy.optional
 const industryOptions = [
-  { value: '', label: 'Pilih industri' },
-  ...INQUIRY_INDUSTRIES.map((industry) => ({ value: industry, label: industry })),
+  { value: '', label: copy.industryPlaceholder },
+  ...INQUIRY_INDUSTRIES.map((industry) => ({
+    value: industry,
+    label: industryLabel(industry, locale),
+  })),
 ]
 const sizeOptions = [
-  { value: '', label: 'Pilih jumlah karyawan' },
-  ...INQUIRY_COMPANY_SIZES.map((size) => ({ value: size, label: `${size} karyawan` })),
+  { value: '', label: copy.companySizePlaceholder },
+  ...INQUIRY_COMPANY_SIZES.map((size) => ({ value: size, label: companySizeLabel(size, locale) })),
 ]
 const tileClass =
   'rounded-control bg-stone-soft text-ink hover:bg-stone has-checked:bg-tint has-checked:border-primary/40 has-focus-visible:outline-primary/40 flex min-h-12 cursor-pointer items-center gap-3 border border-transparent px-4 py-2.5 text-sm leading-snug transition-colors has-focus-visible:outline-2'
@@ -42,20 +146,23 @@ const tileClass =
   data-recaptcha-key={recaptchaKey}
   data-reset-event={resetEvent}
   data-static-preview={IS_STATIC_PREVIEW ? '' : undefined}
+  data-locale={locale}
+  data-copy={JSON.stringify(scriptCopy)}
   class="flex flex-col gap-5"
   novalidate
 >
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <label class={labelClass} for={fieldId('full-name')}>
-        Nama <span class="text-accent">*</span>
+        {copy.name}
+        <span class="text-accent">*</span>
       </label>
       <input
         class={inputClass}
         id={fieldId('full-name')}
         name="fullName"
         autocomplete="name"
-        placeholder="Nama lengkap"
+        placeholder={copy.namePlaceholder}
         minlength="2"
         maxlength="120"
         required
@@ -63,14 +170,15 @@ const tileClass =
     </div>
     <div class="flex flex-col gap-1.5">
       <label class={labelClass} for={fieldId('job-title')}>
-        Jabatan <span class="text-ink-muted font-normal">{optionalMark}</span>
+        {copy.jobTitle}
+        <span class="text-ink-muted font-normal">{optionalMark}</span>
       </label>
       <input
         class={inputClass}
         id={fieldId('job-title')}
         name="jobTitle"
         autocomplete="organization-title"
-        placeholder="Contoh: Manajer Keuangan"
+        placeholder={copy.jobTitlePlaceholder}
         maxlength="120"
       />
     </div>
@@ -78,7 +186,8 @@ const tileClass =
 
   <div class="flex flex-col gap-1.5">
     <label class={labelClass} for={fieldId('company')}>
-      Nama perusahaan <span class="text-accent">*</span>
+      {copy.company}
+      <span class="text-accent">*</span>
     </label>
     <input
       class={inputClass}
@@ -94,7 +203,8 @@ const tileClass =
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <label class={labelClass} for={fieldId('email')}>
-        Email kantor <span class="text-accent">*</span>
+        {copy.email}
+        <span class="text-accent">*</span>
       </label>
       <input
         type="email"
@@ -102,13 +212,14 @@ const tileClass =
         id={fieldId('email')}
         name="businessEmail"
         autocomplete="email"
-        placeholder="nama@perusahaan.co.id"
+        placeholder={copy.emailPlaceholder}
         required
       />
     </div>
     <div class="flex flex-col gap-1.5">
       <label class={labelClass} for={fieldId('phone')}>
-        Nomor WhatsApp <span class="text-accent">*</span>
+        {copy.phone}
+        <span class="text-accent">*</span>
       </label>
       <input
         type="tel"
@@ -127,13 +238,15 @@ const tileClass =
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <label class={labelClass} for={fieldId('industry')}>
-        Industri <span class="text-ink-muted font-normal">{optionalMark}</span>
+        {copy.industry}
+        <span class="text-ink-muted font-normal">{optionalMark}</span>
       </label>
       <CustomSelect id={fieldId('industry')} name="industry" options={industryOptions} />
     </div>
     <div class="flex flex-col gap-1.5">
       <label class={labelClass} for={fieldId('company-size')}>
-        Jumlah karyawan <span class="text-ink-muted font-normal">{optionalMark}</span>
+        {copy.companySize}
+        <span class="text-ink-muted font-normal">{optionalMark}</span>
       </label>
       <CustomSelect id={fieldId('company-size')} name="companySize" options={sizeOptions} />
     </div>
@@ -141,7 +254,8 @@ const tileClass =
 
   <fieldset class="flex flex-col gap-2">
     <legend class={`${labelClass} mb-2`}>
-      Solusi yang diminati <span class="text-ink-muted font-normal">{optionalMark}</span>
+      {copy.solutions}
+      <span class="text-ink-muted font-normal">{optionalMark}</span>
     </legend>
     <div class="grid gap-2 sm:grid-cols-2">
       {
@@ -153,7 +267,7 @@ const tileClass =
               value={solution}
               class="accent-primary size-4 shrink-0"
             />
-            {solution}
+            {solutionLabel(solution, locale)}
           </label>
         ))
       }
@@ -162,13 +276,14 @@ const tileClass =
 
   <div class="flex flex-col gap-1.5">
     <label class={labelClass} for={fieldId('current-system')}>
-      Sistem yang dipakai saat ini <span class="text-ink-muted font-normal">{optionalMark}</span>
+      {copy.currentSystem}
+      <span class="text-ink-muted font-normal">{optionalMark}</span>
     </label>
     <input
       class={inputClass}
       id={fieldId('current-system')}
       name="currentSystem"
-      placeholder="Contoh: spreadsheet, aplikasi akuntansi, ERP lain"
+      placeholder={copy.currentSystemPlaceholder}
       maxlength="160"
     />
   </div>
@@ -176,7 +291,8 @@ const tileClass =
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between">
       <label class={labelClass} for={fieldId('message')}>
-        Pesan <span class="text-ink-muted font-normal">{optionalMark}</span>
+        {copy.message}
+        <span class="text-ink-muted font-normal">{optionalMark}</span>
       </label>
       <span class="text-ink-soft text-xs">
         <span data-message-length>0</span>/{INQUIRY_MESSAGE_MAX_LENGTH}
@@ -186,7 +302,7 @@ const tileClass =
       class={textareaClass}
       id={fieldId('message')}
       name="message"
-      placeholder="Ceritakan singkat proses bisnis yang ingin Anda rapikan"
+      placeholder={copy.messagePlaceholder}
       maxlength={INQUIRY_MESSAGE_MAX_LENGTH}></textarea>
   </div>
 
@@ -199,11 +315,12 @@ const tileClass =
       class="accent-primary mt-0.5 size-4 shrink-0"
     />
     <span>
-      Saya setuju data saya diproses sesuai <a
+      {copy.consentBefore}
+      <a
         href="/kebijakan-privasi"
         target="_blank"
         rel="noopener"
-        class="text-ink font-semibold underline underline-offset-4">Kebijakan Privasi robustapp</a
+        class="text-ink font-semibold underline underline-offset-4">{copy.consentLink}</a
       >. <span class="text-accent">*</span>
     </span>
   </label>
@@ -211,14 +328,10 @@ const tileClass =
   {!IS_STATIC_PREVIEW && <CustomRecaptcha formKey={recaptchaKey} resetEvent={resetEvent} />}
 
   <button type="submit" data-submit-button disabled class={submitButtonClass}>
-    {IS_STATIC_PREVIEW ? 'Kirim via WhatsApp' : 'Kirim & Jadwalkan Demo'}
+    {scriptCopy.submit}
   </button>
   <p data-submit-hint class="text-ink-soft text-xs">
-    {
-      IS_STATIC_PREVIEW
-        ? 'Isi kolom bertanda * dan centang persetujuan untuk mengirim.'
-        : 'Isi kolom bertanda *, centang persetujuan, dan selesaikan reCAPTCHA untuk mengirim.'
-    }
+    {IS_STATIC_PREVIEW ? copy.hintPreview : copy.hint}
   </p>
 </form>
 
@@ -234,30 +347,48 @@ const tileClass =
   } from '@/entities/inquiry'
   import { recaptchaStore, type RecaptchaFormKey } from '@/entities/recaptcha'
   import { whatsappUrl } from '@/shared/config/site'
+  import { localizePath, toLocale } from '@/shared/i18n'
   import { withBase } from '@/shared/lib/base-path'
   import { toast } from '@/shared/lib/toast'
 
   let submittingForm: HTMLFormElement | null = null
 
+  type FormCopy = Record<
+    | 'submit'
+    | 'submitting'
+    | 'incomplete'
+    | 'sendFailed'
+    | 'waGreeting'
+    | 'waName'
+    | 'waJobTitle'
+    | 'waCompany'
+    | 'waIndustry'
+    | 'waCompanySize'
+    | 'waSolutions'
+    | 'waCurrentSystem'
+    | 'waMessage',
+    string
+  >
+
   const isStaticPreview = (form: HTMLFormElement) => form.hasAttribute('data-static-preview')
-  const submitLabel = (form: HTMLFormElement) =>
-    isStaticPreview(form) ? 'Kirim via WhatsApp' : 'Kirim & Jadwalkan Demo'
+  const readCopy = (form: HTMLFormElement): FormCopy => JSON.parse(form.dataset.copy ?? '{}')
 
   function openAsWhatsApp(form: HTMLFormElement, formData: FormData): void {
     const read = (name: string) => formData.get(name)?.toString().trim() ?? ''
+    const copy = readCopy(form)
     const lines = [
-      'Halo tim robustapp, saya ingin menjadwalkan demo.',
-      `Nama: ${read('fullName')}`,
-      read('jobTitle') && `Jabatan: ${read('jobTitle')}`,
-      `Perusahaan: ${read('company')}`,
+      copy.waGreeting,
+      `${copy.waName}: ${read('fullName')}`,
+      read('jobTitle') && `${copy.waJobTitle}: ${read('jobTitle')}`,
+      `${copy.waCompany}: ${read('company')}`,
       `Email: ${read('businessEmail')}`,
       `WhatsApp: ${read('phone')}`,
-      read('industry') && `Industri: ${read('industry')}`,
-      read('companySize') && `Jumlah karyawan: ${read('companySize')}`,
+      read('industry') && `${copy.waIndustry}: ${read('industry')}`,
+      read('companySize') && `${copy.waCompanySize}: ${read('companySize')}`,
       formData.getAll('solutions').length > 0 &&
-        `Solusi: ${formData.getAll('solutions').join(', ')}`,
-      read('currentSystem') && `Sistem saat ini: ${read('currentSystem')}`,
-      read('message') && `Pesan: ${read('message')}`,
+        `${copy.waSolutions}: ${formData.getAll('solutions').join(', ')}`,
+      read('currentSystem') && `${copy.waCurrentSystem}: ${read('currentSystem')}`,
+      read('message') && `${copy.waMessage}: ${read('message')}`,
     ].filter(Boolean)
 
     window.open(whatsappUrl(lines.join('\n')), '_blank', 'noopener')
@@ -280,7 +411,8 @@ const tileClass =
     const isDisabled = isSubmitting || !form.checkValidity() || !hasToken
 
     submitButton.disabled = isDisabled
-    submitButton.textContent = isSubmitting ? 'Mengirim...' : submitLabel(form)
+    const copy = readCopy(form)
+    submitButton.textContent = isSubmitting ? copy.submitting : copy.submit
     submitHint.hidden = isSubmitting || !isDisabled
   }
 
@@ -315,7 +447,7 @@ const tileClass =
 
     if (!form.checkValidity() || !verificationToken) {
       form.reportValidity()
-      toast.error('Lengkapi kolom wajib, persetujuan, dan verifikasi reCAPTCHA.')
+      toast.error(readCopy(form).incomplete)
 
       return
     }
@@ -340,7 +472,8 @@ const tileClass =
     submittingForm = null
 
     if (errorMessage) {
-      toast.error(errorMessage)
+      // The server's messages are Indonesian only, so English visitors get a generic one.
+      toast.error(readCopy(form).sendFailed || errorMessage)
       syncForm(form)
 
       return
@@ -348,7 +481,7 @@ const tileClass =
 
     form.reset()
     document.dispatchEvent(new CustomEvent(form.dataset.resetEvent ?? ''))
-    await navigate(withBase(THANK_YOU_PATH))
+    await navigate(withBase(localizePath(THANK_YOU_PATH, toLocale(form.dataset.locale))))
   }
 
   inquiryStore.subscribe(syncAllForms)

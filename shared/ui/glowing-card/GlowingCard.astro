@@ -1,0 +1,77 @@
+---
+/**
+ * A card whose border lights up in the brand red along the side nearest the pointer, adapted from
+ * the GlowingEffect reference (example/code.tsx). Pass any element as the card body.
+ */
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  as?: 'div' | 'li' | 'article'
+  class?: string
+}
+
+const { as: Tag = 'div', class: className } = Astro.props
+---
+
+<Tag class={cn('relative', className)} data-glow-card>
+  <slot />
+  <span aria-hidden="true" class="glow-ring" data-glow-ring></span>
+</Tag>
+
+<script>
+  /** Angle and visibility follow the pointer; nothing runs for touch-only devices or reduced motion. */
+  const PROXIMITY = 64
+  const INACTIVE_ZONE = 0.6
+
+  const initGlow = () => {
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const rings = [...document.querySelectorAll<HTMLElement>('[data-glow-ring]')]
+    if (!finePointer || reduced || rings.length === 0) return
+
+    let frame = 0
+    let pointer = { x: -9999, y: -9999 }
+
+    const update = () => {
+      frame = 0
+      rings.forEach((ring) => {
+        const { left, top, width, height } = ring.getBoundingClientRect()
+        const centerX = left + width / 2
+        const centerY = top + height / 2
+        const inside =
+          pointer.x > left - PROXIMITY &&
+          pointer.x < left + width + PROXIMITY &&
+          pointer.y > top - PROXIMITY &&
+          pointer.y < top + height + PROXIMITY
+        const nearCenter =
+          Math.hypot(pointer.x - centerX, pointer.y - centerY) <
+          0.5 * Math.min(width, height) * INACTIVE_ZONE
+        ring.style.setProperty('--active', inside && !nearCenter ? '1' : '0')
+        if (!inside) return
+        const angle = (180 * Math.atan2(pointer.y - centerY, pointer.x - centerX)) / Math.PI + 90
+        ring.style.setProperty('--start', String(angle))
+      })
+    }
+
+    const onMove = (event: PointerEvent) => {
+      pointer = { x: event.clientX, y: event.clientY }
+      if (frame === 0) frame = requestAnimationFrame(update)
+    }
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(update)
+    }
+
+    document.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        document.removeEventListener('pointermove', onMove)
+        window.removeEventListener('scroll', onScroll)
+      },
+      { once: true },
+    )
+  }
+
+  document.addEventListener('astro:page-load', initGlow)
+</script>

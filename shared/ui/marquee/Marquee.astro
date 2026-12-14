@@ -1,0 +1,42 @@
+---
+/**
+ * An endless row, adapted from the infinite-scroll reference (example/infinite-scroll.tsx). The slot
+ * is repeated `repeat` times; only the first copy is exposed to assistive tech. Pauses on hover and
+ * stands still under reduced motion, where the row scrolls by hand instead.
+ */
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  label: string
+  repeat?: number
+  reverse?: boolean
+  class?: string
+}
+
+const { label, repeat = 3, reverse = false, class: className } = Astro.props
+const copies = Array.from({ length: repeat }, (_, index) => index)
+const html = await Astro.slots.render('default')
+---
+
+<div
+  role="region"
+  aria-label={label}
+  class={cn(
+    'group flex [--duration:45s] [--gap:0.75rem] gap-(--gap) overflow-hidden motion-reduce:overflow-x-auto',
+    className,
+  )}
+>
+  {
+    copies.map((copy) => (
+      <div
+        aria-hidden={copy > 0 ? 'true' : undefined}
+        class={cn(
+          'animate-marquee flex shrink-0 gap-(--gap) group-hover:[animation-play-state:paused] motion-reduce:animate-none',
+          reverse && '[animation-direction:reverse]',
+          copy > 0 && 'motion-reduce:hidden',
+        )}
+        set:html={html}
+      />
+    ))
+  }
+</div>

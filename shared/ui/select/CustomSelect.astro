@@ -1,4 +1,5 @@
 ---
+import { toLocale } from '@/shared/i18n'
 import { Check, ChevronDown, ChevronUp } from '@lucide/astro'
 import { cn } from '@/shared/lib/cn'
 
@@ -21,7 +22,7 @@ const {
   name,
   defaultValue,
   options,
-  placeholder = 'Pilih salah satu...',
+  placeholder = toLocale(Astro.currentLocale) === 'en' ? 'Choose one...' : 'Pilih salah satu...',
   class: className,
 } = Astro.props
 

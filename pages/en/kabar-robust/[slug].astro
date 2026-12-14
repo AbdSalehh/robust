@@ -1,0 +1,12 @@
+---
+export const prerender = true
+
+import { ArticleService } from '@/entities/article'
+import Page from '../../kabar-robust/[slug].astro'
+
+export async function getStaticPaths() {
+  return (await ArticleService.slugs()).map((slug) => ({ params: { slug } }))
+}
+---
+
+<Page />

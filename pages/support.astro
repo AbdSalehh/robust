@@ -2,90 +2,201 @@
 export const prerender = false
 
 import AppLayout from '@/app/layouts/AppLayout.astro'
-import { DEMO_PATH, contact } from '@/shared/config/site'
+import { DEMO_PATH, businessHours, contact } from '@/shared/config/site'
+import { toLocale, type Localized } from '@/shared/i18n'
 import { PageIntro } from '@/widgets/page-intro'
 import { ProcessFlow } from '@/widgets/process-flow'
 import { PointGrid, type Point } from '@/widgets/point-grid'
 import { InfoRows } from '@/widgets/info-rows'
 import { ClosingCta } from '@/widgets/closing-cta'
 
-const whatsappMessage = 'Halo tim robustapp, saya ingin tahu tentang implementasi dan dukungan.'
+const locale = toLocale(Astro.currentLocale)
+const hours = businessHours(locale)
 
-const supportChannels = [
-  { label: 'Support Portal', value: 'Tiket, laporan kendala, dan permintaan fitur' },
-  { label: 'Telepon', value: contact.phone, href: contact.phoneHref },
-  { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
-  { label: 'Jam layanan', value: contact.businessHours },
-]
+const copy = (
+  {
+    id: {
+      title: 'Implementasi & Dukungan – robustapp',
+      description:
+        'Metodologi implementasi robustapp dari pemetaan proses sampai pendampingan pasca go-live, ditambah dukungan purna jual berbahasa Indonesia.',
+      whatsappMessage: 'Halo tim robustapp, saya ingin tahu tentang implementasi dan dukungan.',
+      introTitle: 'Go-live bukan garis akhir.',
+      introLead:
+        'Kami mendampingi dari pemetaan proses sampai bertahun-tahun setelah sistem berjalan.',
+      contactLabel: 'Hubungi Tim Kami',
+      channelsHeading: 'Jalur dukungan setelah go-live',
+      methodology: 'Metodologi implementasi',
+      afterSales: 'Dukungan purna jual',
+      closing: 'Bicarakan rencana implementasi Anda dengan tim kami.',
+    },
+    en: {
+      title: 'Implementation & Support – robustapp',
+      description:
+        'The robustapp implementation methodology, from process mapping to post go-live assistance, plus after-sales support from a local team.',
+      whatsappMessage:
+        'Hello robustapp team, I would like to know about implementation and support.',
+      introTitle: 'Go-live is not the finish line.',
+      introLead: 'We work with you from process mapping until years after the system is running.',
+      contactLabel: 'Contact Our Team',
+      channelsHeading: 'Support channels after go-live',
+      methodology: 'Implementation methodology',
+      afterSales: 'After-sales support',
+      closing: 'Talk through your implementation plan with our team.',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
 
-const implementationSteps = [
-  {
-    title: 'Pemetaan proses bisnis',
-    description:
-      'Kami mempelajari alur kerja, struktur entitas, dan jenjang persetujuan perusahaan Anda.',
-  },
-  {
-    title: 'Desain dan penyetelan',
-    description:
-      'Sistem disetel mengikuti hasil pemetaan, termasuk alur persetujuan dan format laporan.',
-  },
-  {
-    title: 'Migrasi data',
-    description:
-      'Data master dan saldo awal dipindahkan dari sistem lama, lalu diperiksa bersama tim Anda.',
-  },
-  {
-    title: 'Pelatihan pengguna',
-    description: 'Setiap pengguna dilatih sesuai peran dan tugasnya di sistem.',
-  },
-  {
-    title: 'Uji coba dan go-live',
-    description: 'Transaksi diuji dengan skenario nyata sebelum sistem dipakai penuh.',
-  },
-  {
-    title: 'Pendampingan pasca go-live',
-    description: 'Tim kami mendampingi masa awal pemakaian sampai operasional berjalan stabil.',
-  },
-]
+const keywords: Localized<string[]> = {
+  id: ['implementasi ERP', 'support ERP', 'migrasi data ERP', 'pelatihan ERP'],
+  en: ['ERP implementation', 'ERP support', 'ERP data migration', 'ERP training'],
+}
 
-const supportPoints: Point[] = [
+const supportChannels = (
   {
-    icon: 'pit-wrench',
-    body: 'Support portal untuk tiket, laporan kendala, dan permintaan fitur.',
-  },
-  {
-    icon: 'marshal-flag',
-    body: 'Sistem ikut diperbarui saat aturan PPh21, BPJS, dan perpajakan berubah.',
-  },
-  {
-    icon: 'helmet',
-    body: `Tim support berbahasa Indonesia di jam kerja: ${contact.businessHours}.`,
-  },
-  {
-    icon: 'steering',
-    body: 'Penyesuaian laporan dan fitur mengikuti perkembangan bisnis Anda.',
-  },
-]
+    id: [
+      { label: 'Support Portal', value: 'Tiket, laporan kendala, dan permintaan fitur' },
+      { label: 'Telepon', value: contact.phone, href: contact.phoneHref },
+      { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+      { label: 'Jam layanan', value: hours },
+    ],
+    en: [
+      { label: 'Support Portal', value: 'Tickets, issue reports, and feature requests' },
+      { label: 'Phone', value: contact.phone, href: contact.phoneHref },
+      { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+      { label: 'Service hours', value: hours },
+    ],
+  } satisfies Localized<{ label: string; value: string; href?: string }[]>
+)[locale]
 
-const portalRows = [
+const implementationSteps = (
   {
-    title: 'Support Portal',
-    body: 'Detail akses ke Support Portal dikirim via email setelah go-live. Di sana tim Anda bisa membuat tiket, melaporkan kendala, dan mengajukan permintaan fitur.',
-  },
-]
+    id: [
+      {
+        title: 'Pemetaan proses bisnis',
+        description:
+          'Kami mempelajari alur kerja, struktur entitas, dan jenjang persetujuan perusahaan Anda.',
+      },
+      {
+        title: 'Desain dan penyetelan',
+        description:
+          'Sistem disetel mengikuti hasil pemetaan, termasuk alur persetujuan dan format laporan.',
+      },
+      {
+        title: 'Migrasi data',
+        description:
+          'Data master dan saldo awal dipindahkan dari sistem lama, lalu diperiksa bersama tim Anda.',
+      },
+      {
+        title: 'Pelatihan pengguna',
+        description: 'Setiap pengguna dilatih sesuai peran dan tugasnya di sistem.',
+      },
+      {
+        title: 'Uji coba dan go-live',
+        description: 'Transaksi diuji dengan skenario nyata sebelum sistem dipakai penuh.',
+      },
+      {
+        title: 'Pendampingan pasca go-live',
+        description: 'Tim kami mendampingi masa awal pemakaian sampai operasional berjalan stabil.',
+      },
+    ],
+    en: [
+      {
+        title: 'Business process mapping',
+        description: "We study your company's workflows, entity structure, and approval levels.",
+      },
+      {
+        title: 'Design and configuration',
+        description:
+          'The system is configured to match the mapping, including approval flows and report formats.',
+      },
+      {
+        title: 'Data migration',
+        description:
+          'Master data and opening balances are moved from the old system, then checked with your team.',
+      },
+      {
+        title: 'User training',
+        description: 'Each user is trained for their role and tasks in the system.',
+      },
+      {
+        title: 'Testing and go-live',
+        description:
+          'Transactions are tested with real scenarios before the system goes into full use.',
+      },
+      {
+        title: 'Post go-live assistance',
+        description: 'Our team supports the early weeks of use until operations run smoothly.',
+      },
+    ],
+  } satisfies Localized<{ title: string; description: string }[]>
+)[locale]
+
+const supportPoints = (
+  {
+    id: [
+      {
+        icon: 'pit-wrench',
+        body: 'Support portal untuk tiket, laporan kendala, dan permintaan fitur.',
+      },
+      {
+        icon: 'marshal-flag',
+        body: 'Sistem ikut diperbarui saat aturan PPh21, BPJS, dan perpajakan berubah.',
+      },
+      {
+        icon: 'helmet',
+        body: `Tim support berbahasa Indonesia di jam kerja: ${hours}.`,
+      },
+      {
+        icon: 'steering',
+        body: 'Penyesuaian laporan dan fitur mengikuti perkembangan bisnis Anda.',
+      },
+    ],
+    en: [
+      {
+        icon: 'pit-wrench',
+        body: 'A support portal for tickets, issue reports, and feature requests.',
+      },
+      {
+        icon: 'marshal-flag',
+        body: 'The system is updated when PPh21, BPJS, and tax rules change.',
+      },
+      {
+        icon: 'helmet',
+        body: `An Indonesian-speaking support team during business hours: ${hours}.`,
+      },
+      {
+        icon: 'steering',
+        body: 'Reports and features are adjusted as your business grows.',
+      },
+    ],
+  } satisfies Localized<Point[]>
+)[locale]
+
+const portalRows = (
+  {
+    id: [
+      {
+        title: 'Support Portal',
+        body: 'Detail akses ke Support Portal dikirim via email setelah go-live. Di sana tim Anda bisa membuat tiket, melaporkan kendala, dan mengajukan permintaan fitur.',
+      },
+    ],
+    en: [
+      {
+        title: 'Support Portal',
+        body: 'Access details for the Support Portal are emailed after go-live. There your team can raise tickets, report issues, and submit feature requests.',
+      },
+    ],
+  } satisfies Localized<{ title: string; body: string }[]>
+)[locale]
 ---
 
-<AppLayout
-  title="Implementasi & Dukungan – robustapp"
-  description="Metodologi implementasi robustapp dari pemetaan proses sampai pendampingan pasca go-live, ditambah dukungan purna jual berbahasa Indonesia."
-  keywords={['implementasi ERP', 'support ERP', 'migrasi data ERP', 'pelatihan ERP']}
->
+<AppLayout title={copy.title} description={copy.description} keywords={keywords[locale]}>
   <PageIntro
-    title="Go-live bukan garis akhir."
-    lead="Kami mendampingi dari pemetaan proses sampai bertahun-tahun setelah sistem berjalan."
-    primaryLabel="Hubungi Tim Kami"
+    title={copy.introTitle}
+    lead={copy.introLead}
+    primaryLabel={copy.contactLabel}
     primaryHref={DEMO_PATH}
-    {whatsappMessage}
+    whatsappMessage={copy.whatsappMessage}
   >
     <section
       slot="aside"
@@ -93,7 +204,7 @@ const portalRows = [
       class="bg-stone-soft rounded-mark flex flex-col gap-5 p-6 sm:p-8"
     >
       <h2 id="support-channels-heading" class="text-ink text-base font-semibold">
-        Jalur dukungan setelah go-live
+        {copy.channelsHeading}
       </h2>
       <dl class="divide-line flex flex-col divide-y">
         {
@@ -115,13 +226,13 @@ const portalRows = [
       </dl>
     </section>
   </PageIntro>
-  <ProcessFlow title="Metodologi implementasi" steps={implementationSteps} />
-  <PointGrid title="Dukungan purna jual" points={supportPoints} />
+  <ProcessFlow title={copy.methodology} steps={implementationSteps} />
+  <PointGrid title={copy.afterSales} points={supportPoints} />
   <InfoRows rows={portalRows} />
   <ClosingCta
-    title="Bicarakan rencana implementasi Anda dengan tim kami."
-    primaryLabel="Hubungi Tim Kami"
+    title={copy.closing}
+    primaryLabel={copy.contactLabel}
     primaryHref={DEMO_PATH}
-    {whatsappMessage}
+    whatsappMessage={copy.whatsappMessage}
   />
 </AppLayout>

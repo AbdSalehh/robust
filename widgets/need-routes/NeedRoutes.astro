@@ -1,81 +1,139 @@
 ---
-/** The four ways in by need. Robust-AI sits on a night tile because it has its own visual treatment. */
-import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
-import { cn } from '@/shared/lib/cn'
+/**
+ * The four ways in by need, each with its own photo. The border lights up toward the pointer
+ * (GlowingCard). Sits after the module overview, so visitors first see what the system covers.
+ */
+import { Container, SectionTitle, Carousel, carouselItem, GlowingCard } from '@/shared/ui'
+import { toLocale, type Localized } from '@/shared/i18n'
 
-const routes = [
+interface Route {
+  title: string
+  body: string
+  href: string
+  label: string
+  image: string
+}
+
+const locale = toLocale(Astro.currentLocale)
+
+const routes = (
   {
-    title: 'Proyek',
-    body: 'Lacak setiap rupiah dari tender sampai penagihan.',
-    href: '/project-based-solution',
-    label: 'Project-Based Solution',
-  },
+    id: [
+      {
+        title: 'Proyek',
+        body: 'Lacak setiap rupiah dari tender sampai penagihan.',
+        href: '/project-based-solution',
+        label: 'Project-Based Solution',
+        image: '/images/foto/solusi-project-based.webp',
+      },
+      {
+        title: 'Produksi sesuai pesanan',
+        body: 'Dari penawaran ke pengiriman, tanpa kehilangan jejak.',
+        href: '/make-to-order',
+        label: 'Make-to-Order',
+        image: '/images/foto/solusi-make-to-order.webp',
+      },
+      {
+        title: 'Distribusi',
+        body: 'Stok bergerak cepat, piutang tetap terkendali dalam satu alur.',
+        href: '/distribusi',
+        label: 'robustapp untuk Distribusi',
+        image: '/images/foto/solusi-distribusi.webp',
+      },
+      {
+        title: 'AI untuk organisasi',
+        body: 'Tanyakan data dan dokumen perusahaan Anda sendiri.',
+        href: '/robust-ai',
+        label: 'Robust-AI',
+        image: '/images/foto/solusi-robust-ai.webp',
+      },
+    ],
+    en: [
+      {
+        title: 'Projects',
+        body: 'Track every rupiah from tender to invoicing.',
+        href: '/project-based-solution',
+        label: 'Project-Based Solution',
+        image: '/images/foto/solusi-project-based.webp',
+      },
+      {
+        title: 'Make-to-order production',
+        body: 'From quotation to delivery, without losing track.',
+        href: '/make-to-order',
+        label: 'Make-to-Order',
+        image: '/images/foto/solusi-make-to-order.webp',
+      },
+      {
+        title: 'Distribution',
+        body: 'Fast-moving stock and receivables kept under control in one flow.',
+        href: '/distribusi',
+        label: 'robustapp for Distribution',
+        image: '/images/foto/solusi-distribusi.webp',
+      },
+      {
+        title: 'AI for organisations',
+        body: "Ask questions of your company's own data and documents.",
+        href: '/robust-ai',
+        label: 'Robust-AI',
+        image: '/images/foto/solusi-robust-ai.webp',
+      },
+    ],
+  } satisfies Localized<Route[]>
+)[locale]
+
+const copy = (
   {
-    title: 'Produksi sesuai pesanan',
-    body: 'Dari penawaran ke pengiriman, tanpa kehilangan jejak.',
-    href: '/make-to-order',
-    label: 'Make-to-Order',
-  },
-  {
-    title: 'Distribusi',
-    body: 'Stok bergerak cepat, piutang tetap terkendali dalam satu alur.',
-    href: '/distribusi',
-    label: 'robustapp untuk Distribusi',
-  },
-  {
-    title: 'AI untuk organisasi',
-    body: 'Tanyakan data dan dokumen perusahaan Anda sendiri.',
-    href: '/robust-ai',
-    label: 'Robust-AI',
-    isAi: true,
-  },
-]
+    id: {
+      title: 'Apa yang sedang Anda kelola?',
+      carouselLabel: 'Solusi robustapp',
+      cta: 'Lihat solusinya',
+    },
+    en: {
+      title: 'What are you managing?',
+      carouselLabel: 'robustapp solutions',
+      cta: 'See the solution',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
 ---
 
-<section aria-labelledby="routes-heading" class="py-12 md:py-16">
+<section aria-labelledby="routes-heading" class="bg-stone-soft py-12 md:py-16">
   <Container class="flex flex-col gap-8 md:gap-10">
     <div data-reveal>
-      <SectionTitle layout="stacked" id="routes-heading" title="Apa yang sedang Anda kelola?" />
+      <SectionTitle layout="stacked" id="routes-heading" title={copy.title} />
     </div>
-    <Carousel label="Solusi robustapp" class="md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-4">
+    <Carousel label={copy.carouselLabel} class="md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-4">
       {
         routes.map((route) => (
           <li class={carouselItem}>
-            <a
-              href={route.href}
-              class={cn(
-                'group rounded-card hover:shadow-lift flex h-full flex-col gap-4 p-7 transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 lg:min-h-60',
-                route.isAi ? 'bg-night text-white' : 'bg-stone-soft hover:bg-surface',
-              )}
-            >
-              <span
-                class={cn(
-                  'text-[0.8125rem] font-semibold',
-                  route.isAi ? 'text-white/60' : 'text-ink-muted',
-                )}
-              >
-                {route.label}
-              </span>
-              <span class="mt-auto text-2xl leading-tight font-semibold tracking-[-0.02em]">
-                {route.title}
-              </span>
-              <span
-                class={cn(
-                  'text-[0.9375rem] leading-relaxed',
-                  route.isAi ? 'text-white/75' : 'text-ink-soft',
-                )}
-              >
-                {route.body}
-              </span>
-              <span
-                class={cn(
-                  'text-sm font-semibold group-hover:underline group-hover:underline-offset-4',
-                  route.isAi ? 'text-red-400' : 'text-accent',
-                )}
-              >
-                Lihat solusinya
-              </span>
-            </a>
+            <GlowingCard class="bg-surface rounded-card h-full">
+              <a href={route.href} class="group flex h-full flex-col">
+                <span class="relative block overflow-hidden rounded-t-[inherit]">
+                  <img
+                    data-blur
+                    src={route.image}
+                    alt=""
+                    width="1024"
+                    height="576"
+                    loading="lazy"
+                    class="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                  />
+                  <span
+                    aria-hidden="true"
+                    class="clip-parallelogram bg-surface absolute inset-y-0 -right-6 w-16"
+                  />
+                  <span aria-hidden="true" class="bg-primary absolute inset-x-0 bottom-0 h-1" />
+                </span>
+                <span class="flex flex-1 flex-col gap-3 p-6">
+                  <span class="text-ink-muted text-[0.8125rem] font-semibold">{route.label}</span>
+                  <h3 class="text-ink text-xl leading-tight">{route.title}</h3>
+                  <span class="text-ink-soft text-[0.9375rem] leading-relaxed">{route.body}</span>
+                  <span class="text-accent mt-auto pt-2 text-sm font-semibold group-hover:underline group-hover:underline-offset-4">
+                    {copy.cta}
+                  </span>
+                </span>
+              </a>
+            </GlowingCard>
           </li>
         ))
       }

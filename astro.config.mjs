@@ -58,10 +58,16 @@ export default defineConfig({
   },
   adapter: node({ mode: 'standalone' }),
   redirects: isGithubPages ? {} : legacyRedirects,
+  i18n: {
+    defaultLocale: 'id',
+    locales: ['id', 'en'],
+    routing: { prefixDefaultLocale: false },
+  },
   integrations: [
     ...(isGithubPages ? [prerenderForGithubPages] : []),
     sitemap({
       filter: (page) => !page.includes('/compro/') && !page.includes('/api/'),
+      i18n: { defaultLocale: 'id', locales: { id: 'id-ID', en: 'en-US' } },
     }),
   ],
   vite: {

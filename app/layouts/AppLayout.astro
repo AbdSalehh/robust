@@ -4,6 +4,7 @@ import { Header } from '@/widgets/header'
 import { Footer } from '@/widgets/footer'
 import { LeadCaptureModal } from '@/widgets/lead-capture-dialog'
 import { ExternalLinkDialog, PageScrollbar, SmoothScroll } from '@/shared/ui'
+import { toLocale } from '@/shared/i18n'
 
 interface Props {
   title?: string
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const props = Astro.props
+const skipLabel = toLocale(Astro.currentLocale) === 'en' ? 'Skip to content' : 'Langsung ke konten'
 ---
 
 <BaseLayout {...props}>
@@ -27,7 +29,7 @@ const props = Astro.props
     data-scroll-to="content"
     class="bg-night sr-only z-60 px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
   >
-    Langsung ke konten
+    {skipLabel}
   </a>
   <div class="bg-surface flex min-h-screen flex-col">
     <Header />

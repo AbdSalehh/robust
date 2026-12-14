@@ -1,0 +1,12 @@
+---
+export const prerender = true
+
+import { businessModules } from '@/entities/business-module'
+import Page from '../../modul/[slug].astro'
+
+export function getStaticPaths() {
+  return businessModules.map((module) => ({ params: { slug: module.slug } }))
+}
+---
+
+<Page />

@@ -9,15 +9,52 @@ import {
   primaryNavLinks,
   socialLinks,
   solutionLinks,
+  businessHours,
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_MESSAGE_EN,
   whatsappUrl,
 } from '@/shared/config/site'
+import { toLocale, type Localized } from '@/shared/i18n'
 
-const columns = [
-  { title: 'Solusi', links: solutionLinks },
-  { title: 'Modul', links: moduleLinks },
+const locale = toLocale(Astro.currentLocale)
+const copy = (
   {
-    title: 'Perusahaan',
-    links: [...primaryNavLinks, { label: 'Jadwalkan Demo', href: DEMO_PATH }, ...legalLinks],
+    id: {
+      modules: 'Modul',
+      solutions: 'Solusi',
+      company: 'Perusahaan',
+      demo: 'Jadwalkan Demo',
+      builtBy: 'robustapp dikembangkan oleh',
+      partOf: 'bagian dari',
+      social: 'Media sosial',
+      contact: 'Kontak',
+      phone: 'Telepon',
+      madeIn: 'Bangga Buatan Indonesia',
+    },
+    en: {
+      modules: 'Modules',
+      solutions: 'Solutions',
+      company: 'Company',
+      demo: 'Book a Demo',
+      builtBy: 'robustapp is built by',
+      partOf: 'part of',
+      social: 'Social media',
+      contact: 'Contact',
+      phone: 'Phone',
+      madeIn: 'Proudly Made in Indonesia',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+const columns = [
+  { title: copy.modules, links: moduleLinks[locale] },
+  { title: copy.solutions, links: solutionLinks[locale] },
+  {
+    title: copy.company,
+    links: [
+      ...primaryNavLinks[locale],
+      { label: copy.demo, href: DEMO_PATH },
+      ...legalLinks[locale],
+    ],
   },
 ]
 const currentYear = new Date().getFullYear()
@@ -31,17 +68,19 @@ const linkClass = 'text-ink-soft hover:text-ink hover:underline'
     <div class="flex flex-col gap-5">
       <Logo />
       <p class="text-ink-soft max-w-sm text-sm leading-relaxed">
-        robustapp dikembangkan oleh {company.legalName}, bagian dari <GroupLink class="text-ink" />.
+        {copy.builtBy}
+        {company.legalName}, {copy.partOf}
+        <GroupLink class="text-ink" />.
       </p>
       <img
         src="/images/hrk/bangga-buatan-indonesia.webp"
-        alt="Bangga Buatan Indonesia"
+        alt={copy.madeIn}
         width="200"
         height="204"
         loading="lazy"
         class="size-16 dark:bg-white dark:p-1"
       />
-      <ul class="flex gap-2" aria-label="Media sosial">
+      <ul class="flex gap-2" aria-label={copy.social}>
         {
           socialLinks.map((socialLink) => (
             <li>
@@ -50,7 +89,7 @@ const linkClass = 'text-ink-soft hover:text-ink hover:underline'
                 target="_blank"
                 rel="noopener noreferrer"
                 data-external-link
-                aria-label={socialLink.label}
+                aria-label={socialLink.label[locale]}
                 class="text-ink-soft hover:text-ink bg-surface hover:shadow-soft flex size-11 items-center justify-center rounded-full transition-[color,box-shadow]"
               >
                 <SocialIcon platform={socialLink.platform} />
@@ -82,7 +121,7 @@ const linkClass = 'text-ink-soft hover:text-ink hover:underline'
       <address
         class="text-ink-soft col-span-2 flex flex-col gap-2.5 text-sm leading-relaxed not-italic sm:col-span-1"
       >
-        <p class="text-ink font-semibold">Kontak</p>
+        <p class="text-ink font-semibold">{copy.contact}</p>
         <a
           href={contact.mapsUrl}
           target="_blank"
@@ -92,14 +131,21 @@ const linkClass = 'text-ink-soft hover:text-ink hover:underline'
         >
           {contact.addressLines.map((line) => <span class="block">{line}</span>)}
         </a>
-        <a href={contact.phoneHref} class="hover:text-ink">Telepon {contact.phone}</a>
-        <a href={whatsappUrl()} target="_blank" rel="noopener" class="hover:text-ink">
+        <a href={contact.phoneHref} class="hover:text-ink">{copy.phone} {contact.phone}</a>
+        <a
+          href={whatsappUrl(
+            locale === 'en' ? DEFAULT_WHATSAPP_MESSAGE_EN : DEFAULT_WHATSAPP_MESSAGE,
+          )}
+          target="_blank"
+          rel="noopener"
+          class="hover:text-ink"
+        >
           WhatsApp {contact.whatsappDisplay}
         </a>
         <a href={`mailto:${contact.email}`} class="text-ink font-semibold hover:underline"
           >{contact.email}</a
         >
-        <span>{contact.businessHours}</span>
+        <span>{businessHours(locale)}</span>
       </address>
     </div>
   </div>

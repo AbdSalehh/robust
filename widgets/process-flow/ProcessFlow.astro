@@ -1,7 +1,8 @@
 ---
 /**
  * The business process diagram. Steps with descriptions become numbered cards in one row from
- * 1024px, each on a stretch of track that ends at the chequered flag; steps without descriptions become a chain of equal-width numbered steps across the row.
+ * 1024px, each on a stretch of track that ends at the chequered flag; hovering a step lays a red
+ * parallelogram behind it like a car taking the line; steps without descriptions become a chain of equal-width numbered steps across the row.
  */
 import { Container, SectionTitle, Carousel, carouselItem, RaceIcon } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
@@ -46,25 +47,38 @@ const columnClass: Record<number, string> = {
           )}
         >
           {steps.map((step, index) => (
-            <li class={cn(carouselItem, 'flex flex-col gap-4')}>
+            <li class={cn(carouselItem, 'group/step relative isolate flex flex-col gap-4 py-5')}>
+              <span
+                aria-hidden="true"
+                class="clip-parallelogram bg-primary absolute inset-y-0 -right-6 -left-6 -z-10 opacity-0 transition-opacity duration-200 group-hover/step:opacity-100 motion-reduce:transition-none"
+              />
               <span
                 aria-hidden="true"
                 class={cn(
-                  'block h-3 rounded-full',
+                  'block h-3 rounded-full transition-colors duration-200',
                   index === lastIndex
-                    ? 'checkered text-ink ring-ink ring-1 ring-inset'
-                    : 'race-road',
+                    ? 'checkered text-ink ring-ink ring-1 ring-inset group-hover/step:text-white group-hover/step:ring-white'
+                    : 'race-road group-hover/step:bg-ink',
                 )}
               />
               <span class="flex items-center justify-between gap-3">
-                <span class="text-accent text-sm font-semibold tabular-nums">
+                <span class="text-accent text-sm font-semibold tabular-nums transition-colors group-hover/step:text-white">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                {index === lastIndex && <RaceIcon name="checkered-flag" class="text-ink size-5" />}
+                {index === lastIndex && (
+                  <RaceIcon
+                    name="checkered-flag"
+                    class="text-ink size-5 transition-colors group-hover/step:text-white"
+                  />
+                )}
               </span>
               <div class="flex flex-col gap-2">
-                <h3 class="text-ink text-lg leading-snug font-semibold">{step.title}</h3>
-                <p class="text-ink-soft text-[0.9375rem] leading-relaxed">{step.description}</p>
+                <h3 class="text-ink text-lg leading-snug transition-colors group-hover/step:text-white">
+                  {step.title}
+                </h3>
+                <p class="text-ink-soft text-[0.9375rem] leading-relaxed transition-colors group-hover/step:text-white/90">
+                  {step.description}
+                </p>
               </div>
             </li>
           ))}

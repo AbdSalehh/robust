@@ -9,7 +9,8 @@ import {
   Wallet,
   Wrench,
 } from '@lucide/astro'
-import { Button, Logo, ScrollArea, ThemeToggle, WhatsAppButton } from '@/shared/ui'
+import { Button, LocaleSwitch, Logo, ScrollArea, ThemeToggle, WhatsAppButton } from '@/shared/ui'
+import { stripLocale, toLocale, type Localized } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
 import { stripBase } from '@/shared/lib/base-path'
 import {
@@ -21,17 +22,57 @@ import {
   solutionLinks,
 } from '@/shared/config/site'
 
-const currentPath = stripBase(Astro.url.pathname)
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      product: 'Produk',
+      solutions: 'Solusi',
+      modules: 'Modul',
+      company: 'Perusahaan',
+      mainNav: 'Navigasi utama',
+      mobileNav: 'Navigasi seluler',
+      menu: 'Menu',
+      close: 'Tutup',
+      demo: 'Jadwalkan Demo',
+      cardBody:
+        'Satu catatan terintegrasi untuk keuangan, rantai pasok, SDM, proyek, dan produksi.',
+      cardLink: 'Mengapa robustapp',
+      cardAlt:
+        'robustapp di laptop dan ponsel: menu favorit, modul, faktur pemasok, dan data karyawan',
+    },
+    en: {
+      product: 'Product',
+      solutions: 'Solutions',
+      modules: 'Modules',
+      company: 'Company',
+      mainNav: 'Main navigation',
+      mobileNav: 'Mobile navigation',
+      menu: 'Menu',
+      close: 'Close',
+      demo: 'Book a Demo',
+      cardBody: 'One integrated record for finance, supply chain, HR, projects, and production.',
+      cardLink: 'Why robustapp',
+      cardAlt:
+        'robustapp on a laptop and phone: favourites menu, modules, supplier invoices, and employee data',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+const currentPath = stripLocale(stripBase(Astro.url.pathname))
 const isActive = (href: string) => href !== '/' && currentPath.startsWith(href)
-const productLinks = [...solutionLinks, ...moduleLinks]
+const solutions = solutionLinks[locale]
+const modules = moduleLinks[locale]
+const companyMenu = companyLinks[locale]
+const primaryLinks = primaryNavLinks[locale]
+const productLinks = [...solutions, ...modules]
 const productMenus = [
-  { label: 'Solusi', links: solutionLinks },
-  { label: 'Modul', links: moduleLinks },
+  { label: copy.solutions, links: solutions },
+  { label: copy.modules, links: modules },
 ]
 const isProductActive = productLinks.some((link) => isActive(link.href))
-const companyHrefs = new Set(companyLinks.map((link) => link.href))
-const desktopLinks = primaryNavLinks.filter((link) => !companyHrefs.has(link.href))
-const isCompanyActive = companyLinks.some((link) => isActive(link.href))
+const companyHrefs = new Set(companyMenu.map((link) => link.href))
+const desktopLinks = primaryLinks.filter((link) => !companyHrefs.has(link.href))
+const isCompanyActive = companyMenu.some((link) => isActive(link.href))
 
 const iconByHref: Record<string, typeof Wallet> = {
   '/project-based-solution': ClipboardList,
@@ -57,7 +98,7 @@ const mobileRowClass =
   >
     <Logo />
 
-    <nav aria-label="Navigasi utama" class="hidden lg:block">
+    <nav aria-label={copy.mainNav} class="hidden lg:block">
       <ul class="flex items-center">
         <li class="group relative" data-nav-menu>
           <button
@@ -68,7 +109,7 @@ const mobileRowClass =
             aria-current={isProductActive ? 'page' : undefined}
             class={cn(linkClass, 'gap-1.5')}
           >
-            Produk
+            {copy.product}
             <svg
               viewBox="0 0 12 12"
               class="size-3 transition-transform group-data-[state=open]:rotate-180"
@@ -94,7 +135,7 @@ const mobileRowClass =
                 <span class="block p-4 pb-0">
                   <img
                     src="/images/hrk/robustapp-smart-views.webp"
-                    alt="robustapp di laptop dan ponsel: menu favorit, modul, faktur pemasok, dan data karyawan"
+                    alt={copy.cardAlt}
                     width="560"
                     height="350"
                     loading="lazy"
@@ -104,13 +145,12 @@ const mobileRowClass =
                 <span class="flex flex-1 flex-col gap-2 p-5">
                   <span class="text-ink text-base font-semibold">{brand.name}</span>
                   <span class="text-ink-soft text-[0.8125rem] leading-relaxed">
-                    Satu catatan terintegrasi untuk keuangan, rantai pasok, SDM, proyek, dan
-                    produksi.
+                    {copy.cardBody}
                   </span>
                   <span
                     class="text-accent mt-auto pt-2 text-[0.8125rem] font-semibold group-hover/card:underline group-hover/card:underline-offset-4"
                   >
-                    Mengapa robustapp
+                    {copy.cardLink}
                   </span>
                 </span>
               </a>
@@ -180,7 +220,7 @@ const mobileRowClass =
             aria-current={isCompanyActive ? 'page' : undefined}
             class={cn(linkClass, 'gap-1.5')}
           >
-            Perusahaan
+            {copy.company}
             <svg
               viewBox="0 0 12 12"
               class="size-3 transition-transform group-data-[state=open]:rotate-180"
@@ -199,7 +239,7 @@ const mobileRowClass =
           >
             <ul class="flex flex-col">
               {
-                companyLinks.map((link) => (
+                companyMenu.map((link) => (
                   <li>
                     <a
                       href={link.href}
@@ -221,17 +261,20 @@ const mobileRowClass =
     </nav>
 
     <div class="flex items-center gap-2">
+      <LocaleSwitch class="hidden sm:inline-flex" />
       <ThemeToggle />
       <WhatsAppButton variant="icon" class="hidden sm:inline-flex lg:hidden" />
-      <Button href={DEMO_PATH} class="hidden sm:inline-flex">Jadwalkan Demo</Button>
+      <Button href={DEMO_PATH} class="hidden sm:inline-flex">{copy.demo}</Button>
       <button
         type="button"
         data-mobile-menu-trigger
+        data-label-open={copy.menu}
+        data-label-close={copy.close}
         aria-expanded="false"
         aria-controls="mobile-nav-panel"
         class="border-ink/25 text-ink hover:border-ink flex min-h-11 items-center gap-2 border px-3 text-sm font-semibold lg:hidden"
       >
-        <span data-mobile-menu-label>Menu</span>
+        <span data-mobile-menu-label>{copy.menu}</span>
         <svg
           viewBox="0 0 16 16"
           class="size-4"
@@ -250,7 +293,7 @@ const mobileRowClass =
   <nav
     id="mobile-nav-panel"
     data-mobile-nav-panel
-    aria-label="Navigasi seluler"
+    aria-label={copy.mobileNav}
     hidden
     class="border-line bg-surface border-t lg:hidden"
   >
@@ -273,7 +316,7 @@ const mobileRowClass =
       }
       <ul class="divide-line border-line divide-y border-b">
         {
-          primaryNavLinks.map((navLink) => (
+          primaryLinks.map((navLink) => (
             <li>
               <a href={navLink.href} class={mobileRowClass}>
                 {navLink.label}
@@ -283,8 +326,9 @@ const mobileRowClass =
         }
       </ul>
       <div class="flex flex-col gap-3 p-5">
-        <Button href={DEMO_PATH} size="lg" class="w-full">Jadwalkan Demo</Button>
+        <Button href={DEMO_PATH} size="lg" class="w-full">{copy.demo}</Button>
         <WhatsAppButton size="lg" class="w-full" />
+        <LocaleSwitch showLabel class="sm:hidden" />
       </div>
     </ScrollArea>
   </nav>
@@ -390,7 +434,8 @@ const mobileRowClass =
       trigger.setAttribute('aria-expanded', String(isOpen))
       panel.hidden = !isOpen
 
-      if (label) label.textContent = isOpen ? 'Tutup' : 'Menu'
+      if (label)
+        label.textContent = (isOpen ? trigger.dataset.labelClose : trigger.dataset.labelOpen) ?? ''
 
       openIcon?.classList.toggle('hidden', isOpen)
       closeIcon?.classList.toggle('hidden', !isOpen)

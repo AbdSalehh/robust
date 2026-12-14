@@ -5,9 +5,12 @@ import { Analytics, GtmNoscript } from '@/widgets/analytics'
 import { CustomToaster, ScrollToTop, TopLoadingBar } from '@/shared/ui'
 import { formatKeywords, DEFAULT_KNOWS_ABOUT } from '@/shared/lib/seo'
 import { withBase } from '@/shared/lib/base-path'
+import { LOCALE_META, LOCALES, localizePath, stripLocale, toLocale } from '@/shared/i18n'
 import {
   brand,
+  brandCopy,
   company,
+  companyDescription,
   contact,
   externalLinks,
   IS_STATIC_PREVIEW,
@@ -31,11 +34,15 @@ interface Props {
   jsonLd?: Record<string, unknown>[]
 }
 
+const locale = toLocale(Astro.currentLocale)
+const localBrand = brandCopy[locale]
 const {
-  title = `${brand.name} | ${brand.tagline}`,
-  description = brand.description,
+  title = `${brand.name} | ${localBrand.tagline}`,
+  description = localBrand.description,
   image = '/images/hrk/og-image.jpg',
-  imageAlt = `${brand.name}, ${brand.tagline.toLowerCase()} dari ${company.legalName}`,
+  imageAlt = locale === 'en'
+    ? `${brand.name}, an ${localBrand.tagline.toLowerCase()} by ${company.legalName}`
+    : `${brand.name}, ${localBrand.tagline.toLowerCase()} dari ${company.legalName}`,
   canonicalPath = Astro.url.pathname,
   keywords,
   noindex = false,
@@ -47,7 +54,12 @@ const {
 const siteUrl =
   import.meta.env.PUBLIC_SITE_URL || Astro.site?.toString() || 'https://robustapp.co.id'
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION || ''
-const canonical = new URL(canonicalPath, siteUrl).toString()
+const canonical = new URL(localizePath(canonicalPath, locale), siteUrl).toString()
+/** Every page exists in both languages under the same path, so each lists the other as an alternate. */
+const alternates = LOCALES.map((alternate) => ({
+  lang: LOCALE_META[alternate].lang,
+  href: new URL(localizePath(stripLocale(canonicalPath), alternate), siteUrl).toString(),
+}))
 const imageUrl = new URL(image, siteUrl).toString()
 const isDefaultImage = image === '/images/hrk/og-image.jpg'
 const shareImageSize = isDefaultImage ? { width: 1200, height: 630 } : imageSize
@@ -68,7 +80,7 @@ const organizationJsonLd = {
   alternateName: [company.brandName, company.abbreviation],
   url: siteUrl,
   logo: new URL('/icon/android/launchericon-512x512.png', siteUrl).toString(),
-  description: company.description,
+  description: companyDescription[locale],
   parentOrganization: {
     '@type': 'Organization',
     name: company.parentGroup,
@@ -86,7 +98,7 @@ const organizationJsonLd = {
     telephone: contact.phone,
     email: contact.email,
     contactType: 'sales',
-    availableLanguage: ['id'],
+    availableLanguage: ['id', 'en'],
   },
   sameAs: socialLinks.map((socialLink) => socialLink.href),
   knowsAbout: DEFAULT_KNOWS_ABOUT,
@@ -97,12 +109,12 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: brand.name,
   url: siteUrl,
-  inLanguage: 'id',
+  inLanguage: LOCALE_META[locale].lang,
 }
 ---
 
 <!doctype html>
-<html lang="id" transition:animate="none">
+<html lang={LOCALE_META[locale].lang} transition:animate="none">
   <head>
     <script is:inline>
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -126,6 +138,12 @@ const websiteJsonLd = {
     <meta name="description" content={description} />
     <meta name="keywords" content={formattedKeywords} />
     <link rel="canonical" href={canonical} />
+    {
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.lang} href={alternate.href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={alternates[0]?.href} />
     <meta
       name="robots"
       content={noindex || IS_STATIC_PREVIEW
@@ -149,7 +167,12 @@ const websiteJsonLd = {
 
     <meta property="og:site_name" content={brand.name} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
-    <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale" content={LOCALE_META[locale].og} />
+    {
+      LOCALES.filter((other) => other !== locale).map((other) => (
+        <meta property="og:locale:alternate" content={LOCALE_META[other].og} />
+      ))
+    }
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

@@ -4,30 +4,34 @@ export const prerender = true
 
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { businessModules, findBusinessModule } from '@/entities/business-module'
+import { toLocale } from '@/shared/i18n'
 import { PageIntro } from '@/widgets/page-intro'
-import { FlowPanel } from '@/widgets/flow-panel'
-import { PointGrid, type PointGridVariant } from '@/widgets/point-grid'
-import { InfoRows } from '@/widgets/info-rows'
+import { ModuleFlowMap } from '@/widgets/module-flow-map'
+import { CapabilityGallery } from '@/widgets/capability-gallery'
+import { ReportSpotlight } from '@/widgets/report-spotlight'
 import { TestimonialList } from '@/widgets/testimonial-list'
 import { ClosingCta } from '@/widgets/closing-cta'
+import { ProductStage } from '@/widgets/product-stage'
+
+/** Also rendered by the /en wrapper, which passes no props. */
+type Props = Record<string, never>
 
 export function getStaticPaths() {
   return businessModules.map((module) => ({ params: { slug: module.slug } }))
 }
 
-const businessModule = findBusinessModule(Astro.params.slug)
+const locale = toLocale(Astro.currentLocale)
+const businessModule = findBusinessModule(Astro.params.slug, locale)
 
 if (!businessModule) {
   throw new Error(`Unknown module: ${Astro.params.slug}`)
 }
 
-const processSteps = businessModule.processSteps.map((step) => ({ title: step }))
-const featuresVariant: Record<string, PointGridVariant> = {
-  'keuangan-akuntansi': 'cards',
-  'rantai-pasok': 'columns',
-  sdm: 'list',
-  manufaktur: 'columns',
-}
+const photo = (name: string) => `/images/foto/modul-${businessModule.slug}-${name}.webp`
+const capabilities = businessModule.features.map((text, index) => ({
+  text,
+  image: photo(`kemampuan-${index + 1}`),
+}))
 ---
 
 <AppLayout
@@ -42,14 +46,39 @@ const featuresVariant: Record<string, PointGridVariant> = {
     primaryHref={businessModule.heroCta?.href}
     whatsappMessage={businessModule.whatsappMessage}
   >
-    <FlowPanel slot="aside" title={businessModule.processTitle} steps={processSteps} />
+    <ProductStage
+      slot="aside"
+      alt={locale === 'en'
+        ? 'robustapp in a browser and on a phone'
+        : 'robustapp di browser dan ponsel'}
+      priority
+    />
   </PageIntro>
-  <PointGrid
-    title={businessModule.featuresTitle}
-    points={businessModule.features}
-    variant={featuresVariant[businessModule.slug]}
+  <ModuleFlowMap
+    title={businessModule.processTitle}
+    lead={businessModule.processLead}
+    hub={businessModule.processHub}
+    hubImage={photo('pusat')}
+    steps={businessModule.processSteps}
   />
-  {businessModule.infoRows.length > 0 && <InfoRows rows={businessModule.infoRows} />}
+  <CapabilityGallery
+    title={businessModule.featuresTitle}
+    lead={businessModule.featuresLead}
+    items={capabilities}
+    banner={businessModule.banner}
+  />
+  {
+    businessModule.report && (
+      <ReportSpotlight
+        title={businessModule.report.title}
+        body={businessModule.report.body}
+        screenshot={photo('laporan')}
+        screenshotAlt={
+          locale === 'en' ? 'A sample report in robustapp' : 'Contoh laporan di robustapp'
+        }
+      />
+    )
+  }
   {businessModule.testimonialTitle && <TestimonialList title={businessModule.testimonialTitle} />}
   <ClosingCta
     title={businessModule.closingTitle}

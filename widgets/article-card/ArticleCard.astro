@@ -1,7 +1,13 @@
 ---
 /** One article teaser. `feature` puts the cover beside the text for the newest article on the list. */
 import { cn } from '@/shared/lib/cn'
-import { articlePath, formatArticleDate, type ArticleSummary } from '@/entities/article'
+import {
+  ARTICLE_TOPIC_LABELS,
+  articlePath,
+  formatArticleDate,
+  type ArticleSummary,
+} from '@/entities/article'
+import { toLocale } from '@/shared/i18n'
 
 interface Props {
   article: ArticleSummary
@@ -13,6 +19,7 @@ interface Props {
 const { article, variant = 'default', headingLevel = 'h3', class: className } = Astro.props
 const Heading = headingLevel
 const isFeature = variant === 'feature'
+const locale = toLocale(Astro.currentLocale)
 ---
 
 <article
@@ -36,10 +43,10 @@ const isFeature = variant === 'feature'
   </div>
   <div class="flex flex-col gap-3">
     <p class="text-ink-muted text-[0.8125rem] font-medium">
-      <span class="text-accent font-semibold">{article.topic}</span>
+      <span class="text-accent font-semibold">{ARTICLE_TOPIC_LABELS[locale][article.topic]}</span>
       <span aria-hidden="true" class="px-1">·</span>
       <time datetime={article.publishedAt.toISOString()}
-        >{formatArticleDate(article.publishedAt)}</time
+        >{formatArticleDate(article.publishedAt, locale)}</time
       >
     </p>
     <Heading
@@ -52,7 +59,7 @@ const isFeature = variant === 'feature'
     >
       <a
         href={articlePath(article.slug)}
-        class="group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 after:absolute line-clamp-2 after:inset-0"
+        class="line-clamp-2 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 after:absolute after:inset-0"
       >
         {article.title}
       </a>
@@ -66,7 +73,8 @@ const isFeature = variant === 'feature'
       {article.description}
     </p>
     <p class="text-ink-muted text-[0.8125rem]">
-      {article.readingMinutes} menit baca
+      {article.readingMinutes}
+      {locale === 'en' ? 'min read' : 'menit baca'}
     </p>
   </div>
 </article>

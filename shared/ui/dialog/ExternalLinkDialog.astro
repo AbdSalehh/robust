@@ -1,6 +1,28 @@
 ---
 import Dialog from './Dialog.astro'
 import DialogClose from './DialogClose.astro'
+import { toLocale, type Localized } from '@/shared/i18n'
+
+const copy = (
+  {
+    id: {
+      title: 'Tinggalkan situs ini?',
+      before: 'Anda akan membuka',
+      after: 'di tab baru.',
+      background: 'Buka di latar belakang',
+      now: 'Buka sekarang',
+      newTab: 'Buka di tab baru',
+    },
+    en: {
+      title: 'Leave this site?',
+      before: 'You are about to open',
+      after: 'in a new tab.',
+      background: 'Open in background',
+      now: 'Open now',
+      newTab: 'Open in new tab',
+    },
+  } satisfies Localized<Record<string, string>>
+)[toLocale(Astro.currentLocale)]
 ---
 
 <Dialog
@@ -13,9 +35,11 @@ import DialogClose from './DialogClose.astro'
   <DialogClose />
 
   <div class="flex flex-col gap-2 pr-10">
-    <h2 id="external-link-title" class="text-ink text-lg font-semibold">Tinggalkan situs ini?</h2>
+    <h2 id="external-link-title" class="text-ink text-lg font-semibold">{copy.title}</h2>
     <p id="external-link-description" class="text-ink-soft text-sm leading-relaxed">
-      Anda akan membuka <span class="text-ink font-semibold" data-external-link-host></span> di tab baru.
+      {copy.before}
+      <span class="text-ink font-semibold" data-external-link-host></span>
+      {copy.after}
     </p>
   </div>
 
@@ -25,14 +49,16 @@ import DialogClose from './DialogClose.astro'
       data-external-link-background
       class="border-ink text-ink hover:bg-stone min-h-11 border px-4 text-sm font-semibold transition-colors"
     >
-      Buka di latar belakang
+      {copy.background}
     </button>
     <button
       type="button"
       data-external-link-now
+      data-label-now={copy.now}
+      data-label-new-tab={copy.newTab}
       class="bg-ink text-surface hover:bg-ink-soft min-h-11 px-5 text-sm font-semibold transition-colors"
     >
-      Buka sekarang
+      {copy.now}
     </button>
   </div>
 </Dialog>
@@ -112,7 +138,10 @@ import DialogClose from './DialogClose.astro'
 
     if (backgroundButton) backgroundButton.hidden = !canOpenInBackground
     if (openNowButton)
-      openNowButton.textContent = canOpenInBackground ? 'Buka sekarang' : 'Buka di tab baru'
+      openNowButton.textContent =
+        (canOpenInBackground
+          ? openNowButton.dataset.labelNow
+          : openNowButton.dataset.labelNewTab) ?? ''
 
     openDialog(dialog)
   }

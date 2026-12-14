@@ -4,176 +4,399 @@ export const prerender = false
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { Container } from '@/shared/ui'
 import { company, contact } from '@/shared/config/site'
+import { toLocale, type Localized } from '@/shared/i18n'
+
+interface ListItem {
+  term?: string
+  text: string
+}
+
+type Block = { paragraph: string } | { list: ListItem[] } | { address: true }
+
+interface PolicySection {
+  heading: string
+  blocks: Block[]
+}
 
 const linkClass = 'text-ink font-semibold underline underline-offset-4'
 const listClass = 'flex list-disc flex-col gap-2 pl-5 marker:text-ink-muted'
+const address = contact.addressLines.join(', ')
+
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      title: 'Kebijakan Privasi – robustapp',
+      description: `Cara ${company.legalName} mengumpulkan, menggunakan, dan melindungi data pribadi pengunjung situs robustapp, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.`,
+      heading: 'Kebijakan Privasi',
+      updated: 'Terakhir diperbarui: 7 Desember 2026',
+      prevails: '',
+    },
+    en: {
+      title: 'Privacy Policy – robustapp',
+      description: `How ${company.legalName} collects, uses, and protects the personal data of robustapp site visitors, in accordance with Law No. 27 of 2022 on Personal Data Protection.`,
+      heading: 'Privacy Policy',
+      updated: 'Last updated: 7 December 2026',
+      prevails:
+        'This is a translation of the Indonesian Kebijakan Privasi. If the two versions differ, the Indonesian version prevails.',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+
+const keywords: Localized<string[]> = {
+  id: ['kebijakan privasi robustapp', 'pelindungan data pribadi', 'UU PDP', 'cookie robustapp'],
+  en: ['robustapp privacy policy', 'personal data protection', 'UU PDP', 'robustapp cookies'],
+}
+
+const policy: Localized<PolicySection[]> = {
+  id: [
+    {
+      heading: '1. Pendahuluan dan pengendali data',
+      blocks: [
+        {
+          paragraph: `Kebijakan ini menjelaskan bagaimana ${company.legalName} ("HRK", "kami") mengumpulkan, menggunakan, menyimpan, dan melindungi data pribadi Anda saat mengunjungi situs robustapp, mengisi formulir di dalamnya, atau menghubungi kami melalui WhatsApp dari situs ini.`,
+        },
+        {
+          paragraph: `HRK bertindak sebagai pengendali data pribadi sebagaimana dimaksud dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Alamat kami: ${address}.`,
+        },
+      ],
+    },
+    {
+      heading: '2. Data pribadi yang kami kumpulkan',
+      blocks: [
+        {
+          paragraph:
+            'Kami hanya mengumpulkan data yang Anda berikan atau yang tercatat saat Anda memakai situs ini:',
+        },
+        {
+          list: [
+            {
+              term: 'Formulir permintaan demo:',
+              text: 'nama, jabatan, perusahaan, email kantor, nomor WhatsApp, industri, jumlah karyawan, solusi yang diminati, sistem yang digunakan saat ini, pesan, dan persetujuan Anda atas kebijakan ini.',
+            },
+            {
+              term: 'Formulir unduh brosur:',
+              text: 'nama, email, perusahaan, dan jabatan.',
+            },
+            {
+              term: 'Percakapan WhatsApp:',
+              text: 'nomor telepon, nama profil, dan isi pesan saat Anda memulai percakapan dengan kami dari tombol WhatsApp di situs ini.',
+            },
+            {
+              term: 'Data teknis:',
+              text: 'alamat IP, jenis peramban dan perangkat, halaman yang dikunjungi, serta informasi yang dikumpulkan melalui cookie (lihat bagian 8).',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      heading: '3. Tujuan pemrosesan data',
+      blocks: [
+        { paragraph: 'Kami memproses data pribadi Anda untuk:' },
+        {
+          list: [
+            {
+              text: 'menjadwalkan demo, menjawab pertanyaan, dan menindaklanjuti permintaan Anda;',
+            },
+            { text: 'mengirimkan brosur atau materi produk yang Anda minta;' },
+            {
+              text: 'memahami kebutuhan bisnis Anda agar kami dapat menyiapkan solusi yang sesuai;',
+            },
+            {
+              text: 'mengukur penggunaan situs dan memperbaiki isi serta tampilannya berdasarkan data agregat;',
+            },
+            {
+              text: 'melindungi situs dari spam, penyalahgunaan, dan lalu lintas otomatis, termasuk membatasi jumlah permintaan dari alamat IP yang sama.',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      heading: '4. Dasar pemrosesan dan persetujuan',
+      blocks: [
+        {
+          paragraph:
+            'Data dari formulir kami proses berdasarkan persetujuan yang Anda berikan saat mengirim formulir, serta untuk menindaklanjuti permintaan yang Anda ajukan sebelum adanya hubungan kerja sama. Data teknis untuk keamanan situs kami proses berdasarkan kepentingan yang sah untuk menjaga layanan tetap aman. Anda dapat menarik persetujuan kapan saja sebagaimana dijelaskan di bagian 7.',
+        },
+      ],
+    },
+    {
+      heading: '5. Pembagian data kepada pihak ketiga',
+      blocks: [
+        {
+          paragraph:
+            'Kami tidak menjual data pribadi Anda. Data dapat diproses oleh penyedia layanan yang mendukung operasional situs ini, yaitu:',
+        },
+        {
+          list: [
+            { text: 'Google, untuk Google Analytics, Google Tag Manager, dan Google reCAPTCHA;' },
+            { text: 'WhatsApp (Meta), untuk percakapan yang Anda mulai melalui WhatsApp.' },
+          ],
+        },
+        {
+          paragraph:
+            'Penyedia tersebut dapat memproses data di luar wilayah Indonesia sesuai kebijakan privasi masing-masing. Di luar itu, kami hanya mengungkapkan data pribadi apabila diwajibkan oleh peraturan perundang-undangan atau permintaan sah dari otoritas yang berwenang.',
+        },
+      ],
+    },
+    {
+      heading: '6. Penyimpanan dan keamanan data',
+      blocks: [
+        {
+          paragraph:
+            'Kami menyimpan data pribadi selama diperlukan untuk tujuan yang dijelaskan dalam kebijakan ini atau selama diwajibkan oleh peraturan yang berlaku, lalu menghapus atau menganonimkannya. Kami menerapkan langkah teknis dan organisasi yang wajar untuk melindungi data dari akses, perubahan, atau pengungkapan tanpa izin, termasuk koneksi terenkripsi dan pembatasan akses internal.',
+        },
+      ],
+    },
+    {
+      heading: '7. Hak Anda sebagai subjek data',
+      blocks: [
+        { paragraph: 'Sesuai UU PDP, Anda berhak untuk:' },
+        {
+          list: [
+            { text: 'mendapatkan informasi dan mengakses data pribadi Anda yang kami simpan;' },
+            { text: 'memperbaiki data yang tidak akurat atau tidak lengkap;' },
+            { text: 'meminta penghapusan data pribadi Anda;' },
+            { text: 'menarik kembali persetujuan atas pemrosesan data pribadi Anda.' },
+          ],
+        },
+        {
+          paragraph:
+            'Ajukan permintaan melalui kontak di bagian 10. Kami akan menanggapinya dalam jangka waktu yang ditetapkan peraturan yang berlaku.',
+        },
+      ],
+    },
+    {
+      heading: '8. Cookie dan teknologi pelacakan',
+      blocks: [
+        {
+          paragraph:
+            'Situs ini menggunakan cookie dan teknologi serupa dari Google Analytics dan Google Tag Manager untuk memahami cara pengunjung memakai situs, misalnya halaman yang dibuka dan sumber kunjungan. Google reCAPTCHA digunakan pada formulir untuk membedakan pengunjung manusia dari program otomatis.',
+        },
+        {
+          paragraph:
+            'Anda dapat memblokir atau menghapus cookie melalui pengaturan peramban. Sebagian fungsi situs, seperti pengiriman formulir, mungkin tidak berjalan dengan baik jika cookie diblokir.',
+        },
+      ],
+    },
+    {
+      heading: '9. Perubahan kebijakan',
+      blocks: [
+        {
+          paragraph:
+            'Kami dapat memperbarui kebijakan ini dari waktu ke waktu. Versi terbaru selalu tersedia di halaman ini dengan tanggal pembaruan di bagian atas.',
+        },
+      ],
+    },
+    {
+      heading: '10. Kontak untuk pertanyaan privasi',
+      blocks: [
+        { paragraph: 'Untuk pertanyaan atau permintaan terkait data pribadi Anda, hubungi:' },
+        { address: true },
+      ],
+    },
+  ],
+  en: [
+    {
+      heading: '1. Introduction and data controller',
+      blocks: [
+        {
+          paragraph: `This policy explains how ${company.legalName} ("HRK", "we") collects, uses, stores, and protects your personal data when you visit the robustapp site, fill in its forms, or contact us via WhatsApp from this site.`,
+        },
+        {
+          paragraph: `HRK acts as the personal data controller within the meaning of Law Number 27 of 2022 on Personal Data Protection (UU PDP). Our address: ${address}.`,
+        },
+      ],
+    },
+    {
+      heading: '2. Personal data we collect',
+      blocks: [
+        {
+          paragraph:
+            'We only collect data that you provide or that is recorded when you use this site:',
+        },
+        {
+          list: [
+            {
+              term: 'Demo request form:',
+              text: 'name, job title, company, work email, WhatsApp number, industry, number of employees, solutions of interest, current system, message, and your consent to this policy.',
+            },
+            {
+              term: 'Brochure download form:',
+              text: 'name, email, company, and job title.',
+            },
+            {
+              term: 'WhatsApp conversations:',
+              text: 'phone number, profile name, and message content when you start a conversation with us from the WhatsApp button on this site.',
+            },
+            {
+              term: 'Technical data:',
+              text: 'IP address, browser and device type, pages visited, and information collected through cookies (see section 8).',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      heading: '3. Purposes of processing',
+      blocks: [
+        { paragraph: 'We process your personal data to:' },
+        {
+          list: [
+            { text: 'schedule demos, answer questions, and follow up on your requests;' },
+            { text: 'send the brochures or product materials you request;' },
+            {
+              text: 'understand your business needs so that we can prepare a suitable solution;',
+            },
+            {
+              text: 'measure site usage and improve its content and design based on aggregate data;',
+            },
+            {
+              text: 'protect the site from spam, abuse, and automated traffic, including by limiting the number of requests from the same IP address.',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      heading: '4. Basis for processing and consent',
+      blocks: [
+        {
+          paragraph:
+            'We process form data on the basis of the consent you give when submitting the form, and to act on requests you make before any business relationship exists. We process technical data for site security on the basis of our legitimate interest in keeping the service secure. You may withdraw your consent at any time as described in section 7.',
+        },
+      ],
+    },
+    {
+      heading: '5. Sharing data with third parties',
+      blocks: [
+        {
+          paragraph:
+            'We do not sell your personal data. Data may be processed by service providers that support the operation of this site, namely:',
+        },
+        {
+          list: [
+            { text: 'Google, for Google Analytics, Google Tag Manager, and Google reCAPTCHA;' },
+            { text: 'WhatsApp (Meta), for conversations you start via WhatsApp.' },
+          ],
+        },
+        {
+          paragraph:
+            'These providers may process data outside Indonesia in accordance with their own privacy policies. Beyond that, we only disclose personal data when required by laws and regulations or by a lawful request from a competent authority.',
+        },
+      ],
+    },
+    {
+      heading: '6. Data retention and security',
+      blocks: [
+        {
+          paragraph:
+            'We keep personal data for as long as needed for the purposes described in this policy or as required by applicable regulations, and then delete or anonymise it. We apply reasonable technical and organisational measures to protect data from unauthorised access, alteration, or disclosure, including encrypted connections and restricted internal access.',
+        },
+      ],
+    },
+    {
+      heading: '7. Your rights as a data subject',
+      blocks: [
+        { paragraph: 'Under the UU PDP, you have the right to:' },
+        {
+          list: [
+            { text: 'obtain information about and access the personal data we hold about you;' },
+            { text: 'correct inaccurate or incomplete data;' },
+            { text: 'request the deletion of your personal data;' },
+            { text: 'withdraw your consent to the processing of your personal data.' },
+          ],
+        },
+        {
+          paragraph:
+            'Submit requests through the contact details in section 10. We will respond within the period set by applicable regulations.',
+        },
+      ],
+    },
+    {
+      heading: '8. Cookies and tracking technologies',
+      blocks: [
+        {
+          paragraph:
+            'This site uses cookies and similar technologies from Google Analytics and Google Tag Manager to understand how visitors use the site, such as the pages opened and the source of visits. Google reCAPTCHA is used on forms to tell human visitors apart from automated programs.',
+        },
+        {
+          paragraph:
+            'You can block or delete cookies in your browser settings. Some site functions, such as form submission, may not work properly if cookies are blocked.',
+        },
+      ],
+    },
+    {
+      heading: '9. Changes to this policy',
+      blocks: [
+        {
+          paragraph:
+            'We may update this policy from time to time. The latest version is always available on this page, with the date of the update at the top.',
+        },
+      ],
+    },
+    {
+      heading: '10. Contact for privacy questions',
+      blocks: [
+        { paragraph: 'For questions or requests about your personal data, contact:' },
+        { address: true },
+      ],
+    },
+  ],
+}
+const sections = policy[locale]
 ---
 
-<AppLayout
-  title="Kebijakan Privasi – robustapp"
-  description={`Cara ${company.legalName} mengumpulkan, menggunakan, dan melindungi data pribadi pengunjung situs robustapp, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.`}
-  keywords={[
-    'kebijakan privasi robustapp',
-    'pelindungan data pribadi',
-    'UU PDP',
-    'cookie robustapp',
-  ]}
->
+<AppLayout title={copy.title} description={copy.description} keywords={keywords[locale]}>
   <article class="py-12 md:py-16" aria-labelledby="privacy-heading">
     <Container class="max-w-3xl">
       <header class="bg-stone-soft rounded-panel flex flex-col gap-4 p-8 md:p-10">
-        <h1 id="privacy-heading" class="heading-page text-ink">Kebijakan Privasi</h1>
-        <p class="text-ink-muted text-[0.9375rem]">Terakhir diperbarui: 7 Desember 2026</p>
+        <h1 id="privacy-heading" class="heading-page text-ink">{copy.heading}</h1>
+        <p class="text-ink-muted text-[0.9375rem]">{copy.updated}</p>
+        {
+          copy.prevails && (
+            <p class="text-ink-soft text-[0.9375rem] leading-relaxed">{copy.prevails}</p>
+          )
+        }
       </header>
 
       <div
         class="text-ink-soft [&_h2]:text-ink flex flex-col gap-12 pt-10 text-base leading-relaxed md:text-[1.0625rem] [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] md:[&_h2]:text-2xl [&_section]:flex [&_section]:flex-col [&_section]:gap-4"
       >
-        <section aria-labelledby="privacy-1">
-          <h2 id="privacy-1">1. Pendahuluan dan pengendali data</h2>
-          <p>
-            Kebijakan ini menjelaskan bagaimana {company.legalName} ("HRK", "kami") mengumpulkan, menggunakan,
-            menyimpan, dan melindungi data pribadi Anda saat mengunjungi situs robustapp, mengisi formulir
-            di dalamnya, atau menghubungi kami melalui WhatsApp dari situs ini.
-          </p>
-          <p>
-            HRK bertindak sebagai pengendali data pribadi sebagaimana dimaksud dalam Undang-Undang
-            Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Alamat kami:
-            {contact.addressLines.join(', ')}.
-          </p>
-        </section>
+        {
+          sections.map((section, index) => (
+            <section aria-labelledby={`privacy-${index + 1}`}>
+              <h2 id={`privacy-${index + 1}`}>{section.heading}</h2>
+              {section.blocks.map((block) => {
+                if ('paragraph' in block) return <p>{block.paragraph}</p>
+                if ('list' in block)
+                  return (
+                    <ul class={listClass}>
+                      {block.list.map((item) => (
+                        <li>
+                          {item.term && <strong class="text-ink">{item.term}</strong>} {item.text}
+                        </li>
+                      ))}
+                    </ul>
+                  )
 
-        <section aria-labelledby="privacy-2">
-          <h2 id="privacy-2">2. Data pribadi yang kami kumpulkan</h2>
-          <p>
-            Kami hanya mengumpulkan data yang Anda berikan atau yang tercatat saat Anda memakai
-            situs ini:
-          </p>
-          <ul class={listClass}>
-            <li>
-              <strong class="text-ink">Formulir permintaan demo:</strong> nama, jabatan, perusahaan, email
-              kantor, nomor WhatsApp, industri, jumlah karyawan, solusi yang diminati, sistem yang digunakan
-              saat ini, pesan, dan persetujuan Anda atas kebijakan ini.
-            </li>
-            <li>
-              <strong class="text-ink">Formulir unduh brosur:</strong> nama, email, perusahaan, dan jabatan.
-            </li>
-            <li>
-              <strong class="text-ink">Percakapan WhatsApp:</strong> nomor telepon, nama profil, dan isi
-              pesan saat Anda memulai percakapan dengan kami dari tombol WhatsApp di situs ini.
-            </li>
-            <li>
-              <strong class="text-ink">Data teknis:</strong> alamat IP, jenis peramban dan perangkat,
-              halaman yang dikunjungi, serta informasi yang dikumpulkan melalui cookie (lihat bagian 8).
-            </li>
-          </ul>
-        </section>
-
-        <section aria-labelledby="privacy-3">
-          <h2 id="privacy-3">3. Tujuan pemrosesan data</h2>
-          <p>Kami memproses data pribadi Anda untuk:</p>
-          <ul class={listClass}>
-            <li>menjadwalkan demo, menjawab pertanyaan, dan menindaklanjuti permintaan Anda;</li>
-            <li>mengirimkan brosur atau materi produk yang Anda minta;</li>
-            <li>memahami kebutuhan bisnis Anda agar kami dapat menyiapkan solusi yang sesuai;</li>
-            <li>
-              mengukur penggunaan situs dan memperbaiki isi serta tampilannya berdasarkan data
-              agregat;
-            </li>
-            <li>
-              melindungi situs dari spam, penyalahgunaan, dan lalu lintas otomatis, termasuk
-              membatasi jumlah permintaan dari alamat IP yang sama.
-            </li>
-          </ul>
-        </section>
-
-        <section aria-labelledby="privacy-4">
-          <h2 id="privacy-4">4. Dasar pemrosesan dan persetujuan</h2>
-          <p>
-            Data dari formulir kami proses berdasarkan persetujuan yang Anda berikan saat mengirim
-            formulir, serta untuk menindaklanjuti permintaan yang Anda ajukan sebelum adanya
-            hubungan kerja sama. Data teknis untuk keamanan situs kami proses berdasarkan
-            kepentingan yang sah untuk menjaga layanan tetap aman. Anda dapat menarik persetujuan
-            kapan saja sebagaimana dijelaskan di bagian 7.
-          </p>
-        </section>
-
-        <section aria-labelledby="privacy-5">
-          <h2 id="privacy-5">5. Pembagian data kepada pihak ketiga</h2>
-          <p>
-            Kami tidak menjual data pribadi Anda. Data dapat diproses oleh penyedia layanan yang
-            mendukung operasional situs ini, yaitu:
-          </p>
-          <ul class={listClass}>
-            <li>Google, untuk Google Analytics, Google Tag Manager, dan Google reCAPTCHA;</li>
-            <li>WhatsApp (Meta), untuk percakapan yang Anda mulai melalui WhatsApp.</li>
-          </ul>
-          <p>
-            Penyedia tersebut dapat memproses data di luar wilayah Indonesia sesuai kebijakan
-            privasi masing-masing. Di luar itu, kami hanya mengungkapkan data pribadi apabila
-            diwajibkan oleh peraturan perundang-undangan atau permintaan sah dari otoritas yang
-            berwenang.
-          </p>
-        </section>
-
-        <section aria-labelledby="privacy-6">
-          <h2 id="privacy-6">6. Penyimpanan dan keamanan data</h2>
-          <p>
-            Kami menyimpan data pribadi selama diperlukan untuk tujuan yang dijelaskan dalam
-            kebijakan ini atau selama diwajibkan oleh peraturan yang berlaku, lalu menghapus atau
-            menganonimkannya. Kami menerapkan langkah teknis dan organisasi yang wajar untuk
-            melindungi data dari akses, perubahan, atau pengungkapan tanpa izin, termasuk koneksi
-            terenkripsi dan pembatasan akses internal.
-          </p>
-        </section>
-
-        <section aria-labelledby="privacy-7">
-          <h2 id="privacy-7">7. Hak Anda sebagai subjek data</h2>
-          <p>Sesuai UU PDP, Anda berhak untuk:</p>
-          <ul class={listClass}>
-            <li>mendapatkan informasi dan mengakses data pribadi Anda yang kami simpan;</li>
-            <li>memperbaiki data yang tidak akurat atau tidak lengkap;</li>
-            <li>meminta penghapusan data pribadi Anda;</li>
-            <li>menarik kembali persetujuan atas pemrosesan data pribadi Anda.</li>
-          </ul>
-          <p>
-            Ajukan permintaan melalui kontak di bagian 10. Kami akan menanggapinya dalam jangka
-            waktu yang ditetapkan peraturan yang berlaku.
-          </p>
-        </section>
-
-        <section aria-labelledby="privacy-8">
-          <h2 id="privacy-8">8. Cookie dan teknologi pelacakan</h2>
-          <p>
-            Situs ini menggunakan cookie dan teknologi serupa dari Google Analytics dan Google Tag
-            Manager untuk memahami cara pengunjung memakai situs, misalnya halaman yang dibuka dan
-            sumber kunjungan. Google reCAPTCHA digunakan pada formulir untuk membedakan pengunjung
-            manusia dari program otomatis.
-          </p>
-          <p>
-            Anda dapat memblokir atau menghapus cookie melalui pengaturan peramban. Sebagian fungsi
-            situs, seperti pengiriman formulir, mungkin tidak berjalan dengan baik jika cookie
-            diblokir.
-          </p>
-        </section>
-
-        <section aria-labelledby="privacy-9">
-          <h2 id="privacy-9">9. Perubahan kebijakan</h2>
-          <p>
-            Kami dapat memperbarui kebijakan ini dari waktu ke waktu. Versi terbaru selalu tersedia
-            di halaman ini dengan tanggal pembaruan di bagian atas.
-          </p>
-        </section>
-
-        <section aria-labelledby="privacy-10">
-          <h2 id="privacy-10">10. Kontak untuk pertanyaan privasi</h2>
-          <p>Untuk pertanyaan atau permintaan terkait data pribadi Anda, hubungi:</p>
-          <address class="text-ink not-italic">
-            <span class="block font-semibold">{company.legalName}</span>
-            {contact.addressLines.map((line) => <span class="block">{line}</span>)}
-            <a href={`mailto:${contact.email}`} class={linkClass}>{contact.email}</a>
-          </address>
-        </section>
+                return (
+                  <address class="text-ink not-italic">
+                    <span class="block font-semibold">{company.legalName}</span>
+                    {contact.addressLines.map((line) => (
+                      <span class="block">{line}</span>
+                    ))}
+                    <a href={`mailto:${contact.email}`} class={linkClass}>
+                      {contact.email}
+                    </a>
+                  </address>
+                )
+              })}
+            </section>
+          ))
+        }
       </div>
     </Container>
   </article>

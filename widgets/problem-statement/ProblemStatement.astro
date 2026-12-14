@@ -2,77 +2,115 @@
 /**
  * Names the visitor's problem before any feature is shown. With `symptoms`, the right column lists
  * the everyday signs of that problem in a faint red panel, so the spread fills the page width with
- * the page's own content instead of empty space.
+ * the page's own content instead of empty space. With `image`, a photo in the slanted frame sits
+ * beside the statement.
  */
-import { Container } from '@/shared/ui'
+import { Container, SlantFrame } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
+import { toLocale } from '@/shared/i18n'
+
+interface ProblemImage {
+  src: string
+  alt: string
+  width: number
+  height: number
+}
 
 interface Props {
   title: string
+  image?: ProblemImage
   body: string
   symptoms?: string[]
   symptomsTitle?: string
   id?: string
 }
 
+const locale = toLocale(Astro.currentLocale)
 const {
   title,
+  image,
   body,
   symptoms = [],
-  symptomsTitle = 'Tanda-tandanya',
+  symptomsTitle = locale === 'en' ? 'The signs' : 'Tanda-tandanya',
   id = 'problem-heading',
 } = Astro.props
 const hasSymptoms = symptoms.length > 0
 ---
 
-<section aria-labelledby={id} class="py-8 md:py-10">
-  <Container>
-    <div
-      class={cn(
-        'border-line grid gap-8 border-t pt-8 md:pt-10 lg:gap-16',
-        hasSymptoms ? 'lg:grid-cols-[1.3fr_1fr]' : 'lg:grid-cols-[1fr_1.3fr]',
-      )}
-      data-reveal
-    >
-      <div class="flex flex-col gap-4">
-        <h2
-          {id}
-          class="text-ink text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance md:text-[1.875rem]"
-        >
-          {title}
-        </h2>
-        {
-          hasSymptoms && (
-            <p class="text-ink-soft hidden text-base leading-relaxed md:block md:text-lg">{body}</p>
-          )
-        }
-      </div>
-      {
-        hasSymptoms ? (
-          <div class="bg-tint rounded-card flex flex-col gap-4 self-start p-6 md:p-7">
-            <p class="text-ink text-sm font-semibold">{symptomsTitle}</p>
-            <ul class="flex flex-col gap-3.5">
-              {symptoms.map((symptom) => (
-                <li class="text-ink flex gap-3 text-[0.9375rem] leading-snug font-medium">
-                  <svg
-                    viewBox="0 0 16 16"
-                    class="text-accent mt-0.5 size-4 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="m4.5 4.5 7 7m0-7-7 7" />
-                  </svg>
-                  {symptom}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
+{
+  image && (
+    <section aria-labelledby={id} class="py-12 md:py-16">
+      <Container class="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <div data-reveal>
+          <SlantFrame
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            shape="parallelogram"
+            class="aspect-[4/3] w-full max-lg:max-w-xl"
+          />
+        </div>
+        <div class="flex flex-col gap-5" data-reveal>
+          <h2 {id} class="heading-section text-ink">
+            {title}
+          </h2>
           <p class="text-ink-soft text-base leading-relaxed md:text-lg">{body}</p>
-        )
-      }
-    </div>
-  </Container>
-</section>
+        </div>
+      </Container>
+    </section>
+  )
+}
+{
+  !image && (
+    <section aria-labelledby={id} class="py-8 md:py-10">
+      <Container>
+        <div
+          class={cn(
+            'border-line grid gap-8 border-t pt-8 md:pt-10 lg:gap-16',
+            hasSymptoms ? 'lg:grid-cols-[1.3fr_1fr]' : 'lg:grid-cols-[1fr_1.3fr]',
+          )}
+          data-reveal
+        >
+          <div class="flex flex-col gap-4">
+            <h2
+              {id}
+              class="text-ink text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance md:text-[1.875rem]"
+            >
+              {title}
+            </h2>
+            {hasSymptoms && (
+              <p class="text-ink-soft hidden text-base leading-relaxed md:block md:text-lg">
+                {body}
+              </p>
+            )}
+          </div>
+          {hasSymptoms ? (
+            <div class="bg-tint rounded-card flex flex-col gap-4 self-start p-6 md:p-7">
+              <p class="text-ink text-sm font-semibold">{symptomsTitle}</p>
+              <ul class="flex flex-col gap-3.5">
+                {symptoms.map((symptom) => (
+                  <li class="text-ink flex gap-3 text-[0.9375rem] leading-snug font-medium">
+                    <svg
+                      viewBox="0 0 16 16"
+                      class="text-accent mt-0.5 size-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true"
+                    >
+                      <path d="m4.5 4.5 7 7m0-7-7 7" />
+                    </svg>
+                    {symptom}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p class="text-ink-soft text-base leading-relaxed md:text-lg">{body}</p>
+          )}
+        </div>
+      </Container>
+    </section>
+  )
+}

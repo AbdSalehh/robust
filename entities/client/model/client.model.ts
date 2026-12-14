@@ -1,5 +1,7 @@
 /** Logos from HRK's deck. Clients whose sector is not evident have no category and appear under "Semua" only. */
 
+import type { Locale, Localized } from '@/shared/i18n'
+
 export type ClientCategory =
   | 'Perkebunan'
   | 'Manufaktur'
@@ -16,7 +18,8 @@ export interface Client {
   category?: ClientCategory
 }
 
-const clientLogo = (slug: string) => `/images/hrk/clients/${slug}.webp`
+/** Transparent versions of the deck's logo tiles, recolored where the originals were white-on-dark. */
+const clientLogo = (slug: string) => `/images/hrk/clients-light/${slug}.webp`
 
 export const clients: Client[] = [
   {
@@ -94,3 +97,31 @@ export const clientCategories: ClientCategory[] = [
   'Pendidikan',
   'Dana pensiun',
 ].filter((category) => clients.some((client) => client.category === category)) as ClientCategory[]
+
+/** Display labels; the category values themselves stay as filter keys in both locales. */
+export const clientCategoryLabels: Localized<Record<ClientCategory, string>> = {
+  id: {
+    Perkebunan: 'Perkebunan',
+    Manufaktur: 'Manufaktur',
+    Energi: 'Energi',
+    'Dana pensiun': 'Dana pensiun',
+    Infrastruktur: 'Infrastruktur',
+    'F&B': 'F&B',
+    Pendidikan: 'Pendidikan',
+    'Konstruksi & engineering': 'Konstruksi & engineering',
+  },
+  en: {
+    Perkebunan: 'Plantations',
+    Manufaktur: 'Manufacturing',
+    Energi: 'Energy',
+    'Dana pensiun': 'Pension funds',
+    Infrastruktur: 'Infrastructure',
+    'F&B': 'F&B',
+    Pendidikan: 'Education',
+    'Konstruksi & engineering': 'Construction & engineering',
+  },
+}
+
+export function clientCategoryLabel(category: ClientCategory, locale: Locale = 'id'): string {
+  return clientCategoryLabels[locale][category]
+}

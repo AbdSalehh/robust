@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content'
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import {
   ARTICLE_BASE_PATH,
+  ARTICLE_TOPIC_LABELS,
   ArticleService,
   articlePath,
   formatArticleDate,
@@ -13,13 +14,45 @@ import { ArticleShare } from '@/features/article-share'
 import { ArticleCard } from '@/widgets/article-card'
 import { Button, Container, RaceIcon, WhatsAppButton } from '@/shared/ui'
 import { brand, company, DEMO_PATH } from '@/shared/config/site'
+import { LOCALE_META, localizePath, toLocale, type Localized } from '@/shared/i18n'
+
+/** Also rendered by the /en wrapper, which passes no props. */
+type Props = Record<string, never>
 
 export async function getStaticPaths() {
   const entries = await getCollection('kabar')
   return entries.map((entry) => ({ params: { slug: entry.id } }))
 }
 
-const entry = await ArticleService.find(Astro.params.slug ?? '')
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      home: 'Beranda',
+      news: 'Kabar Robust',
+      minutes: 'menit baca',
+      ctaTitle: 'Bahas bersama tim robustapp',
+      demo: 'Jadwalkan Demo',
+      articleNav: 'Navigasi artikel',
+      outline: 'Di artikel ini',
+      next: 'Baca berikutnya',
+      allNews: 'Semua Kabar Robust',
+    },
+    en: {
+      home: 'Home',
+      news: 'Robust News',
+      minutes: 'min read',
+      ctaTitle: 'Talk it through with the robustapp team',
+      demo: 'Book a Demo',
+      articleNav: 'Article navigation',
+      outline: 'In this article',
+      next: 'Read next',
+      allNews: 'All Robust News',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+const author = locale === 'en' ? `The ${brand.name} team` : `Tim ${brand.name}`
+const entry = await ArticleService.find(Astro.params.slug ?? '', locale)
 
 if (!entry) {
   throw new Error(`Unknown article: ${Astro.params.slug}`)
@@ -38,10 +71,11 @@ const outline = headings
     }
   })
 const isGt = article.topic === 'GT League'
-const related = await ArticleService.related(article)
+const related = await ArticleService.related(article, locale)
+const topicLabel = ARTICLE_TOPIC_LABELS[locale][article.topic]
 
 const site = Astro.site ?? new URL('https://robustapp.co.id')
-const pageUrl = new URL(articlePath(article.slug), site).toString()
+const pageUrl = new URL(localizePath(articlePath(article.slug), locale), site).toString()
 const shareImage = `/images/kabar/${article.slug}/og.jpg`
 const publishedIso = article.publishedAt.toISOString()
 
@@ -54,11 +88,11 @@ const jsonLd = [
     image: [new URL(shareImage, site).toString(), new URL(article.cover.src, site).toString()],
     datePublished: publishedIso,
     dateModified: (entry.data.updatedAt ?? article.publishedAt).toISOString(),
-    inLanguage: 'id',
-    articleSection: article.topic,
+    inLanguage: LOCALE_META[locale].lang,
+    articleSection: topicLabel,
     wordCount: (entry.body ?? '').split(/\s+/).filter(Boolean).length,
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
-    author: { '@type': 'Organization', name: `Tim ${brand.name}`, url: site.toString() },
+    author: { '@type': 'Organization', name: author, url: site.toString() },
     publisher: {
       '@type': 'Organization',
       name: company.legalName,
@@ -72,19 +106,27 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Beranda', item: site.toString() },
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: copy.home,
+        item: new URL(localizePath('/', locale), site).toString(),
+      },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Kabar Robust',
-        item: new URL(ARTICLE_BASE_PATH, site).toString(),
+        name: copy.news,
+        item: new URL(localizePath(ARTICLE_BASE_PATH, locale), site).toString(),
       },
       { '@type': 'ListItem', position: 3, name: article.title, item: pageUrl },
     ],
   },
 ]
 
-const whatsappMessage = `Halo tim robustapp, saya baru membaca "${article.title}" dan ingin berdiskusi.`
+const whatsappMessage =
+  locale === 'en'
+    ? `Hello robustapp team, I just read "${article.title}" and would like to discuss it.`
+    : `Halo tim robustapp, saya baru membaca "${article.title}" dan ingin berdiskusi.`
 ---
 
 <AppLayout
@@ -93,12 +135,12 @@ const whatsappMessage = `Halo tim robustapp, saya baru membaca "${article.title}
   image={shareImage}
   imageAlt={article.title}
   imageSize={{ width: 1200, height: 630 }}
-  keywords={[article.topic, 'Kabar Robust']}
+  keywords={[topicLabel, copy.news]}
   article={{
     publishedAt: article.publishedAt,
     updatedAt: entry.data.updatedAt,
-    section: article.topic,
-    tags: [article.topic],
+    section: topicLabel,
+    tags: [topicLabel],
   }}
   jsonLd={jsonLd}
 >
@@ -110,14 +152,14 @@ const whatsappMessage = `Halo tim robustapp, saya baru membaca "${article.title}
         <div class="flex flex-col items-start gap-5">
           <nav aria-label="Breadcrumb">
             <ol class="text-ink-muted flex flex-wrap items-center gap-2 text-sm">
-              <li><a href="/" class="hover:text-ink">Beranda</a></li>
+              <li><a href="/" class="hover:text-ink">{copy.home}</a></li>
               <li aria-hidden="true">/</li>
-              <li><a href={ARTICLE_BASE_PATH} class="hover:text-ink">Kabar Robust</a></li>
+              <li><a href={ARTICLE_BASE_PATH} class="hover:text-ink">{copy.news}</a></li>
             </ol>
           </nav>
           <p class="text-accent flex items-center gap-2 text-sm font-semibold">
             {isGt && <RaceIcon name="checkered-flag" class="size-5" />}
-            {article.topic}
+            {topicLabel}
           </p>
           <h1
             id="article-heading"
@@ -127,11 +169,11 @@ const whatsappMessage = `Halo tim robustapp, saya baru membaca "${article.title}
           </h1>
           <p class="text-ink-soft text-base leading-relaxed md:text-lg">{article.description}</p>
           <p class="text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span class="text-ink font-semibold">Tim {brand.name}</span>
+            <span class="text-ink font-semibold">{author}</span>
             <span aria-hidden="true">·</span>
-            <time datetime={publishedIso}>{formatArticleDate(article.publishedAt)}</time>
+            <time datetime={publishedIso}>{formatArticleDate(article.publishedAt, locale)}</time>
             <span aria-hidden="true">·</span>
-            <span>{article.readingMinutes} menit baca</span>
+            <span>{article.readingMinutes} {copy.minutes}</span>
           </p>
         </div>
         <div class="bg-stone-soft rounded-mark overflow-hidden">
@@ -169,24 +211,24 @@ const whatsappMessage = `Halo tim robustapp, saya baru membaca "${article.title}
             id="article-cta-heading"
             class="text-2xl leading-tight font-semibold tracking-[-0.02em]"
           >
-            Bahas bersama tim robustapp
+            {copy.ctaTitle}
           </h2>
           {entry.data.cta && <p class="leading-relaxed text-white/75">{entry.data.cta}</p>}
           <div class="flex flex-wrap gap-3">
-            <Button href={DEMO_PATH}>Jadwalkan Demo</Button>
+            <Button href={DEMO_PATH}>{copy.demo}</Button>
             <WhatsAppButton variant="outline-light" message={whatsappMessage} label="WhatsApp" />
           </div>
         </section>
       </div>
 
-      <aside class="hidden lg:block" aria-label="Navigasi artikel">
+      <aside class="hidden lg:block" aria-label={copy.articleNav}>
         <div class="sticky top-28 flex flex-col gap-10">
           {
             outline.length > 2 && (
               <nav aria-labelledby="outline-heading" class="flex flex-col gap-4">
                 <div class="flex flex-col gap-3">
                   <p id="outline-heading" class="text-ink text-sm font-semibold">
-                    Di artikel ini
+                    {copy.outline}
                   </p>
                   <span class="bg-line block h-0.5 overflow-hidden rounded-full">
                     <span
@@ -227,13 +269,13 @@ const whatsappMessage = `Halo tim robustapp, saya baru membaca "${article.title}
         <Container class="flex flex-col gap-10">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <h2 id="related-heading" class="heading-section text-ink">
-              Baca berikutnya
+              {copy.next}
             </h2>
             <a
               href={ARTICLE_BASE_PATH}
               class="text-ink text-sm font-semibold underline decoration-1 underline-offset-4"
             >
-              Semua Kabar Robust
+              {copy.allNews}
             </a>
           </div>
           <div class="grid gap-x-8 gap-y-12 md:grid-cols-3">

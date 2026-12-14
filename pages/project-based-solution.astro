@@ -2,60 +2,124 @@
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
 import { ProblemStatement } from '@/widgets/problem-statement'
-import { FlowPanel } from '@/widgets/flow-panel'
-import { PointGrid } from '@/widgets/point-grid'
-import { InfoRows } from '@/widgets/info-rows'
+import { ProductStage } from '@/widgets/product-stage'
+import { ModuleFlowMap } from '@/widgets/module-flow-map'
+import { CapabilityGallery } from '@/widgets/capability-gallery'
 import { ClosingCta } from '@/widgets/closing-cta'
-import { projectBasedSolution } from '@/entities/solution'
+import { getSolution } from '@/entities/solution'
+import { toLocale, type Localized } from '@/shared/i18n'
 
 export const prerender = false
+
+const locale = toLocale(Astro.currentLocale)
+const projectBasedSolution = getSolution('projectBased', locale)
+const copy = (
+  {
+    id: {
+      metaTitle: 'Project-Based Solution | Biaya & Margin Proyek yang Bisa Ditelusuri – robustapp',
+      metaDescription:
+        'Margin proyek jangan baru ketahuan di akhir. robustapp PBS menghubungkan RAB, pengadaan, progres, dan termin langsung ke keuangan.',
+      keywords: [
+        'ERP proyek',
+        'software kontraktor',
+        'RAB proyek',
+        'biaya proyek',
+        'termin proyek',
+        'margin proyek',
+      ],
+      title: 'Margin proyek jangan baru ketahuan di akhir proyek.',
+      lead: 'Dari tender, RAB, pengadaan, progres lapangan, sampai penagihan termin, setiap rupiah proyek tercatat di jalurnya dan langsung terbaca di keuangan.',
+      primaryLabel: 'Lihat Demo PBS',
+      brochureLabel: 'Unduh Brosur',
+      flowTitle: 'Satu jalur dari tender sampai serah terima',
+      flowLead: 'Semua bermuara di kode proyek, tanpa berpindah aplikasi.',
+      stageAlt:
+        'robustapp di browser dan ponsel: menu modul, data karyawan, dan daftar supplier invoice',
+      problemTitle: 'Sistem akuntansinya rapi. Tapi tidak paham bahasa proyek.',
+      problemBody:
+        'Kebanyakan sistem dibuat untuk bisnis dagang: transaksi masuk, transaksi keluar. Padahal di bisnis proyek, satu PO harus menempel ke WBS, satu termin bergantung pada progres yang sudah disetujui owner, dan satu addendum bisa mengubah seluruh anggaran. Kalau sistem tidak mengenal logika ini, tim proyek kembali ke spreadsheet, dan finance baru tahu posisi margin saat semuanya sudah terlambat.',
+      symptoms: [
+        'Pembelian tidak menempel ke WBS dan pos anggaran proyek.',
+        'Termin tertahan karena progres dan dokumennya tercecer.',
+        'Margin proyek baru ketahuan saat proyek hampir selesai.',
+      ],
+      outcomesTitle: 'Yang berubah setelah PBS jalan',
+      audienceTitle: 'Dibuat untuk bisnis yang hidup dari proyek',
+      audienceBody:
+        'Kontraktor, EPC, engineering, konsultan, dan perusahaan jasa yang bekerja dengan kontrak, addendum, dan termin.',
+      closingTitle: 'Lihat proyek Anda sendiri berjalan di robustapp.',
+      closingLabel: 'Jadwalkan Demo PBS',
+    },
+    en: {
+      metaTitle: 'Project-Based Solution | Traceable Project Costs & Margins – robustapp',
+      metaDescription:
+        'Do not wait until the end to learn a project margin. robustapp PBS links cost estimates, procurement, progress, and progress claims straight to finance.',
+      keywords: [
+        'project ERP',
+        'contractor software',
+        'project cost estimate',
+        'project costs',
+        'progress billing',
+        'project margin',
+      ],
+      title: 'Do not wait until the project ends to learn its margin.',
+      lead: 'From tender, cost estimate, procurement, and site progress to progress billing, every rupiah of the project is recorded in its place and reaches finance straight away.',
+      primaryLabel: 'See the PBS Demo',
+      brochureLabel: 'Download Brochure',
+      flowTitle: 'One flow from tender to handover',
+      flowLead: 'Everything ends up in the project code, without switching applications.',
+      stageAlt:
+        'robustapp in a browser and on a phone: module menu, employee records, and supplier invoices',
+      problemTitle: 'The accounting system is tidy. It just does not speak project.',
+      problemBody:
+        'Most systems are built for trading businesses: transactions in, transactions out. In project work, a PO has to be tied to the WBS, a progress claim depends on progress the owner has approved, and one addendum can change the whole budget. If the system does not understand this logic, the project team goes back to spreadsheets, and finance only sees the margin when it is already too late.',
+      symptoms: [
+        'Purchases are not tied to the WBS and project budget lines.',
+        'Progress claims are held up because progress and documents are scattered.',
+        'The project margin only shows up when the project is nearly finished.',
+      ],
+      outcomesTitle: 'What changes once PBS is running',
+      audienceTitle: 'Built for businesses that live on projects',
+      audienceBody:
+        'Contractors, EPC, engineering, consultants, and service companies that work with contracts, addenda, and progress claims.',
+      closingTitle: 'See your own project run in robustapp.',
+      closingLabel: 'Book a PBS Demo',
+    },
+  } satisfies Localized<Record<string, string | string[]>>
+)[locale]
 ---
 
-<AppLayout
-  title="Project-Based Solution | Biaya & Margin Proyek yang Bisa Ditelusuri – robustapp"
-  description="Margin proyek jangan baru ketahuan di akhir. robustapp PBS menghubungkan RAB, pengadaan, progres, dan termin langsung ke keuangan."
-  keywords={[
-    'ERP proyek',
-    'software kontraktor',
-    'RAB proyek',
-    'biaya proyek',
-    'termin proyek',
-    'margin proyek',
-  ]}
->
+<AppLayout title={copy.metaTitle} description={copy.metaDescription} keywords={copy.keywords}>
   <PageIntro
-    title="Margin proyek jangan baru ketahuan di akhir proyek."
-    lead="Dari tender, RAB, pengadaan, progres lapangan, sampai penagihan termin, setiap rupiah proyek tercatat di jalurnya dan langsung terbaca di keuangan."
-    primaryLabel="Lihat Demo PBS"
-    brochureLabel="Unduh Brosur"
+    title={copy.title}
+    lead={copy.lead}
+    primaryLabel={copy.primaryLabel}
+    brochureLabel={copy.brochureLabel}
   >
-    <FlowPanel
-      slot="aside"
-      title="Satu jalur dari tender sampai serah terima"
-      steps={projectBasedSolution.steps}
-    />
+    <ProductStage slot="aside" alt={copy.stageAlt} priority />
   </PageIntro>
-  <ProblemStatement
-    title="Sistem akuntansinya rapi. Tapi tidak paham bahasa proyek."
-    body="Kebanyakan sistem dibuat untuk bisnis dagang: transaksi masuk, transaksi keluar. Padahal di bisnis proyek, satu PO harus menempel ke WBS, satu termin bergantung pada progres yang sudah disetujui owner, dan satu addendum bisa mengubah seluruh anggaran. Kalau sistem tidak mengenal logika ini, tim proyek kembali ke spreadsheet, dan finance baru tahu posisi margin saat semuanya sudah terlambat."
-    symptoms={[
-      'Pembelian tidak menempel ke WBS dan pos anggaran proyek.',
-      'Termin tertahan karena progres dan dokumennya tercecer.',
-      'Margin proyek baru ketahuan saat proyek hampir selesai.',
-    ]}
+  <ModuleFlowMap
+    title={copy.flowTitle}
+    lead={copy.flowLead}
+    hub={{ title: projectBasedSolution.hub.title, body: projectBasedSolution.hub.description }}
+    hubImage="/images/foto/solusi-project-based-pusat.webp"
+    steps={projectBasedSolution.steps.map((step) => ({
+      title: step.title,
+      body: step.description,
+    }))}
   />
-  <PointGrid title="Yang berubah setelah PBS jalan" points={projectBasedSolution.outcomes} />
-  <InfoRows
-    rows={[
-      {
-        title: 'Dibuat untuk bisnis yang hidup dari proyek',
-        body: 'Kontraktor, EPC, engineering, konsultan, dan perusahaan jasa yang bekerja dengan kontrak, addendum, dan termin.',
-      },
-    ]}
+  <ProblemStatement title={copy.problemTitle} body={copy.problemBody} symptoms={copy.symptoms} />
+  <CapabilityGallery
+    title={copy.outcomesTitle}
+    items={projectBasedSolution.outcomes.map((text, index) => ({
+      text,
+      image: `/images/foto/solusi-project-based-hasil-${index + 1}.webp`,
+    }))}
+    banner={{ label: copy.audienceTitle, body: copy.audienceBody }}
   />
   <ClosingCta
-    title="Lihat proyek Anda sendiri berjalan di robustapp."
-    primaryLabel="Jadwalkan Demo PBS"
+    title={copy.closingTitle}
+    primaryLabel={copy.closingLabel}
     whatsappMessage={projectBasedSolution.whatsappMessage}
   />
 </AppLayout>

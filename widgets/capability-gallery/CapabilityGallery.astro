@@ -1,0 +1,104 @@
+---
+/**
+ * A module's key capabilities as photo cards, one sentence each and no numbers, followed by an
+ * optional night band (compliance, or who the module is built for).
+ */
+import { Container, Carousel, carouselItem } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+
+interface Capability {
+  title?: string
+  text: string
+  image: string
+}
+
+interface Banner {
+  label: string
+  body: string
+  tags?: string[]
+}
+
+interface Props {
+  title: string
+  lead?: string
+  items: Capability[]
+  banner?: Banner
+}
+
+const { title, lead, items, banner } = Astro.props
+const columns: Record<number, string> = {
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+}
+---
+
+<section aria-labelledby="capability-heading" class="py-12 md:py-20">
+  <Container class="flex flex-col gap-8 md:gap-10">
+    <div
+      class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-16"
+      data-reveal
+    >
+      <h2 id="capability-heading" class="heading-section text-ink max-w-2xl">{title}</h2>
+      {lead && <p class="text-ink-soft max-w-sm text-[0.9375rem] leading-relaxed">{lead}</p>}
+    </div>
+
+    <Carousel
+      label={title}
+      class={cn('md:grid md:grid-cols-2 md:gap-4', columns[items.length] ?? 'lg:grid-cols-4')}
+    >
+      {
+        items.map((item) => (
+          <li class={cn(carouselItem, 'flex flex-col gap-4')}>
+            <span class="relative isolate block">
+              <span
+                aria-hidden="true"
+                class="clip-parallelogram bg-primary absolute inset-0 -z-10 translate-x-2 translate-y-2"
+              />
+              <img
+                data-blur
+                src={item.image}
+                alt=""
+                width="1024"
+                height="683"
+                loading="lazy"
+                class="clip-parallelogram bg-stone-soft aspect-[4/3] w-full object-cover"
+              />
+            </span>
+            {item.title ? (
+              <div class="flex flex-col gap-1.5">
+                <h3 class="text-ink text-lg leading-snug">{item.title}</h3>
+                <p class="text-ink-soft text-[0.9375rem] leading-relaxed">{item.text}</p>
+              </div>
+            ) : (
+              <p class="text-ink text-base leading-snug font-semibold">{item.text}</p>
+            )}
+          </li>
+        ))
+      }
+    </Carousel>
+
+    {
+      banner && (
+        <div
+          class="bg-night rounded-panel flex flex-col gap-5 p-6 text-white md:flex-row md:items-center md:justify-between md:gap-10 md:p-8"
+          data-reveal
+        >
+          <div class="flex flex-col gap-1.5">
+            <span class="text-sm font-semibold text-red-400">{banner.label}</span>
+            <p class="max-w-2xl text-lg leading-snug font-semibold">{banner.body}</p>
+          </div>
+          {banner.tags && (
+            <ul class="flex flex-wrap gap-2">
+              {banner.tags.map((tag) => (
+                <li class="rounded-control border border-white/25 px-3 py-1.5 text-sm font-semibold">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )
+    }
+  </Container>
+</section>

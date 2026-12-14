@@ -5,6 +5,7 @@
  */
 import { Button, Container, WhatsAppButton } from '@/shared/ui'
 import { DEMO_PATH } from '@/shared/config/site'
+import { toLocale } from '@/shared/i18n'
 
 interface Props {
   title: string
@@ -18,7 +19,7 @@ interface Props {
 const {
   title,
   lead,
-  primaryLabel = 'Jadwalkan Demo',
+  primaryLabel = toLocale(Astro.currentLocale) === 'en' ? 'Book a Demo' : 'Jadwalkan Demo',
   primaryHref = DEMO_PATH,
   whatsappMessage,
   whatsappLabel,

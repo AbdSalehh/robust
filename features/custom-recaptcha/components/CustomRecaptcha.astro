@@ -1,5 +1,6 @@
 ---
 import type { RecaptchaFormKey } from '@/entities/recaptcha'
+import { toLocale, type Localized } from '@/shared/i18n'
 
 interface Props {
   formKey: RecaptchaFormKey
@@ -8,6 +9,19 @@ interface Props {
 
 const { formKey, resetEvent } = Astro.props
 const siteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? ''
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      expired: 'Verifikasi kedaluwarsa. Silakan coba lagi.',
+      failed: 'Verifikasi gagal dimuat. Periksa koneksi Anda.',
+    },
+    en: {
+      expired: 'Verification expired. Please try again.',
+      failed: 'Verification failed to load. Please check your connection.',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
 ---
 
 <hrk-recaptcha
@@ -15,6 +29,9 @@ const siteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? ''
   data-form-key={formKey}
   data-reset-event={resetEvent}
   data-site-key={siteKey}
+  data-lang={locale}
+  data-message-expired={copy.expired}
+  data-message-failed={copy.failed}
 >
   <input type="hidden" name="verificationToken" value="" data-recaptcha-token />
   <div class="my-3">
@@ -37,11 +54,12 @@ const siteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? ''
 
   const SCRIPT_POLL_INTERVAL_MS = 100
 
-  function loadRecaptchaScript(): void {
+  /** The widget's language is fixed by the first page that loads the script. */
+  function loadRecaptchaScript(lang: string): void {
     if (document.querySelector('script[src*="recaptcha"]')) return
 
     const script = document.createElement('script')
-    script.src = RECAPTCHA_SCRIPT_URL
+    script.src = `${RECAPTCHA_SCRIPT_URL}&hl=${lang}`
     script.async = true
     script.defer = true
     document.head.appendChild(script)
@@ -71,7 +89,7 @@ const siteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? ''
         return
       }
 
-      loadRecaptchaScript()
+      loadRecaptchaScript(this.dataset.lang ?? 'id')
 
       this.pollTimer = window.setInterval(() => {
         if (window.grecaptcha?.render) {
@@ -124,11 +142,11 @@ const siteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? ''
             void verifyRecaptchaToken(this.formKey, recaptchaToken)
           },
           'expired-callback': () => {
-            this.showError('Verification expired. Please try again.')
+            this.showError(this.dataset.messageExpired ?? '')
             clearRecaptchaVerification(this.formKey)
           },
           'error-callback': () => {
-            this.showError('Verification failed to load. Please check your connection.')
+            this.showError(this.dataset.messageFailed ?? '')
             clearRecaptchaVerification(this.formKey)
           },
         })

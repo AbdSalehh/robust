@@ -1,15 +1,52 @@
 ---
-/** Robust-AI on the home page, with the capability list from the previous robustapp site. */
+/**
+ * Robust-AI on the home page, with the capability list from the previous robustapp site. The
+ * screenshot tilts up into place as the section scrolls through the viewport.
+ */
 import { Button, Container } from '@/shared/ui'
+import { toLocale, type Localized } from '@/shared/i18n'
 
-const capabilities = [
-  'Persona sesuai peran',
-  'Ringkasan dan rekomendasi',
-  'Chat interaktif',
-  'Visualisasi data',
-  'Sumber eksternal',
-  'Telaah dokumen cepat',
-]
+const locale = toLocale(Astro.currentLocale)
+
+const capabilities = (
+  {
+    id: [
+      'Persona sesuai peran',
+      'Ringkasan dan rekomendasi',
+      'Chat interaktif',
+      'Visualisasi data',
+      'Sumber eksternal',
+      'Telaah dokumen cepat',
+    ],
+    en: [
+      'Role-based personas',
+      'Summaries and recommendations',
+      'Interactive chat',
+      'Data visualisation',
+      'External sources',
+      'Fast document review',
+    ],
+  } satisfies Localized<string[]>
+)[locale]
+
+const copy = (
+  {
+    id: {
+      title: 'Tanya data Anda. Dapat jawaban, bukan tabel.',
+      lead: 'Robust-AI membaca transaksi, laporan, dan dokumen perusahaan Anda sendiri, lalu menemukan tren, memberi ringkasan, dan menyarankan langkah yang bisa langsung ditindaklanjuti.',
+      cta: 'Pelajari Robust-AI',
+      screenAlt:
+        'Layar Robust-AI: pengguna meminta analisis biaya dan Robust-AI menanyakan periode serta pengelompokannya',
+    },
+    en: {
+      title: 'Ask your data. Get answers, not tables.',
+      lead: "Robust-AI reads your company's own transactions, reports, and documents, then spots trends, writes summaries, and suggests steps you can act on straight away.",
+      cta: 'Explore Robust-AI',
+      screenAlt:
+        'Robust-AI screen: a user asks for a cost analysis and Robust-AI asks which period and grouping to use',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
 ---
 
 <section aria-labelledby="ai-teaser-heading" class="py-6 md:py-8">
@@ -27,11 +64,10 @@ const capabilities = [
           class="h-7 w-auto"
         />
         <h2 id="ai-teaser-heading" class="heading-section">
-          Tanya data Anda. Dapat jawaban, bukan tabel.
+          {copy.title}
         </h2>
         <p class="hidden max-w-lg text-base leading-relaxed text-white/75 sm:block">
-          Robust-AI membaca transaksi, laporan, dan dokumen perusahaan Anda sendiri, lalu menemukan
-          tren, memberi ringkasan, dan menyarankan langkah yang bisa langsung ditindaklanjuti.
+          {copy.lead}
         </p>
         <ol class="grid w-full grid-cols-2 gap-x-4 sm:gap-x-8">
           {
@@ -45,19 +81,49 @@ const capabilities = [
             ))
           }
         </ol>
-        <Button href="/robust-ai" variant="light">Pelajari Robust-AI</Button>
+        <Button href="/robust-ai" variant="light">{copy.cta}</Button>
       </div>
 
-      <img
-        data-blur
-        src="/images/hrk/robust-ai-screen.webp"
-        alt="Layar Robust-AI: pengguna meminta analisis biaya dan Robust-AI menanyakan periode serta pengelompokannya"
-        width="1088"
-        height="678"
-        loading="lazy"
-        class="rounded-panel h-auto w-full ring-1 ring-white/10"
-        data-reveal
-      />
+      <div class="perspective-[1400px]" data-ai-scroll-stage>
+        <img
+          data-blur
+          src="/images/hrk/robust-ai-screen.webp"
+          alt={copy.screenAlt}
+          width="1088"
+          height="678"
+          loading="lazy"
+          class="rounded-panel h-auto w-full origin-bottom shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] ring-1 ring-white/10 will-change-transform"
+          data-ai-scroll-shot
+        />
+      </div>
     </div>
   </Container>
 </section>
+
+<script>
+  import { animate, scroll } from 'motion'
+
+  /** Tilts the screenshot from lying back to upright while its stage travels into the viewport. */
+  const initScrollShot = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    document.querySelectorAll<HTMLElement>('[data-ai-scroll-stage]').forEach((stage) => {
+      const shot = stage.querySelector<HTMLElement>('[data-ai-scroll-shot]')
+      if (!shot) return
+
+      const stop = scroll(
+        animate(shot, {
+          transform: [
+            'rotateX(28deg) scale(0.86) translateY(48px)',
+            'rotateX(0deg) scale(1) translateY(0px)',
+          ],
+          opacity: [0.35, 1],
+        }),
+        { target: stage, offset: ['start end', 'center center'] },
+      )
+      document.addEventListener('astro:before-swap', stop, { once: true })
+    })
+  }
+
+  document.addEventListener('astro:page-load', initScrollShot)
+</script>

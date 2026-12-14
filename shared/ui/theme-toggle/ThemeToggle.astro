@@ -1,4 +1,5 @@
 ---
+import { toLocale } from '@/shared/i18n'
 /** One trigger per header; the menu offers Light, Dark, and System, and the trigger icon follows the choice. */
 import { Check, Monitor, Moon, Sun } from '@lucide/astro'
 import { cn } from '@/shared/lib/cn'
@@ -9,10 +10,12 @@ interface Props {
 
 const { class: className } = Astro.props
 
+const isEnglish = toLocale(Astro.currentLocale) === 'en'
+const menuLabel = isEnglish ? 'Colour theme' : 'Tema warna'
 const options = [
-  { value: 'light', label: 'Terang', icon: Sun },
-  { value: 'dark', label: 'Gelap', icon: Moon },
-  { value: 'system', label: 'Sistem', icon: Monitor },
+  { value: 'light', label: isEnglish ? 'Light' : 'Terang', icon: Sun },
+  { value: 'dark', label: isEnglish ? 'Dark' : 'Gelap', icon: Moon },
+  { value: 'system', label: isEnglish ? 'System' : 'Sistem', icon: Monitor },
 ] as const
 ---
 
@@ -22,7 +25,7 @@ const options = [
     class="text-ink-soft hover:bg-stone-soft hover:text-ink rounded-control flex size-11 items-center justify-center transition-colors"
     aria-haspopup="menu"
     aria-expanded="false"
-    aria-label="Tema warna"
+    aria-label={menuLabel}
     data-theme-trigger
   >
     {
@@ -39,7 +42,7 @@ const options = [
 
   <ul
     role="menu"
-    aria-label="Tema warna"
+    aria-label={menuLabel}
     class="border-line bg-raised rounded-card shadow-lift absolute top-full right-0 z-60 mt-2 hidden w-44 border p-1.5"
     data-theme-menu
   >

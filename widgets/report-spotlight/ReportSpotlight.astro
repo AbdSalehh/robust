@@ -1,0 +1,59 @@
+---
+import { toLocale } from '@/shared/i18n'
+/**
+ * The reporting story on a night band: the claim on the left over a dimmed photo, a real report
+ * screenshot on the right (a file slot the team replaces with the module's own report).
+ */
+import { Container } from '@/shared/ui'
+
+interface Props {
+  label?: string
+  title: string
+  body: string
+  screenshot: string
+  screenshotAlt: string
+}
+
+const {
+  label = toLocale(Astro.currentLocale) === 'en' ? 'Reports' : 'Laporan',
+  title,
+  body,
+  screenshot,
+  screenshotAlt,
+} = Astro.props
+---
+
+<section aria-labelledby="report-heading" class="py-6 md:py-10">
+  <Container>
+    <div
+      class="bg-night rounded-mark relative isolate grid items-center gap-10 overflow-hidden p-7 text-white md:p-12 lg:grid-cols-[1fr_1.15fr] lg:gap-14"
+      data-reveal
+    >
+      <img
+        src="/images/foto/laporan-latar.webp"
+        alt=""
+        width="1600"
+        height="893"
+        loading="lazy"
+        class="absolute inset-0 -z-20 h-full w-full object-cover opacity-35"
+      />
+      <span
+        aria-hidden="true"
+        class="from-night via-night/80 absolute inset-0 -z-10 bg-linear-to-l to-transparent"></span>
+      <div class="flex flex-col gap-4">
+        <span class="text-sm font-semibold text-red-400">{label}</span>
+        <h2 id="report-heading" class="heading-section">{title}</h2>
+        <p class="max-w-lg text-base leading-relaxed text-white/75">{body}</p>
+      </div>
+      <img
+        data-blur
+        src={screenshot}
+        alt={screenshotAlt}
+        width="1400"
+        height="990"
+        loading="lazy"
+        class="rounded-panel h-auto w-full ring-1 ring-white/10"
+      />
+    </div>
+  </Container>
+</section>

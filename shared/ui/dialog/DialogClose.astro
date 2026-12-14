@@ -1,4 +1,5 @@
 ---
+import { toLocale } from '@/shared/i18n'
 import { X } from '@lucide/astro'
 import { cn } from '@/shared/lib/cn'
 import { closeButtonClass } from './form-styles'
@@ -8,9 +9,10 @@ interface Props {
 }
 
 const { class: className } = Astro.props
+const label = toLocale(Astro.currentLocale) === 'en' ? 'Close' : 'Tutup'
 ---
 
 <button type="button" data-dialog-close class={cn(closeButtonClass, className)}>
   <X class="size-5" aria-hidden="true" />
-  <span class="sr-only">Tutup</span>
+  <span class="sr-only">{label}</span>
 </button>

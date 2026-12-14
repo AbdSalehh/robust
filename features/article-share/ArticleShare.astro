@@ -6,6 +6,7 @@
 import { SocialIcon, type BrandIcon } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 import { withUtm } from '@/shared/lib/utm'
+import { toLocale, type Localized } from '@/shared/i18n'
 
 interface Props {
   url: string
@@ -16,6 +17,27 @@ interface Props {
 }
 
 const { url, title, slug, layout = 'row', class: className } = Astro.props
+
+const copy = (
+  {
+    id: {
+      heading: 'Bagikan',
+      shareTo: 'Bagikan ke',
+      copyLabel: 'Salin tautan artikel',
+      copyTitle: 'Salin tautan',
+      copied: 'Tautan artikel disalin.',
+      copyFailed: 'Tautan belum bisa disalin. Salin dari bilah alamat browser.',
+    },
+    en: {
+      heading: 'Share',
+      shareTo: 'Share on',
+      copyLabel: 'Copy article link',
+      copyTitle: 'Copy link',
+      copied: 'Article link copied.',
+      copyFailed: 'The link could not be copied. Copy it from the address bar.',
+    },
+  } satisfies Localized<Record<string, string>>
+)[toLocale(Astro.currentLocale)]
 
 const tag = (source: string, medium = 'social') =>
   withUtm(url, { source, medium, campaign: 'kabar-robust', content: slug })
@@ -62,7 +84,7 @@ const buttonClass = cn(
       layout === 'stack' ? 'mb-1 basis-full' : 'mr-2',
     )}
   >
-    Bagikan
+    {copy.heading}
   </p>
   {
     networks.map((network) => (
@@ -71,7 +93,7 @@ const buttonClass = cn(
         target="_blank"
         rel="noopener noreferrer"
         class={buttonClass}
-        aria-label={`Bagikan ke ${network.label}`}
+        aria-label={`${copy.shareTo} ${network.label}`}
         title={network.label}
       >
         <SocialIcon platform={network.icon} class="size-4.5" />
@@ -82,8 +104,10 @@ const buttonClass = cn(
     type="button"
     class={buttonClass}
     data-copy-link={tag('salin-tautan', 'share')}
-    aria-label="Salin tautan artikel"
-    title="Salin tautan"
+    data-copied={copy.copied}
+    data-copy-failed={copy.copyFailed}
+    aria-label={copy.copyLabel}
+    title={copy.copyTitle}
   >
     <svg
       viewBox="0 0 24 24"
@@ -109,9 +133,9 @@ const buttonClass = cn(
       button.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(button.dataset.copyLink ?? '')
-          toast.success('Tautan artikel disalin.')
+          toast.success(button.dataset.copied ?? '')
         } catch {
-          toast.error('Tautan belum bisa disalin. Salin dari bilah alamat browser.')
+          toast.error(button.dataset.copyFailed ?? '')
         }
       })
     })

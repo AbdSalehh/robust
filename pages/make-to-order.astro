@@ -2,57 +2,104 @@
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
 import { ProblemStatement } from '@/widgets/problem-statement'
-import { FlowPanel } from '@/widgets/flow-panel'
-import { PointGrid } from '@/widgets/point-grid'
-import { InfoRows } from '@/widgets/info-rows'
+import { ProductStage } from '@/widgets/product-stage'
+import { ModuleFlowMap } from '@/widgets/module-flow-map'
+import { CapabilityGallery } from '@/widgets/capability-gallery'
 import { ClosingCta } from '@/widgets/closing-cta'
-import { makeToOrder } from '@/entities/solution'
+import { getSolution } from '@/entities/solution'
+import { toLocale, type Localized } from '@/shared/i18n'
 
 export const prerender = false
+
+const locale = toLocale(Astro.currentLocale)
+const makeToOrder = getSolution('makeToOrder', locale)
+const copy = (
+  {
+    id: {
+      metaTitle: 'Sistem Make-to-Order untuk Manufaktur Berbasis Pesanan – robustapp',
+      metaDescription:
+        'Setiap order punya spesifikasi, BOM, dan biaya sendiri. robustapp menelusuri semuanya dari penawaran sampai pengiriman.',
+      keywords: [
+        'ERP make-to-order',
+        'software manufaktur',
+        'manufaktur berbasis pesanan',
+        'BOM per order',
+        'HPP per order',
+      ],
+      title: 'Setiap order beda setelan. Jejaknya tetap satu jalur.',
+      lead: 'Penawaran, BOM, perintah kerja, sampai pengiriman tersambung per order, jadi Anda tahu posisi dan biaya riil setiap pesanan.',
+      flowTitle: 'Alur make-to-order dalam satu sistem',
+      flowLead: 'Semua bermuara di nomor pesanan, dari penawaran sampai tagihan.',
+      stageAlt:
+        'robustapp di browser dan ponsel: menu modul, data karyawan, dan daftar supplier invoice',
+      problemTitle: 'Sistem Anda dibuat untuk produksi massal. Bisnis Anda tidak.',
+      problemBody:
+        "Banyak sistem manufaktur menganggap produknya standar dan diproduksi berulang. Di bisnis make-to-order, setiap pesanan punya spesifikasi, BOM, dan jadwal sendiri. Akibatnya BOM dibuat di luar sistem, HPP dihitung belakangan, dan pertanyaan 'order ini sudah sampai mana?' dijawab lewat telepon ke lantai produksi.",
+      symptoms: [
+        'BOM dibuat di spreadsheet, di luar sistem.',
+        'HPP per order dihitung belakangan.',
+        '"Order ini sudah sampai mana?" dijawab lewat telepon ke pabrik.',
+      ],
+      outcomesTitle: 'Hasilnya',
+      audienceTitle: 'Untuk manufaktur berbasis pesanan',
+      audienceBody:
+        'Manufaktur diskrit berbasis pesanan: fabrikasi logam, mesin dan peralatan, furnitur, komponen, dan produk custom lainnya.',
+      closingTitle: 'Lihat satu order Anda berjalan dari penawaran sampai pengiriman.',
+    },
+    en: {
+      metaTitle: 'Make-to-Order System for Order-Based Manufacturing – robustapp',
+      metaDescription:
+        'Every order has its own specification, BOM, and costs. robustapp traces all of it from quotation to delivery.',
+      keywords: [
+        'make-to-order ERP',
+        'manufacturing software',
+        'order-based manufacturing',
+        'BOM per order',
+        'COGS per order',
+      ],
+      title: 'Every order is built differently. Its trail stays in one flow.',
+      lead: 'Quotation, BOM, work orders, and delivery are linked per order, so you know where each order stands and what it actually costs.',
+      flowTitle: 'The make-to-order flow in one system',
+      flowLead: 'Everything ends up in the order number, from quotation to invoice.',
+      stageAlt:
+        'robustapp in a browser and on a phone: module menu, employee records, and supplier invoices',
+      problemTitle: 'Your system was built for mass production. Your business was not.',
+      problemBody:
+        "Many manufacturing systems assume products are standard and made repeatedly. In make-to-order, every order has its own specification, BOM, and schedule. So BOMs are built outside the system, COGS is calculated after the fact, and 'where is this order now?' is answered by phoning the production floor.",
+      symptoms: [
+        'BOMs are built in spreadsheets, outside the system.',
+        'COGS per order is calculated after the fact.',
+        '"Where is this order now?" is answered by phoning the factory.',
+      ],
+      outcomesTitle: 'The results',
+      audienceTitle: 'For order-based manufacturers',
+      audienceBody:
+        'Discrete, order-based manufacturing: metal fabrication, machinery and equipment, furniture, components, and other custom products.',
+      closingTitle: 'See one of your orders run from quotation to delivery.',
+    },
+  } satisfies Localized<Record<string, string | string[]>>
+)[locale]
 ---
 
-<AppLayout
-  title="Sistem Make-to-Order untuk Manufaktur Berbasis Pesanan – robustapp"
-  description="Setiap order punya spesifikasi, BOM, dan biaya sendiri. robustapp menelusuri semuanya dari penawaran sampai pengiriman."
-  keywords={[
-    'ERP make-to-order',
-    'software manufaktur',
-    'manufaktur berbasis pesanan',
-    'BOM per order',
-    'HPP per order',
-  ]}
->
-  <PageIntro
-    title="Setiap order beda setelan. Jejaknya tetap satu jalur."
-    lead="Penawaran, BOM, perintah kerja, sampai pengiriman tersambung per order, jadi Anda tahu posisi dan biaya riil setiap pesanan."
-    whatsappMessage={makeToOrder.whatsappMessage}
-  >
-    <FlowPanel
-      slot="aside"
-      title="Alur make-to-order dalam satu sistem"
-      steps={makeToOrder.steps}
-    />
+<AppLayout title={copy.metaTitle} description={copy.metaDescription} keywords={copy.keywords}>
+  <PageIntro title={copy.title} lead={copy.lead} whatsappMessage={makeToOrder.whatsappMessage}>
+    <ProductStage slot="aside" alt={copy.stageAlt} priority />
   </PageIntro>
-  <ProblemStatement
-    title="Sistem Anda dibuat untuk produksi massal. Bisnis Anda tidak."
-    body="Banyak sistem manufaktur menganggap produknya standar dan diproduksi berulang. Di bisnis make-to-order, setiap pesanan punya spesifikasi, BOM, dan jadwal sendiri. Akibatnya BOM dibuat di luar sistem, HPP dihitung belakangan, dan pertanyaan 'order ini sudah sampai mana?' dijawab lewat telepon ke lantai produksi."
-    symptoms={[
-      'BOM dibuat di spreadsheet, di luar sistem.',
-      'HPP per order dihitung belakangan.',
-      '"Order ini sudah sampai mana?" dijawab lewat telepon ke pabrik.',
-    ]}
+  <ModuleFlowMap
+    title={copy.flowTitle}
+    lead={copy.flowLead}
+    hub={{ title: makeToOrder.hub.title, body: makeToOrder.hub.description }}
+    hubImage="/images/foto/solusi-make-to-order-pusat.webp"
+    steps={makeToOrder.steps.map((step) => ({ title: step.title, body: step.description }))}
   />
-  <PointGrid title="Hasilnya" points={makeToOrder.outcomes} variant="columns" />
-  <InfoRows
-    rows={[
-      {
-        title: 'Untuk manufaktur berbasis pesanan',
-        body: 'Manufaktur diskrit berbasis pesanan: fabrikasi logam, mesin dan peralatan, furnitur, komponen, dan produk custom lainnya.',
-      },
-    ]}
+  <ProblemStatement title={copy.problemTitle} body={copy.problemBody} symptoms={copy.symptoms} />
+  <CapabilityGallery
+    title={copy.outcomesTitle}
+    items={makeToOrder.outcomes.map((text, index) => ({
+      text,
+      image: `/images/foto/solusi-make-to-order-hasil-${index + 1}.webp`,
+    }))}
+    banner={{ label: copy.audienceTitle, body: copy.audienceBody }}
   />
-  <ClosingCta
-    title="Lihat satu order Anda berjalan dari penawaran sampai pengiriman."
-    whatsappMessage={makeToOrder.whatsappMessage}
-  />
+  <ClosingCta title={copy.closingTitle} whatsappMessage={makeToOrder.whatsappMessage} />
 </AppLayout>

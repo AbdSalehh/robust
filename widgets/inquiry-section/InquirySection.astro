@@ -2,13 +2,36 @@
 /** The demo booking form with the other ways to reach the team beside it (no map, per the user). */
 import { InquiryForm } from '@/features/inquiry-form'
 import { Container, WhatsAppButton } from '@/shared/ui'
-import { contact } from '@/shared/config/site'
+import { businessHours, contact } from '@/shared/config/site'
+import { toLocale, type Localized } from '@/shared/i18n'
+
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      heading: 'Lebih nyaman lewat chat?',
+      lead: 'Hubungi kami di WhatsApp. Kami membalas di jam kerja.',
+      phone: 'Telepon',
+      email: 'Email',
+      office: 'Kantor',
+      hours: 'Jam kerja',
+    },
+    en: {
+      heading: 'Prefer to chat?',
+      lead: 'Message us on WhatsApp. We reply during business hours.',
+      phone: 'Phone',
+      email: 'Email',
+      office: 'Office',
+      hours: 'Business hours',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
 
 const details = [
-  { label: 'Telepon', value: contact.phone, href: contact.phoneHref },
-  { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
-  { label: 'Kantor', value: contact.addressLines.join(', ') },
-  { label: 'Jam kerja', value: contact.businessHours },
+  { label: copy.phone, value: contact.phone, href: contact.phoneHref },
+  { label: copy.email, value: contact.email, href: `mailto:${contact.email}` },
+  { label: copy.office, value: contact.addressLines.join(', ') },
+  { label: copy.hours, value: businessHours(locale) },
 ]
 ---
 
@@ -17,10 +40,10 @@ const details = [
     <div class="flex flex-col gap-10 lg:sticky lg:top-28 lg:self-start" data-reveal>
       <div class="flex flex-col gap-4">
         <h2 id="inquiry-heading" class="text-ink text-2xl font-semibold tracking-[-0.02em]">
-          Lebih nyaman lewat chat?
+          {copy.heading}
         </h2>
         <p class="text-ink-soft text-base leading-relaxed">
-          Hubungi kami di WhatsApp. Kami membalas di jam kerja.
+          {copy.lead}
         </p>
         <div>
           <WhatsAppButton size="lg" />

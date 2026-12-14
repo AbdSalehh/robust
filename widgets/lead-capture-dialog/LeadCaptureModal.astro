@@ -1,5 +1,5 @@
 ---
-import { DEFAULT_LEAD_CAPTURE_TITLE } from '@/entities/compro-doc'
+import { getLeadCaptureTitle } from '@/entities/compro-doc'
 import { DownloadRecaptchaField } from '@/features/custom-recaptcha'
 import {
   Dialog,
@@ -11,6 +11,50 @@ import {
   submitButtonClass,
 } from '@/shared/ui'
 import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
+import { toLocale, type Localized } from '@/shared/i18n'
+
+const locale = toLocale(Astro.currentLocale)
+const defaultTitle = getLeadCaptureTitle(locale)
+const copy = (
+  {
+    id: {
+      description:
+        'Kami kirim tautan unduhan PDF ke email kantor Anda. Tautan hanya berlaku untuk dokumen ini.',
+      name: 'Nama',
+      namePlaceholder: 'Nama lengkap',
+      email: 'Email kantor',
+      emailPlaceholder: 'nama@perusahaan.co.id',
+      emailHint: 'Gunakan alamat yang bisa Anda buka sekarang; tautan dikirim ke sana.',
+      company: 'Nama perusahaan',
+      position: 'Jabatan',
+      positionPlaceholder: 'Contoh: Manajer Keuangan',
+      submit: 'Kirim tautan ke email saya',
+      submitting: 'Memproses...',
+      hint: 'Isi kolom bertanda * dan selesaikan reCAPTCHA untuk melanjutkan.',
+      incomplete: 'Lengkapi kolom wajib dan verifikasi reCAPTCHA.',
+      sent: 'Selesai. Tautan unduhan sedang dikirim ke email Anda.',
+      sendFailed: '',
+    },
+    en: {
+      description:
+        'We send a PDF download link to your work email. The link works for this document only.',
+      name: 'Name',
+      namePlaceholder: 'Full name',
+      email: 'Work email',
+      emailPlaceholder: 'name@company.co.id',
+      emailHint: 'Use an address you can open now; the link is sent there.',
+      company: 'Company name',
+      position: 'Job title',
+      positionPlaceholder: 'e.g. Finance Manager',
+      submit: 'Email me the link',
+      submitting: 'Processing...',
+      hint: 'Fill in the fields marked * and complete the reCAPTCHA to continue.',
+      incomplete: 'Complete the required fields and the reCAPTCHA check.',
+      sent: 'Done. The download link is on its way to your email.',
+      sendFailed: 'The link could not be sent. Please check the form and try again.',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
 ---
 
 <Dialog
@@ -25,24 +69,34 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
     <div class="flex flex-col gap-6 p-6 sm:p-8">
       <div class="flex flex-col gap-2 pr-10">
         <h2 id="lead-capture-title" class="text-ink text-xl font-semibold tracking-[-0.02em]">
-          {DEFAULT_LEAD_CAPTURE_TITLE}
+          {defaultTitle}
         </h2>
         <p id="lead-capture-description" class="text-ink-soft text-sm leading-relaxed">
-          Kami kirim tautan unduhan PDF ke email kantor Anda. Tautan hanya berlaku untuk dokumen
-          ini.
+          {copy.description}
         </p>
       </div>
 
-      <form data-lead-capture-form data-slug={COMPANY_PROFILE_SLUG} class="flex flex-col gap-4">
+      <form
+        data-lead-capture-form
+        data-slug={COMPANY_PROFILE_SLUG}
+        data-default-title={defaultTitle}
+        data-label-submit={copy.submit}
+        data-label-submitting={copy.submitting}
+        data-message-incomplete={copy.incomplete}
+        data-message-sent={copy.sent}
+        data-message-failed={copy.sendFailed}
+        class="flex flex-col gap-4"
+      >
         <div class="flex flex-col gap-1.5">
           <label class={labelClass} for="lc-full-name">
-            Nama <span class="text-accent">*</span>
+            {copy.name}
+            <span class="text-accent">*</span>
           </label>
           <input
             class={inputClass}
             id="lc-full-name"
             name="fullName"
-            placeholder="Nama lengkap"
+            placeholder={copy.namePlaceholder}
             minlength="2"
             maxlength="120"
             required
@@ -51,24 +105,26 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
 
         <div class="flex flex-col gap-1.5">
           <label class={labelClass} for="lc-email">
-            Email kantor <span class="text-accent">*</span>
+            {copy.email}
+            <span class="text-accent">*</span>
           </label>
           <input
             type="email"
             class={inputClass}
             id="lc-email"
             name="email"
-            placeholder="nama@perusahaan.co.id"
+            placeholder={copy.emailPlaceholder}
             required
           />
           <p class="text-ink-soft text-xs">
-            Gunakan alamat yang bisa Anda buka sekarang; tautan dikirim ke sana.
+            {copy.emailHint}
           </p>
         </div>
 
         <div class="flex flex-col gap-1.5">
           <label class={labelClass} for="lc-company">
-            Nama perusahaan <span class="text-accent">*</span>
+            {copy.company}
+            <span class="text-accent">*</span>
           </label>
           <input
             class={inputClass}
@@ -82,13 +138,14 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
 
         <div class="flex flex-col gap-1.5">
           <label class={labelClass} for="lc-position">
-            Jabatan <span class="text-accent">*</span>
+            {copy.position}
+            <span class="text-accent">*</span>
           </label>
           <input
             class={inputClass}
             id="lc-position"
             name="position"
-            placeholder="Contoh: Manajer Keuangan"
+            placeholder={copy.positionPlaceholder}
             maxlength="120"
             required
           />
@@ -97,10 +154,10 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
         <DownloadRecaptchaField />
 
         <button type="submit" data-submit-button disabled class={submitButtonClass}>
-          Kirim tautan ke email saya
+          {copy.submit}
         </button>
         <p data-submit-hint class="text-ink-soft text-xs">
-          Isi kolom bertanda * dan selesaikan reCAPTCHA untuk melanjutkan.
+          {copy.hint}
         </p>
       </form>
     </div>
@@ -109,7 +166,6 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
 
 <script>
   import {
-    DEFAULT_LEAD_CAPTURE_TITLE,
     comproDocStore,
     submitDownloadRequest,
     type LeadCaptureDialogDetail,
@@ -134,7 +190,8 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
     const isSubmitDisabled = isSubmitting || !form.checkValidity() || !verificationTokens.download
 
     submitButton.disabled = isSubmitDisabled
-    submitButton.textContent = isSubmitting ? 'Memproses...' : 'Kirim tautan ke email saya'
+    submitButton.textContent =
+      (isSubmitting ? form.dataset.labelSubmitting : form.dataset.labelSubmit) ?? ''
     submitHint.hidden = isSubmitting || !isSubmitDisabled
   }
 
@@ -147,7 +204,7 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
 
     const titleElement = dialog.querySelector('#lead-capture-title')
 
-    if (titleElement) titleElement.textContent = detail?.title || DEFAULT_LEAD_CAPTURE_TITLE
+    if (titleElement) titleElement.textContent = detail?.title || form.dataset.defaultTitle || ''
 
     form.dataset.slug = detail?.slug || 'hrk'
     form.reset()
@@ -170,7 +227,7 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
     const verificationToken = formData.get('verificationToken')?.toString() ?? ''
 
     if (!form.checkValidity() || !verificationToken) {
-      toast.error('Lengkapi kolom wajib dan verifikasi reCAPTCHA.')
+      toast.error(form.dataset.messageIncomplete ?? '')
 
       return
     }
@@ -185,12 +242,13 @@ import { COMPANY_PROFILE_SLUG } from '@/shared/config/site'
     })
 
     if (errorMessage) {
-      toast.error(errorMessage)
+      // The server's messages are Indonesian only, so English visitors get a generic one.
+      toast.error(form.dataset.messageFailed || errorMessage)
 
       return
     }
 
-    toast.success('Selesai. Tautan unduhan sedang dikirim ke email Anda.')
+    toast.success(form.dataset.messageSent ?? '')
     closeDialog(findDialog('lead-capture'))
   }
 

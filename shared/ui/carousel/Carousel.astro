@@ -1,4 +1,5 @@
 ---
+import { toLocale } from '@/shared/i18n'
 /**
  * Below 768px a card list becomes a horizontal track that advances by itself, so long card stacks
  * do not stretch the page; from 768px the grid passed in `class` takes over and the controls hide.
@@ -15,9 +16,19 @@ interface Props {
 }
 
 const { class: className, label, as: Tag = 'ul' } = Astro.props
+const isEnglish = toLocale(Astro.currentLocale) === 'en'
+const labels = isEnglish
+  ? { pause: 'Pause auto-scroll', play: 'Play auto-scroll', card: 'Card {n} of {total}' }
+  : { pause: 'Jeda geser otomatis', play: 'Putar geser otomatis', card: 'Kartu {n} dari {total}' }
 ---
 
-<div data-carousel class="min-w-0">
+<div
+  data-carousel
+  data-label-pause={labels.pause}
+  data-label-play={labels.play}
+  data-label-card={labels.card}
+  class="min-w-0"
+>
   <Tag
     data-carousel-track
     data-stagger
@@ -35,7 +46,7 @@ const { class: className, label, as: Tag = 'ul' } = Astro.props
     <button
       type="button"
       data-carousel-toggle
-      aria-label="Jeda geser otomatis"
+      aria-label={labels.pause}
       class="text-ink-soft hover:text-ink rounded-control flex size-11 items-center justify-center"
     >
       <svg
@@ -74,7 +85,9 @@ const { class: className, label, as: Tag = 'ul' } = Astro.props
 
     if (!track || !dots || !toggle || !controls) return
 
-    const items = [...track.children] as HTMLElement[]
+    const items = ([...track.children] as HTMLElement[]).filter(
+      (item) => !item.hasAttribute('data-carousel-skip'),
+    )
 
     if (items.length < 2) {
       controls.hidden = true
@@ -92,7 +105,9 @@ const { class: className, label, as: Tag = 'ul' } = Astro.props
       const dot = document.createElement('button')
 
       dot.type = 'button'
-      dot.ariaLabel = `Kartu ${position + 1} dari ${items.length}`
+      dot.ariaLabel = (root.dataset.labelCard ?? '')
+        .replace('{n}', String(position + 1))
+        .replace('{total}', String(items.length))
       dot.className = 'flex h-11 items-center px-1'
       dot.innerHTML =
         '<span class="bg-line block h-1.5 w-1.5 rounded-full transition-all duration-300"></span>'
@@ -117,7 +132,7 @@ const { class: className, label, as: Tag = 'ul' } = Astro.props
         mark.classList.toggle('w-1.5', !isActive)
         mark.classList.toggle('bg-line', !isActive)
       })
-      toggle.ariaLabel = paused ? 'Putar geser otomatis' : 'Jeda geser otomatis'
+      toggle.ariaLabel = (paused ? root.dataset.labelPlay : root.dataset.labelPause) ?? ''
       toggle.querySelector('[data-icon-pause]')?.classList.toggle('hidden', paused)
       toggle.querySelector('[data-icon-play]')?.classList.toggle('hidden', !paused)
     }

@@ -1,0 +1,46 @@
+---
+/** Links to the same page in the other language. Marked so the English link rewriter leaves it alone. */
+import { LOCALE_META, localizePath, toLocale, type Locale } from '@/shared/i18n'
+import { stripBase } from '@/shared/lib/base-path'
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  /** Shows the target language name instead of its code, for the mobile menu row. */
+  showLabel?: boolean
+  class?: string
+}
+
+const { showLabel = false, class: className } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const target: Locale = locale === 'id' ? 'en' : 'id'
+const href = localizePath(stripBase(Astro.url.pathname), target)
+const label = target === 'en' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'
+---
+
+<a
+  href={href}
+  hreflang={LOCALE_META[target].lang}
+  lang={LOCALE_META[target].lang}
+  data-locale-switch
+  aria-label={label}
+  title={label}
+  class={cn(
+    'text-ink-soft hover:text-ink hover:bg-stone-soft rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-2 text-sm font-semibold transition-colors',
+    className,
+  )}
+>
+  <svg
+    viewBox="0 0 24 24"
+    class="size-4"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9"></circle>
+    <path
+      d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"
+    ></path>
+  </svg>
+  {showLabel ? LOCALE_META[target].label : target.toUpperCase()}
+</a>

@@ -1,3 +1,5 @@
+import type { Locale } from '@/shared/i18n'
+
 export interface InquiryPayload {
   fullName: string
   jobTitle: string
@@ -59,6 +61,41 @@ export const INQUIRY_SOLUTIONS = [
 export type InquiryIndustry = (typeof INQUIRY_INDUSTRIES)[number]
 export type InquiryCompanySize = (typeof INQUIRY_COMPANY_SIZES)[number]
 export type InquirySolution = (typeof INQUIRY_SOLUTIONS)[number]
+
+/** English display labels; the values posted to the backend stay the Indonesian ones above. */
+const INDUSTRY_LABELS_EN: Record<InquiryIndustry, string> = {
+  'Konstruksi & EPC': 'Construction & EPC',
+  'Kontraktor & Engineering': 'Contractors & Engineering',
+  Distribusi: 'Distribution',
+  Pendidikan: 'Education',
+  'F&B': 'F&B',
+  'Manufaktur diskrit': 'Discrete manufacturing',
+  Lainnya: 'Other',
+}
+
+const COMPANY_SIZE_LABELS_EN: Record<InquiryCompanySize, string> = {
+  '1–50': '1–50 employees',
+  '51–200': '51–200 employees',
+  '201–500': '201–500 employees',
+  '501–1.000': '501–1,000 employees',
+  'Lebih dari 1.000': 'More than 1,000 employees',
+}
+
+const SOLUTION_LABELS_EN: Partial<Record<InquirySolution, string>> = {
+  Distribusi: 'Distribution',
+}
+
+export function industryLabel(industry: InquiryIndustry, locale: Locale): string {
+  return locale === 'en' ? INDUSTRY_LABELS_EN[industry] : industry
+}
+
+export function companySizeLabel(size: InquiryCompanySize, locale: Locale): string {
+  return locale === 'en' ? COMPANY_SIZE_LABELS_EN[size] : `${size} karyawan`
+}
+
+export function solutionLabel(solution: InquirySolution, locale: Locale): string {
+  return locale === 'en' ? (SOLUTION_LABELS_EN[solution] ?? solution) : solution
+}
 
 /** For the input's pattern attribute, which browsers compile with the v flag, hence the escapes. */
 export const INQUIRY_PHONE_PATTERN = '[0-9+\\(\\)\\- ]{6,30}'

@@ -1,14 +1,21 @@
 ---
 /** Customer quotes. The red double slash echoes the diagonal cut in the robustapp logomark. */
 import { Container, SectionTitle, Carousel, carouselItem } from '@/shared/ui'
-import { testimonials } from '@/entities/testimonial'
+import { getTestimonials } from '@/entities/testimonial'
+import { toLocale } from '@/shared/i18n'
 
 interface Props {
   title?: string
   lead?: string
 }
 
-const { title = 'Kata mereka yang sudah menjalankannya', lead } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const isEnglish = locale === 'en'
+const {
+  title = isEnglish ? 'From the teams already running it' : 'Kata mereka yang sudah menjalankannya',
+  lead,
+} = Astro.props
+const testimonials = getTestimonials(locale)
 ---
 
 <section aria-labelledby="testimonials-heading" class="py-12 md:py-16">
@@ -16,7 +23,10 @@ const { title = 'Kata mereka yang sudah menjalankannya', lead } = Astro.props
     <div data-reveal>
       <SectionTitle layout="stacked" id="testimonials-heading" {title} {lead} />
     </div>
-    <Carousel label="Testimoni pelanggan" class="md:grid md:grid-cols-3">
+    <Carousel
+      label={isEnglish ? 'Customer testimonials' : 'Testimoni pelanggan'}
+      class="md:grid md:grid-cols-3"
+    >
       {
         testimonials.map((testimonial) => (
           <li class={carouselItem}>
@@ -31,6 +41,11 @@ const { title = 'Kata mereka yang sudah menjalankannya', lead } = Astro.props
               <blockquote class="text-ink-soft text-[0.9375rem] leading-relaxed">
                 <p>“{testimonial.quote}”</p>
               </blockquote>
+              {isEnglish && (
+                <p class="text-ink-muted -mt-3 text-xs" lang="en">
+                  Translated from Indonesian.
+                </p>
+              )}
               <figcaption class="border-line mt-auto flex items-center gap-3 border-t pt-5 text-sm">
                 <img
                   src={testimonial.logo}

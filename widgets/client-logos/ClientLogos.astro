@@ -1,11 +1,13 @@
 ---
 /**
- * `strip` is the compact row under the home hero; `wall` adds industry filters (Pelanggan page).
- * Logos are monochrome (.client-logo in styles/main.css) so brand colors do not compete with the page.
+ * `strip` is the endless row under the home hero; `wall` is the grid with industry filters
+ * (Pelanggan page). Logos sit on white cards in both themes and keep their brand colors, as
+ * clients' logo rules require.
  */
-import { Container } from '@/shared/ui'
-import { clientCategories, clients } from '@/entities/client'
+import { Container, Marquee } from '@/shared/ui'
+import { clientCategories, clientCategoryLabel, clients } from '@/entities/client'
 import { cn } from '@/shared/lib/cn'
+import { toLocale, type Localized } from '@/shared/i18n'
 
 interface Props {
   variant?: 'strip' | 'wall'
@@ -13,25 +15,38 @@ interface Props {
 }
 
 const { variant = 'strip', title } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      sectionLabel: 'Pelanggan robustapp',
+      filterLabel: 'Saring berdasarkan industri',
+      all: 'Semua',
+    },
+    en: {
+      sectionLabel: 'robustapp clients',
+      filterLabel: 'Filter by industry',
+      all: 'All',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+const label = title ?? copy.sectionLabel
 const isWall = variant === 'wall'
-const shownClients = isWall ? clients : clients.slice(0, 12)
+const cardClass =
+  'border-line flex aspect-[16/7] items-center justify-center rounded-card border bg-white px-5 py-3'
+const logoClass = 'h-full w-full object-contain'
 const filterClass =
   'bg-stone-soft text-ink-soft hover:bg-stone hover:text-ink aria-pressed:bg-ink aria-pressed:text-surface min-h-10 rounded-full px-4 text-sm font-semibold transition-colors'
 ---
 
-<section
-  aria-label={title ?? 'Pelanggan robustapp'}
-  class={cn(isWall ? 'py-10 md:py-14' : 'py-6 md:py-8')}
-  data-client-logos
->
-  <Container class="flex flex-col gap-6">
-    {title && <p class="text-ink-muted text-sm font-semibold">{title}</p>}
-
-    {
-      isWall && (
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Saring berdasarkan industri">
+{
+  isWall ? (
+    <section aria-label={label} class="py-10 md:py-14" data-client-logos>
+      <Container class="flex flex-col gap-6">
+        {title && <p class="text-ink-muted text-sm font-semibold">{title}</p>}
+        <div class="flex flex-wrap gap-2" role="group" aria-label={copy.filterLabel}>
           <button type="button" class={filterClass} aria-pressed="true" data-client-filter="">
-            Semua
+            {copy.all}
           </button>
           {clientCategories.map((category) => (
             <button
@@ -40,35 +55,52 @@ const filterClass =
               aria-pressed="false"
               data-client-filter={category}
             >
-              {category}
+              {clientCategoryLabel(category, locale)}
             </button>
           ))}
         </div>
-      )
-    }
-
-    <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-      {
-        shownClients.map((client) => (
-          <li
-            class="rounded-card shadow-soft border-line overflow-hidden border bg-white dark:bg-[#1f1f1f]"
-            data-client-category={client.category ?? ''}
-          >
+        <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {clients.map((client) => (
+            <li class={cardClass} data-client-category={client.category ?? ''}>
+              <img
+                src={client.logo}
+                alt={client.name}
+                width="354"
+                height="155"
+                loading="lazy"
+                decoding="async"
+                class={logoClass}
+              />
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  ) : (
+    <section aria-label={label} class="py-8 md:py-10">
+      {title && (
+        <Container>
+          <p class="text-ink-muted text-sm font-semibold">{title}</p>
+        </Container>
+      )}
+      <Marquee label={label} class="mt-5">
+        {clients.map((client) => (
+          <div class={cn(cardClass, 'w-44 shrink-0 md:w-52')}>
             <img
               src={client.logo}
               alt={client.name}
               width="354"
-              height="244"
+              height="155"
               loading="lazy"
               decoding="async"
-              class="client-logo aspect-354/244 w-full"
+              class={logoClass}
             />
-          </li>
-        ))
-      }
-    </ul>
-  </Container>
-</section>
+          </div>
+        ))}
+      </Marquee>
+    </section>
+  )
+}
 
 <script>
   function setupClientFilters(): void {

@@ -2,13 +2,49 @@
 export const prerender = true
 
 import AppLayout from '@/app/layouts/AppLayout.astro'
-import { ARTICLE_TOPICS, ArticleService } from '@/entities/article'
+import { ARTICLE_TOPIC_LABELS, ARTICLE_TOPICS, ArticleService } from '@/entities/article'
+import { toLocale, type Localized } from '@/shared/i18n'
 import { ArticleCard } from '@/widgets/article-card'
 import { ClosingCta } from '@/widgets/closing-cta'
 import { Container } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 
-const articles = await ArticleService.list()
+const locale = toLocale(Astro.currentLocale)
+const copy = (
+  {
+    id: {
+      seoTitle:
+        'Kabar Robust: catatan tentang margin proyek, AI organisasi, dan robustapp GT League',
+      seoDescription:
+        'Artikel dari tim robustapp: cara membaca margin proyek selagi berjalan, AI yang bekerja di atas data perusahaan, regulasi ketenagakerjaan, dan cerita robustapp GT League.',
+      heading: 'Kabar Robust',
+      lead: 'Catatan tim robustapp dari lapangan: margin proyek yang bocor, AI yang bekerja di atas data perusahaan sendiri, regulasi baru, dan perjalanan robustapp GT League.',
+      filterLabel: 'Saring berdasarkan topik',
+      all: 'Semua',
+      listLabel: 'Daftar artikel',
+      shown: 'artikel ditampilkan',
+      closingTitle: 'Punya cerita yang mirip di perusahaan Anda?',
+      closingLead:
+        'Ceritakan alur kerja Anda. Tim robustapp akan menunjukkan di mana sistem bisa membantu.',
+    },
+    en: {
+      seoTitle:
+        'Robust News: notes on project margins, AI in the organisation, and robustapp GT League',
+      seoDescription:
+        'Articles from the robustapp team: reading project margins while the work is still running, AI that works on your own company data, labour regulation, and the robustapp GT League story.',
+      heading: 'Robust News',
+      lead: 'Field notes from the robustapp team: leaking project margins, AI that works on your own company data, new regulation, and the robustapp GT League journey.',
+      filterLabel: 'Filter by topic',
+      all: 'All',
+      listLabel: 'Articles',
+      shown: 'articles shown',
+      closingTitle: 'Seen something similar in your company?',
+      closingLead:
+        'Walk us through your workflow. The robustapp team will show where the system can help.',
+    },
+  } satisfies Localized<Record<string, string>>
+)[locale]
+const articles = await ArticleService.list(locale)
 const [latest, ...rest] = articles
 const topicCounts = ARTICLE_TOPICS.map((topic) => ({
   topic,
@@ -20,32 +56,26 @@ const filterClass =
 ---
 
 <AppLayout
-  title="Kabar Robust: catatan tentang margin proyek, AI organisasi, dan robustapp GT League"
-  description="Artikel dari tim robustapp: cara membaca margin proyek selagi berjalan, AI yang bekerja di atas data perusahaan, regulasi ketenagakerjaan, dan cerita robustapp GT League."
-  keywords={[
-    'Kabar Robust',
-    'artikel ERP',
-    'margin proyek',
-    'AI organisasi',
-    'robustapp GT League',
-  ]}
+  title={copy.seoTitle}
+  description={copy.seoDescription}
+  keywords={locale === 'en'
+    ? ['Robust News', 'ERP articles', 'project margin', 'AI in business', 'robustapp GT League']
+    : ['Kabar Robust', 'artikel ERP', 'margin proyek', 'AI organisasi', 'robustapp GT League']}
 >
   <section aria-labelledby="kabar-heading" class="pt-10 pb-6 md:pt-16 md:pb-10">
     <Container class="flex flex-col gap-8">
       <div class="grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16" data-reveal>
-        <h1 id="kabar-heading" class="heading-page text-ink">Kabar Robust</h1>
-        <p class="text-ink-soft text-base leading-relaxed md:text-lg">
-          Catatan tim robustapp dari lapangan: margin proyek yang bocor, AI yang bekerja di atas
-          data perusahaan sendiri, regulasi baru, dan perjalanan robustapp GT League.
-        </p>
+        <h1 id="kabar-heading" class="heading-page text-ink">{copy.heading}</h1>
+        <p class="text-ink-soft text-base leading-relaxed md:text-lg">{copy.lead}</p>
       </div>
       <div
         class="border-line scrollbar-hidden -mx-5 flex gap-6 overflow-x-auto border-b px-5 sm:mx-0 sm:px-0"
         role="group"
-        aria-label="Saring berdasarkan topik"
+        aria-label={copy.filterLabel}
       >
         <button type="button" class={filterClass} data-topic-filter="" aria-pressed="true">
-          Semua <span class="text-ink-muted text-xs tabular-nums">{articles.length}</span>
+          {copy.all}
+          <span class="text-ink-muted text-xs tabular-nums">{articles.length}</span>
         </button>
         {
           topicCounts.map(({ topic, count }) => (
@@ -55,7 +85,8 @@ const filterClass =
               data-topic-filter={topic}
               aria-pressed="false"
             >
-              {topic} <span class="text-ink-muted text-xs tabular-nums">{count}</span>
+              {ARTICLE_TOPIC_LABELS[locale][topic]}{' '}
+              <span class="text-ink-muted text-xs tabular-nums">{count}</span>
             </button>
           ))
         }
@@ -63,20 +94,23 @@ const filterClass =
     </Container>
   </section>
 
-  <section aria-label="Daftar artikel" class="pb-16 md:pb-24">
+  <section aria-label={copy.listLabel} class="pb-16 md:pb-24">
     <Container class="flex flex-col gap-14">
       {latest && <ArticleCard article={latest} variant="feature" headingLevel="h2" />}
       <div class="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3" data-article-grid>
         {rest.map((article) => <ArticleCard article={article} headingLevel="h2" />)}
       </div>
-      <p class="text-ink-soft sr-only" aria-live="polite" data-filter-status></p>
+      <p
+        class="text-ink-soft sr-only"
+        aria-live="polite"
+        data-filter-status
+        data-shown-label={copy.shown}
+      >
+      </p>
     </Container>
   </section>
 
-  <ClosingCta
-    title="Punya cerita yang mirip di perusahaan Anda?"
-    lead="Ceritakan alur kerja Anda. Tim robustapp akan menunjukkan di mana sistem bisa membantu."
-  />
+  <ClosingCta title={copy.closingTitle} lead={copy.closingLead} />
 </AppLayout>
 
 <script>
@@ -95,7 +129,7 @@ const filterClass =
           card.hidden = !visible
           if (visible) shown += 1
         })
-        if (status) status.textContent = `${shown} artikel ditampilkan`
+        if (status) status.textContent = `${shown} ${status.dataset.shownLabel ?? ''}`
       })
     })
   }

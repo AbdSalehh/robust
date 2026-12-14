@@ -1,0 +1,92 @@
+---
+import { toLocale } from '@/shared/i18n'
+/**
+ * What a module covers, drawn as a hub: the steps sit in two columns on either side of the step
+ * they all feed, which is a photo card in the middle (for finance, the general ledger).
+ */
+import { Container } from '@/shared/ui'
+
+interface FlowStep {
+  title: string
+  body: string
+}
+
+interface Props {
+  title: string
+  lead: string
+  hub: FlowStep
+  hubLabel?: string
+  hubImage: string
+  steps: FlowStep[]
+}
+
+const {
+  title,
+  lead,
+  hub,
+  hubLabel = toLocale(Astro.currentLocale) === 'en' ? 'Hub' : 'Pusat',
+  hubImage,
+  steps,
+} = Astro.props
+const half = Math.ceil(steps.length / 2)
+const columns = [steps.slice(0, half), steps.slice(half)]
+---
+
+<section aria-labelledby="flow-heading" class="bg-stone-soft py-12 md:py-20">
+  <Container class="flex flex-col gap-8 md:gap-12">
+    <div class="flex max-w-2xl flex-col gap-3" data-reveal>
+      <h2 id="flow-heading" class="heading-section text-ink">{title}</h2>
+      <p class="text-ink-soft text-base leading-relaxed md:text-lg">{lead}</p>
+    </div>
+
+    <div
+      class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-5"
+      data-reveal
+    >
+      <figure
+        class="rounded-mark bg-night relative isolate flex min-h-80 flex-col justify-end overflow-hidden p-6 text-white lg:col-start-2 lg:row-start-1 lg:min-h-[30rem]"
+      >
+        <img
+          data-blur
+          src={hubImage}
+          alt=""
+          width="1024"
+          height="683"
+          loading="lazy"
+          class="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <span
+          aria-hidden="true"
+          class="from-night/95 via-night/40 absolute inset-0 -z-10 bg-linear-to-t to-transparent"
+        ></span>
+        <span
+          aria-hidden="true"
+          class="clip-parallelogram bg-primary absolute top-0 -left-10 -z-10 h-full w-24 opacity-90"
+        ></span>
+        <figcaption class="flex flex-col gap-2">
+          <span class="text-sm font-semibold text-red-400">{hubLabel}</span>
+          <h3 class="text-2xl leading-tight md:text-3xl">{hub.title}</h3>
+          <p class="text-[0.9375rem] leading-relaxed text-white/80">{hub.body}</p>
+        </figcaption>
+      </figure>
+
+      {
+        columns.map((column, columnIndex) => (
+          <ul
+            class:list={[
+              'flex flex-col gap-3',
+              columnIndex === 0 ? 'lg:col-start-1 lg:row-start-1' : 'lg:col-start-3 lg:row-start-1',
+            ]}
+          >
+            {column.map((step) => (
+              <li class="bg-surface rounded-card border-primary flex flex-col gap-1.5 border-t-2 p-5">
+                <h3 class="text-ink text-base leading-snug">{step.title}</h3>
+                <p class="text-ink-soft text-sm leading-relaxed">{step.body}</p>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </Container>
+</section>

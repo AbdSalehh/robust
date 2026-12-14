@@ -1,0 +1,44 @@
+---
+/** A real robustapp screen on a white card, floating on the slanted hero stage. */
+import { SlantStage } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  src?: string
+  alt: string
+  width?: number
+  height?: number
+  background?: string
+  priority?: boolean
+  class?: string
+}
+
+const {
+  src = '/images/hrk/robustapp-smart-views.webp',
+  alt,
+  width = 1600,
+  height = 917,
+  background = '/images/foto/beranda-hero-latar.webp',
+  priority = false,
+  class: className,
+} = Astro.props
+---
+
+<SlantStage
+  background={background}
+  loading={priority ? 'eager' : 'lazy'}
+  class={cn('aspect-[5/4] w-full', className)}
+>
+  <div class="rounded-card shadow-lift w-full bg-white p-2">
+    <img
+      data-blur
+      {src}
+      {alt}
+      {width}
+      {height}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      class="rounded-control h-auto w-full"
+    />
+  </div>
+</SlantStage>

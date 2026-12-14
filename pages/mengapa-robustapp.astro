@@ -8,62 +8,164 @@ import { cn } from '@/shared/lib/cn'
 import { PageIntro } from '@/widgets/page-intro'
 import { PointGrid, type Point } from '@/widgets/point-grid'
 import { ClosingCta } from '@/widgets/closing-cta'
+import { toLocale, type Localized } from '@/shared/i18n'
 
-const whatsappMessage =
-  'Halo tim robustapp, saya ingin konsultasi tentang kebutuhan sistem perusahaan saya.'
+const locale = toLocale(Astro.currentLocale)
 
-const reasons: Point[] = [
+const copy = (
   {
-    title: 'Disetel untuk proses Anda',
-    icon: 'steering',
-    body: 'Alur persetujuan, struktur entitas, dan cara kerja divisi disesuaikan dengan perusahaan Anda. Tim bekerja di dalam sistem, bukan di sekitarnya.',
-  },
+    id: {
+      metaTitle: 'Mengapa robustapp | Sistem yang Disetel untuk Proses Bisnis Anda',
+      metaDescription:
+        'Sistem bisnis yang disetel untuk proses perusahaan Anda, paham regulasi Indonesia, tanpa biaya tersembunyi, dan didampingi tim lokal di Jakarta.',
+      keywords: ['mengapa robustapp', 'ERP Indonesia', 'software ERP lokal', 'implementasi ERP'],
+      whatsappMessage:
+        'Halo tim robustapp, saya ingin konsultasi tentang kebutuhan sistem perusahaan saya.',
+      title: 'Bisnis Anda sudah naik kelas. Sistemnya harus ikut naik.',
+      lead: 'Bukan sekadar perangkat lunak, tapi fondasi data perusahaan untuk perjalanan bisnis yang panjang.',
+      consultLabel: 'Konsultasi Gratis',
+      bannerAlt: 'robustapp di laptop dan dua layar: halaman masuk, daftar laporan, dan menu modul',
+      reasonsTitle: 'Alasan perusahaan memilih robustapp',
+      ownershipTitle: 'Bayar yang Anda butuhkan. Tambah modul kapan saja.',
+      ownershipLabel: 'Cara berlangganan robustapp',
+      featuresTitle: 'Fitur inti untuk operasional multi-entitas',
+      featuresLead:
+        'Satu aplikasi untuk banyak perusahaan, lokasi, mata uang, dan jenjang persetujuan.',
+      closingTitle: 'Diskusikan kebutuhan sistem perusahaan Anda bersama tim kami.',
+    },
+    en: {
+      metaTitle: 'Why robustapp | A System Tuned to Your Business Processes',
+      metaDescription:
+        'A business system tuned to your company processes, built for Indonesian regulations, with no hidden costs and a local team in Jakarta beside you.',
+      keywords: ['why robustapp', 'Indonesia ERP', 'local ERP software', 'ERP implementation'],
+      whatsappMessage:
+        'Hello robustapp team, I would like a consultation about my company system needs.',
+      title: 'Your business has moved up a level. Your system has to follow.',
+      lead: 'Not just software, but a company data foundation for the long run.',
+      consultLabel: 'Free Consultation',
+      bannerAlt:
+        'robustapp on a laptop and two screens: sign-in page, report list, and module menu',
+      reasonsTitle: 'Why companies choose robustapp',
+      ownershipTitle: 'Pay for what you need. Add modules any time.',
+      ownershipLabel: 'How a robustapp subscription works',
+      featuresTitle: 'Core features for multi-entity operations',
+      featuresLead:
+        'One application for many companies, locations, currencies, and approval levels.',
+      closingTitle: 'Talk through your company system needs with our team.',
+    },
+  } satisfies Localized<Record<string, string | string[]>>
+)[locale]
+
+const reasons = (
   {
-    title: 'Tanpa biaya tersembunyi',
-    icon: 'fuel',
-    body: 'Lisensi, implementasi, dan dukungan dijelaskan sejak awal. Tidak ada tagihan kejutan di tengah jalan.',
-  },
-  {
-    title: 'Paham regulasi Indonesia',
-    icon: 'marshal-flag',
-    body: 'PSAK, PPN, PPh21, BPJS, dan e-Faktur sudah jadi bagian dari sistem, dan ikut diperbarui saat aturannya berubah.',
-  },
-  {
-    title: 'Tim lokal yang mendampingi',
-    icon: 'pit-wrench',
-    body: 'Tim implementasi dan support di Jakarta yang mengerti cara kerja perusahaan Indonesia, termasuk jenjang persetujuan dan dinamika antardivisi.',
-  },
-  {
-    title: 'Satu catatan terintegrasi',
-    icon: 'gauge',
-    body: 'Semua divisi bekerja dari data yang sama. Rapat tidak lagi habis untuk mencocokkan angka.',
-  },
-  {
-    title: '25 tahun pengalaman',
-    icon: 'timer',
-    body: 'Bagian dari Penta Sinergi Grup, dipercaya lebih dari 1.000 pelanggan.',
-  },
-]
+    id: [
+      {
+        title: 'Disetel untuk proses Anda',
+        icon: 'steering',
+        body: 'Alur persetujuan, struktur entitas, dan cara kerja divisi disesuaikan dengan perusahaan Anda. Tim bekerja di dalam sistem, bukan di sekitarnya.',
+      },
+      {
+        title: 'Tanpa biaya tersembunyi',
+        icon: 'fuel',
+        body: 'Lisensi, implementasi, dan dukungan dijelaskan sejak awal. Tidak ada tagihan kejutan di tengah jalan.',
+      },
+      {
+        title: 'Paham regulasi Indonesia',
+        icon: 'marshal-flag',
+        body: 'PSAK, PPN, PPh21, BPJS, dan e-Faktur sudah jadi bagian dari sistem, dan ikut diperbarui saat aturannya berubah.',
+      },
+      {
+        title: 'Tim lokal yang mendampingi',
+        icon: 'pit-wrench',
+        body: 'Tim implementasi dan support di Jakarta yang mengerti cara kerja perusahaan Indonesia, termasuk jenjang persetujuan dan dinamika antardivisi.',
+      },
+      {
+        title: 'Satu catatan terintegrasi',
+        icon: 'gauge',
+        body: 'Semua divisi bekerja dari data yang sama. Rapat tidak lagi habis untuk mencocokkan angka.',
+      },
+      {
+        title: '25 tahun pengalaman',
+        icon: 'timer',
+        body: 'Bagian dari Penta Sinergi Grup, dipercaya lebih dari 1.000 pelanggan.',
+      },
+    ],
+    en: [
+      {
+        title: 'Tuned to your processes',
+        icon: 'steering',
+        body: 'Approval flows, entity structure, and the way each division works are configured for your company. Your team works inside the system, not around it.',
+      },
+      {
+        title: 'No hidden costs',
+        icon: 'fuel',
+        body: 'Licences, implementation, and support are explained from the start. No surprise invoices along the way.',
+      },
+      {
+        title: 'Built for Indonesian regulations',
+        icon: 'marshal-flag',
+        body: 'PSAK, VAT, PPh21, BPJS, and e-Faktur are part of the system, and are updated when the rules change.',
+      },
+      {
+        title: 'A local team beside you',
+        icon: 'pit-wrench',
+        body: 'Implementation and support teams in Jakarta who understand how Indonesian companies work, including approval levels and dynamics between divisions.',
+      },
+      {
+        title: 'One integrated record',
+        icon: 'gauge',
+        body: 'Every division works from the same data. Meetings no longer go on reconciling numbers.',
+      },
+      {
+        title: '25 years of experience',
+        icon: 'timer',
+        body: 'Part of Penta Sinergi Group, trusted by more than 1,000 customers.',
+      },
+    ],
+  } satisfies Localized<Point[]>
+)[locale]
 
 /** Benefits and the feature list below are adopted from the previous robustapp site. */
-const ownership = [
+const ownership = (
   {
-    title: 'Modular',
-    body: 'Implementasikan modul yang dibutuhkan sekarang, bukan seluruh sistem. Investasi awal lebih ringan, modal kembali lebih cepat.',
-  },
-  {
-    title: 'Berlangganan',
-    body: 'Biaya bulanan yang sudah termasuk layanan cloud, sehingga beban investasi berubah menjadi beban operasional.',
-  },
-  {
-    title: 'Berbasis cloud',
-    body: 'Infrastruktur dikelola untuk Anda, dengan server di Indonesia. Tim TI tidak perlu menyiapkan server sendiri.',
-  },
-  {
-    title: 'Dari mana saja',
-    body: 'Data, persetujuan, dan laporan bisa diakses dari laptop, tablet, maupun ponsel.',
-  },
-]
+    id: [
+      {
+        title: 'Modular',
+        body: 'Implementasikan modul yang dibutuhkan sekarang, bukan seluruh sistem. Investasi awal lebih ringan, modal kembali lebih cepat.',
+      },
+      {
+        title: 'Berlangganan',
+        body: 'Biaya bulanan yang sudah termasuk layanan cloud, sehingga beban investasi berubah menjadi beban operasional.',
+      },
+      {
+        title: 'Berbasis cloud',
+        body: 'Infrastruktur dikelola untuk Anda, dengan server di Indonesia. Tim TI tidak perlu menyiapkan server sendiri.',
+      },
+      {
+        title: 'Dari mana saja',
+        body: 'Data, persetujuan, dan laporan bisa diakses dari laptop, tablet, maupun ponsel.',
+      },
+    ],
+    en: [
+      {
+        title: 'Modular',
+        body: 'Implement the modules you need now, not the whole system. A lighter upfront investment and a faster payback.',
+      },
+      {
+        title: 'Subscription',
+        body: 'A monthly fee that includes cloud services, turning a capital expense into an operating expense.',
+      },
+      {
+        title: 'Cloud-based',
+        body: 'Infrastructure is managed for you, with servers in Indonesia. Your IT team does not need to set up its own servers.',
+      },
+      {
+        title: 'From anywhere',
+        body: 'Data, approvals, and reports are available on laptop, tablet, or phone.',
+      },
+    ],
+  } satisfies Localized<{ title: string; body: string }[]>
+)[locale]
 
 const coreFeatures = [
   'Multi Currency',
@@ -79,23 +181,19 @@ const coreFeatures = [
 ]
 ---
 
-<AppLayout
-  title="Mengapa robustapp | Sistem yang Disetel untuk Proses Bisnis Anda"
-  description="Sistem bisnis yang disetel untuk proses perusahaan Anda, paham regulasi Indonesia, tanpa biaya tersembunyi, dan didampingi tim lokal di Jakarta."
-  keywords={['mengapa robustapp', 'ERP Indonesia', 'software ERP lokal', 'implementasi ERP']}
->
+<AppLayout title={copy.metaTitle} description={copy.metaDescription} keywords={copy.keywords}>
   <PageIntro
-    title="Bisnis Anda sudah naik kelas. Sistemnya harus ikut naik."
-    lead="Bukan sekadar perangkat lunak, tapi fondasi data perusahaan untuk perjalanan bisnis yang panjang."
-    primaryLabel="Konsultasi Gratis"
+    title={copy.title}
+    lead={copy.lead}
+    primaryLabel={copy.consultLabel}
     primaryHref={DEMO_PATH}
-    {whatsappMessage}
+    whatsappMessage={copy.whatsappMessage}
   >
     <div slot="aside" class="bg-stone-soft rounded-mark overflow-hidden">
       <img
         data-blur
         src="/images/hrk/robustapp-banner.webp"
-        alt="robustapp di laptop dan dua layar: halaman masuk, daftar laporan, dan menu modul"
+        alt={copy.bannerAlt}
         width="2048"
         height="1268"
         fetchpriority="high"
@@ -103,16 +201,16 @@ const coreFeatures = [
       />
     </div>
   </PageIntro>
-  <PointGrid title="Alasan perusahaan memilih robustapp" points={reasons} />
+  <PointGrid title={copy.reasonsTitle} points={reasons} />
 
   <section aria-labelledby="ownership-heading" class="py-6 md:py-8">
     <Container class="flex flex-col gap-8">
       <h2 id="ownership-heading" class="heading-section text-ink max-w-2xl" data-reveal>
-        Bayar yang Anda butuhkan. Tambah modul kapan saja.
+        {copy.ownershipTitle}
       </h2>
       <Carousel
         as="dl"
-        label="Cara berlangganan robustapp"
+        label={copy.ownershipLabel}
         class="md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-10 lg:grid-cols-4"
       >
         {
@@ -131,10 +229,10 @@ const coreFeatures = [
     <Container class="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
       <div class="flex flex-col gap-4" data-reveal>
         <h2 id="core-features-heading" class="heading-section text-ink">
-          Fitur inti untuk operasional multi-entitas
+          {copy.featuresTitle}
         </h2>
         <p class="text-ink-soft text-base leading-relaxed">
-          Satu aplikasi untuk banyak perusahaan, lokasi, mata uang, dan jenjang persetujuan.
+          {copy.featuresLead}
         </p>
       </div>
       <ol class="grid grid-cols-2 content-start gap-x-5 sm:gap-x-8" data-stagger>
@@ -152,9 +250,9 @@ const coreFeatures = [
     </Container>
   </section>
   <ClosingCta
-    title="Diskusikan kebutuhan sistem perusahaan Anda bersama tim kami."
-    primaryLabel="Konsultasi Gratis"
+    title={copy.closingTitle}
+    primaryLabel={copy.consultLabel}
     primaryHref={DEMO_PATH}
-    {whatsappMessage}
+    whatsappMessage={copy.whatsappMessage}
   />
 </AppLayout>

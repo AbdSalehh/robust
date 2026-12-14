@@ -1,6 +1,6 @@
 ---
 title: "Melampaui Value Trap: Mengakselerasi AI dari Produktivitas Individu Menuju Transformasi Organisasi"
-description: "Pengesahan Undang-Undang Ketenagakerjaan terbaru mengubah lanskap kepatuhan dan manajemen sumber daya manusia (human capital) di Indonesia"
+description: "Banyak perusahaan sudah memakai AI, tetapi nilainya tertahan di produktivitas individu. Catatan dari webinar robustapp dan Penta Sinergi Grup tentang cara membawa AI ke alur kerja lintas departemen."
 publishedAt: 2026-10-09T05:29:41+00:00
 topic: "AI Organisasi"
 cover: { src: "/images/kabar/melampaui-value-trap-mengakselerasi-ai-dari-produktivitas-individu-menuju-transformasi-organisasi/sampul.webp", width: 1600, height: 900 }

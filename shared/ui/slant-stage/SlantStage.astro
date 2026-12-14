@@ -1,0 +1,51 @@
+---
+/**
+ * The hero visual from the 2027 feedback: a trapezoid photo frame crossed by a red diagonal band and
+ * a pale one, with the slot (a screenshot card) floating on top. The photo is a purpose-named slot
+ * the client will replace.
+ */
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  background: string
+  /** The photo is decoration; the slot carries the meaning. */
+  backgroundWidth?: number
+  backgroundHeight?: number
+  loading?: 'lazy' | 'eager'
+  class?: string
+  contentClass?: string
+}
+
+const {
+  background,
+  backgroundWidth = 1600,
+  backgroundHeight = 893,
+  loading = 'lazy',
+  class: className,
+  contentClass,
+} = Astro.props
+---
+
+<div class={cn('clip-trapezoid bg-stone relative isolate overflow-hidden', className)}>
+  <img
+    data-blur
+    src={background}
+    alt=""
+    width={backgroundWidth}
+    height={backgroundHeight}
+    {loading}
+    class="absolute inset-0 -z-10 h-full w-full object-cover"
+  />
+  <span aria-hidden="true" class="absolute inset-0 -z-10 bg-white/35 dark:bg-black/45"></span>
+  <span
+    aria-hidden="true"
+    class="bg-primary absolute inset-0 -z-10 [clip-path:polygon(50%_0,84%_0,54%_100%,18%_100%)]"
+  ></span>
+  <span
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 bg-white/55 [clip-path:polygon(92%_0,100%_0,100%_100%,64%_100%)] dark:bg-white/20"
+  ></span>
+  <div class={cn('flex h-full items-center justify-center py-[7%] pr-[6%] pl-[15%]', contentClass)}>
+    <slot />
+  </div>
+</div>

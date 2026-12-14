@@ -11,8 +11,8 @@
 @custom-variant tall (@media (min-width: 64rem) and (min-height: 45.0625rem) and (max-aspect-ratio: 1999/1000));
 @custom-variant short (@media (min-width: 64rem) and ((max-height: 45rem) or (min-aspect-ratio: 2/1)));
 
-/* robustapp direction: Plus Jakarta Sans everywhere; Tomorrow italic only inside `.gt-livery`, the
-   sections that tell the robustapp GT League story. Warm ink #170000 on paper. The one shaped corner
+/* robustapp direction: Tomorrow semibold italic for every headline (h1 to h3), Plus Jakarta Sans for
+   everything else. Warm ink #170000 on paper. The one shaped corner
    is `rounded-mark`, taken from the logomark. `night` is the dark band behind white text in both themes. */
 @theme {
   --breakpoint-xs: 480px;
@@ -40,6 +40,42 @@
 
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: 'Tomorrow', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+
+  --animate-marquee: marquee var(--duration) linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+}
+
+@theme inline {
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
 }
 
 /* Heading scale shared by every section, so weights and tracking never drift between widgets. */
@@ -47,7 +83,7 @@
   font-size: clamp(2.3rem, 3.6vw, 4rem);
   line-height: 1.04;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -55,7 +91,7 @@
   font-size: clamp(2.2rem, 4.6vw, 3.4rem);
   line-height: 1.06;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -63,7 +99,7 @@
   font-size: clamp(1.75rem, 3.4vw, 2.75rem);
   line-height: 1.08;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -107,6 +143,61 @@
   background-size: 0.75rem 0.75rem;
 }
 
+/* Slanted frames from the v3 livery: the left edge leans like the logomark's diagonal cut. */
+@utility clip-trapezoid {
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+@utility clip-parallelogram {
+  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+}
+
+/* Glowing border that follows the pointer (GlowingCard). --start is the angle, --active 0 or 1. */
+.glow-ring {
+  --spread: 24;
+  --start: 0;
+  --active: 0;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glow-ring::after {
+  position: absolute;
+  inset: -1.5px;
+  border: 1.5px solid transparent;
+  border-radius: inherit;
+  background: conic-gradient(
+      from 236deg at 50% 50%,
+      var(--color-primary),
+      #ff7a59,
+      var(--color-primary),
+      #ffd2c2,
+      var(--color-primary)
+    )
+    border-box;
+  content: '';
+  mask:
+    linear-gradient(#0000, #0000) padding-box,
+    conic-gradient(
+        from calc((var(--start) - var(--spread)) * 1deg),
+        #0000 0deg,
+        #fff,
+        #0000 calc(var(--spread) * 2deg)
+      )
+      border-box;
+  mask-composite: intersect;
+  opacity: var(--active);
+  transition: opacity 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-ring::after {
+    transition: none;
+  }
+}
+
 @utility label-sm {
   font-size: 0.8125rem;
   font-weight: 600;
@@ -144,9 +235,11 @@
   }
 
   /* GT sections wear the race livery: Tomorrow italic on their headings and figures. */
-  :where(.gt-livery) :is(h1, h2, h3, .gt-figure) {
+  /* Headlines wear the race livery; widgets set only size. `.gt-figure` borrows the face for numbers. */
+  :where(h1, h2, h3, .gt-figure) {
     font-family: var(--font-display);
     font-style: italic;
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
 
@@ -180,22 +273,6 @@
   button:disabled {
     cursor: not-allowed;
   }
-}
-
-/* Logos were cropped on a #1f1f1f tile; grayscale + invert turns the tile white and the marks dark. */
-.client-logo {
-  filter: grayscale(1) invert(1) brightness(1.14);
-  opacity: 0.8;
-  transition: opacity 150ms ease-out;
-}
-
-.client-logo:hover {
-  opacity: 1;
-}
-
-/* Dark theme: no inversion, and the cell takes the tile's own #1f1f1f so the crop edges disappear. */
-.dark .client-logo {
-  filter: grayscale(1);
 }
 
 /* Initial state for scroll reveals; .motion-ready is only set when JS runs and motion is allowed. */
@@ -232,12 +309,6 @@ img[data-blur]:not([data-blur='done']) {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .client-logo {
-    transition: none;
-  }
-}
-
 iframe[src*='recaptcha'],
 iframe[title*='recaptcha' i],
 .grecaptcha-badge {
@@ -259,7 +330,7 @@ iframe[title*='recaptcha' i],
     color: var(--color-ink);
     font-size: clamp(1.5rem, 2.4vw, 1.875rem);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.01em;
     line-height: 1.2;
     text-wrap: balance;
     scroll-margin-top: 6rem;
@@ -270,7 +341,7 @@ iframe[title*='recaptcha' i],
     color: var(--color-ink);
     font-size: 1.1875rem;
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
     line-height: 1.3;
   }
 

@@ -1,0 +1,48 @@
+---
+/**
+ * A photo or screenshot in the slanted livery frame. `trapezoid` leans only the left edge (hero and
+ * section photos); `parallelogram` leans both, with a red block offset behind it like the v3 cards.
+ */
+import { cn } from '@/shared/lib/cn'
+
+interface Props {
+  src: string
+  alt: string
+  width: number
+  height: number
+  shape?: 'trapezoid' | 'parallelogram'
+  loading?: 'lazy' | 'eager'
+  fetchpriority?: 'high' | 'auto'
+  class?: string
+  imageClass?: string
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  shape = 'trapezoid',
+  loading = 'lazy',
+  fetchpriority,
+  class: className,
+  imageClass,
+} = Astro.props
+const clip = shape === 'trapezoid' ? 'clip-trapezoid' : 'clip-parallelogram'
+---
+
+<div class={cn('relative isolate', className)}>
+  <span
+    aria-hidden="true"
+    class={cn('bg-primary absolute inset-0 -z-10 translate-x-3 translate-y-3', clip)}></span>
+  <img
+    data-blur
+    {src}
+    {alt}
+    {width}
+    {height}
+    {loading}
+    {fetchpriority}
+    class={cn('bg-stone-soft h-full w-full object-cover', clip, imageClass)}
+  />
+</div>

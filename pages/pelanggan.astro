@@ -2,44 +2,86 @@
 export const prerender = false
 
 import { IntroFacts } from '@/widgets/intro-facts'
-import { clientCategories } from '@/entities/client'
+import { clientCategories, clientCategoryLabel } from '@/entities/client'
 import AppLayout from '@/app/layouts/AppLayout.astro'
 import { PageIntro } from '@/widgets/page-intro'
 import { ClientLogos } from '@/widgets/client-logos'
 import { TestimonialList } from '@/widgets/testimonial-list'
 import { ClosingCta } from '@/widgets/closing-cta'
+import { toLocale, type Localized } from '@/shared/i18n'
+
+const locale = toLocale(Astro.currentLocale)
+
+const copy = (
+  {
+    id: {
+      metaTitle: 'Pelanggan & Studi Kasus – robustapp',
+      metaDescription:
+        'Perusahaan dari berbagai industri dan kota di Indonesia mempercayakan data bisnisnya pada robustapp. Lihat pelanggan dan cerita mereka.',
+      keywords: [
+        'pelanggan robustapp',
+        'studi kasus ERP Indonesia',
+        'testimoni ERP',
+        'klien sistem bisnis terintegrasi',
+      ],
+      title: 'Mereka sudah menjalankannya.',
+      lead: 'Perusahaan dari berbagai industri dan kota di Indonesia mempercayakan data bisnisnya pada robustapp.',
+      introWhatsappMessage:
+        'Halo tim robustapp, saya ingin tahu bagaimana perusahaan lain menjalankan robustapp.',
+      factsTitle: 'Pelanggan robustapp',
+      customersValue: '1.000+',
+      customersLabel: 'pelanggan di Indonesia',
+      yearsValue: '25 tahun',
+      yearsLabel: 'mendampingi bisnis lewat HRK',
+      sectorsTitle: 'Antara lain dari sektor',
+      closingTitle: 'Bisnis Anda bisa jadi cerita berikutnya.',
+      closingWhatsappMessage:
+        'Halo tim robustapp, saya ingin menjadwalkan demo untuk perusahaan saya.',
+    },
+    en: {
+      metaTitle: 'Customers & Case Studies – robustapp',
+      metaDescription:
+        'Companies across industries and cities in Indonesia trust robustapp with their business data. Meet our customers and read their stories.',
+      keywords: [
+        'robustapp customers',
+        'Indonesia ERP case studies',
+        'ERP testimonials',
+        'integrated business system clients',
+      ],
+      title: 'They already run on it.',
+      lead: 'Companies across industries and cities in Indonesia trust robustapp with their business data.',
+      introWhatsappMessage:
+        'Hello robustapp team, I would like to know how other companies run robustapp.',
+      factsTitle: 'robustapp customers',
+      customersValue: '1,000+',
+      customersLabel: 'customers in Indonesia',
+      yearsValue: '25 years',
+      yearsLabel: 'supporting businesses through HRK',
+      sectorsTitle: 'Sectors include',
+      closingTitle: 'Your business could be the next story.',
+      closingWhatsappMessage: 'Hello robustapp team, I would like to book a demo for my company.',
+    },
+  } satisfies Localized<Record<string, string | string[]>>
+)[locale]
 ---
 
-<AppLayout
-  title="Pelanggan & Studi Kasus – robustapp"
-  description="Perusahaan dari berbagai industri dan kota di Indonesia mempercayakan data bisnisnya pada robustapp. Lihat pelanggan dan cerita mereka."
-  keywords={[
-    'pelanggan robustapp',
-    'studi kasus ERP Indonesia',
-    'testimoni ERP',
-    'klien sistem bisnis terintegrasi',
-  ]}
->
-  <PageIntro
-    title="Mereka sudah menjalankannya."
-    lead="Perusahaan dari berbagai industri dan kota di Indonesia mempercayakan data bisnisnya pada robustapp."
-    whatsappMessage="Halo tim robustapp, saya ingin tahu bagaimana perusahaan lain menjalankan robustapp."
-  >
+<AppLayout title={copy.metaTitle} description={copy.metaDescription} keywords={copy.keywords}>
+  <PageIntro title={copy.title} lead={copy.lead} whatsappMessage={copy.introWhatsappMessage}>
     <IntroFacts
       slot="aside"
-      title="Pelanggan robustapp"
+      title={copy.factsTitle}
       figures={[
-        { value: '1.000+', label: 'pelanggan di Indonesia' },
-        { value: '25 tahun', label: 'mendampingi bisnis lewat HRK' },
+        { value: copy.customersValue, label: copy.customersLabel },
+        { value: copy.yearsValue, label: copy.yearsLabel },
       ]}
     >
       <div class="border-line flex flex-col gap-3 border-t pt-5">
-        <p class="text-ink text-sm font-semibold">Antara lain dari sektor</p>
+        <p class="text-ink text-sm font-semibold">{copy.sectorsTitle}</p>
         <ul class="flex flex-wrap gap-2">
           {
             clientCategories.map((category) => (
               <li class="bg-surface text-ink-soft rounded-control px-3 py-1.5 text-[0.8125rem] font-medium">
-                {category}
+                {clientCategoryLabel(category, locale)}
               </li>
             ))
           }
@@ -49,8 +91,5 @@ import { ClosingCta } from '@/widgets/closing-cta'
   </PageIntro>
   <ClientLogos variant="wall" />
   <TestimonialList />
-  <ClosingCta
-    title="Bisnis Anda bisa jadi cerita berikutnya."
-    whatsappMessage="Halo tim robustapp, saya ingin menjadwalkan demo untuk perusahaan saya."
-  />
+  <ClosingCta title={copy.closingTitle} whatsappMessage={copy.closingWhatsappMessage} />
 </AppLayout>
